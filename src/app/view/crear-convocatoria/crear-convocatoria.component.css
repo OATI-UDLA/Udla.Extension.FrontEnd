@@ -6,7 +6,6 @@
   width: calc(100% - 16.2%);
   min-height: calc(100vh - 60px);
   transition: margin-left 0.3s ease;
-  border: 1px solid rgb(193, 193, 193);
   max-width: 100%;
   overflow: hidden;
 }
@@ -170,11 +169,43 @@ textarea, .crearobjetivotextarea {
   margin: 7px;
   padding: 0 !important;
 }
-
 .fila-lineas-modal .selectlineas {
   width: 100% !important;
   margin: 0 !important;
+  font-size: 12px;
 }
+.custom-box.cuadroLineas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px;
+}
+
+.selected-item-chip {
+  background-color: #f0f0f0;
+  border-radius: 10px;
+  padding: 5px 8px;
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  color: #333;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.close-btn-chip {
+  background-color: transparent;
+  border: none;
+  margin-left: 8px;
+  font-size: 12px;
+  color: #777;
+  cursor: pointer;
+  transition: color 0.3s ease;
+}
+
+.close-btn-chip:hover {
+  color: #ff4d4d;
+}
+
 .select {
   display: flex;
   justify-content: space-between;
@@ -422,6 +453,33 @@ textarea, .crearobjetivotextarea {
     gap: 10px;
     align-items: center;
   }
+}
+.tooltip-container {
+  position: relative;
+  display: inline-block;
+}
+
+.custom-tooltip-text {
+  visibility: hidden;
+  background-color: #428BCA;
+  color: #fff;
+  text-align: center;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  position: absolute;
+  bottom: -38px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  z-index: 10;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.tooltip-container:hover .custom-tooltip-text {
+  visibility: visible;
+  opacity: 1;
 }
 
 @media (max-width: 768px) {

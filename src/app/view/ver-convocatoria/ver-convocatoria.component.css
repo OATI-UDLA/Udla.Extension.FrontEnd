@@ -2,140 +2,222 @@
   display: flex;
   position: relative;
   flex-direction: column;
-  margin-left: 15%;
-  margin-top: 3%;
-  width: calc(100% - 16%);
-  transition: margin-left 0.3s ease;
-  border: 1px solid rgb(193, 193, 193);
-  height: calc(100vh - 55px);
-}
-.main-container.with-sidebar {
   margin-left: 16.2%;
+  margin-top: 55px; 
+  width: calc(100% - 16.2%);
+  min-height: calc(100vh - 60px);
+  transition: margin-left 0.3s ease;
+  max-width: 100%;
+  overflow: hidden;
 }
 
+.main-container.with-sidebar {
+  width: calc(100% - 17%);
+  margin-left: 16.2%;
+}
 .main-container.without-sidebar {
   margin-left: 2.7%;
   width: calc(100% - 3%);
   max-width: 100%;
 }
 .img{
-  width: 25px;
-}
-.duracion-restante{
-  text-align: center; 
-  font-size: 12px; 
-  font-family: Arial, Helvetica, sans-serif;
-  width: 100px; 
-  border-radius: 5px;
-  background-color: rgb(255, 235, 124);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  margin-left: 46%;
-}
-.main-header {
-  position: relative;
-  background-color: #f7f5f5;
-  color: #044BFF;
-  padding: 7px;
-  text-align: left;
-  font-family: Arial, sans-serif;
-  font-weight: bold;
-  font-size: 15px;
-}
-
-.close-btn {
-  position: absolute;
-  top: 2px; 
-  right: 5px; 
-  width: 20px; 
-  height: 20px; 
-  font-size: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  width: 50px;
   padding: 0;
 }
-.card-title{
-  text-align: center;
-  font-family: Arial, sans-serif;
-  font-size: 16px;
-  margin-top: 10px;
-}
-.vigencia{
-  text-align: center;
-  font-size: 11px;
-  font-family: Arial, sans-serif;
-  color: rgb(156, 156, 156);
-  margin-top: 5px;
-}
-.description{
-  margin-top: 20px;
-  width: 90%;
-}
-.descripcion, .Lineasdeprofundizacion{
-  font-family: Arial, sans-serif;
-  font-size: 12px;
-  font-weight: bold;
-}
-.descipcionparrafo{
-  font-family: Arial, sans-serif;
-  font-size: 12px;
-}
-.contenedortable{
-  width: 95%;
-  height: 130px;
-  max-height: 220px;
-  overflow: auto;
-  padding: 10px;
-}
-.table th, .table td{
-  font-size: 10px;  
-  padding: 5px;     
-}
-.referencia{
-  text-align: center;
-  font-size: 13px;
-}
-.numero{
-  width: 40px;
-  text-align: center;
-  background-color:#2D65F5;
-  color: white;
-  font-family: Arial, sans-serif;
-  font-size: 15px;
-}
-.number1{
-  text-align: center;
-  font-family: Arial, sans-serif;
-  font-size: 18px;
-}
-.resolucion, a{
-  text-decoration: none;
-  text-align: center;
-  width: 150px;
-  font-family: Arial, sans-serif;
-  font-size: 12px;
-}
-.table-bordered{
-  width: 92%;
+.header-convocatorias {
+  display: flex;
+  justify-content: space-between;
   align-items: center;
-  margin-left: 4%;
-}
-.botonesfinales {
-    margin-top: 75px;
-    display: flex;
-    justify-content: center; 
-    gap: 10px; 
-    align-items: end; 
-    padding: 10px;
+  background-color: #f5f6f9;
+  padding: 10px 20px;
+  border-radius: 8px;
+  margin-bottom: 20px;
 }
 
-.botonesfinales button {
-  width: 100px; 
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.icono-convocatoria {
+  background-color: #eaf1fc;
+  border-radius: 50%;
+  width: 30px;
   height: 30px;
-  font-size: 11px;
-  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  color: #044BFF;
+}
+
+.titulo-convocatorias {
+  font-weight: bold;
+  color: #044BFF;
+  font-size: 14px;
   font-family: Arial, sans-serif;
-  border-radius: 5px; 
+}
+
+.subtitulo-convocatorias {
+  font-size: 12px;
+  color: #555;
+  font-family: Arial, sans-serif;
+}
+
+.cerrar-btn {
+  background-color: #f44336;
+  border: none;
+  color: white;
+  border-radius: 6px;
+  width: 26px;
+  height: 26px;
+  font-size: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s;
+}
+.tabs-container {
+  display: flex;
+  justify-content: center;
+}
+
+.custom-tabs {
+  background-color: #f9fbfc;
+  border-radius: 8px;
+  padding: 5px 10px;
+  display: inline-flex;
+  gap: 5px;
+}
+
+.custom-tabs .nav-link {
+  color: #6c757d;
+  background-color: #f1f3f5;
+  border-radius: 5px;
+  font-size: 13px;
+  padding: 6px 14px;
+  border: none;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.custom-tabs .nav-link.active {
+  background-color: white;
+  color: #052ee4;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+}
+
+.custom-tabs .nav-link:hover {
+  background-color: #e9ecef;
+  color: #052ee4;
+}
+
+.card {
+  border-radius: 10px;
+  background-color: #fff;
+}
+
+.bg-light {
+  background-color: #f8f9fa !important;
+}
+.tabs-container {
+  display: flex;
+  justify-content: center;
+}
+
+.custom-tabs {
+  background-color: #f9fbfc;
+  border-radius: 8px;
+  padding: 5px 10px;
+  display: inline-flex;
+  gap: 12px; /* espacio entre botones */
+}
+.tab-content{
+  border:  1px solid black;
+}
+.custom-tabs .nav-link {
+  font-family: Arial, sans-serif;
+  font-size: 13px;
+  color: #6c757d;
+  background-color: #f1f3f5;
+  border-radius: 5px;
+  padding: 6px 14px;
+  border: none;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.custom-tabs .nav-link.active {
+  background-color: white;
+  color: #052ee4;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+}
+
+.custom-tabs .nav-link:hover {
+  background-color: #e9ecef;
+  color: #052ee4;
+}
+
+h6 {
+  font-size: 12px;
+  font-weight: bold;
+  color: #888;
+}
+
+p {
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.progress {
+  background-color: #e9ecef;
+  border-radius: 5px;
+}
+
+.progress-bar {
+  border-radius: 5px;
+}
+
+.custom-tab-content {
+  font-family: Arial, sans-serif;
+  font-size: 12px;
+  padding: 10px 20px; /* espacio general en los tabs */
+  background-color: #fafafa;
+  border-radius: 8px;
+  border: 1px solid #e0e0e0;
+}
+
+.custom-tab-content h5 {
+  font-size: 13px;
+  font-weight: bold;
+  margin-bottom: 10px;
+  color: #333;
+}
+
+.detalle-item {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.detalle-label {
+  font-weight: bold;
+  color: #555;
+  min-width: 120px;
+}
+
+.detalle-value {
+  color: #333;
+}
+
+.text-muted {
+  color: #999 !important;
+}
+
+.badge {
+  font-size: 11px;
+  padding: 6px 10px;
+  background-color: #007bff;
+  color: white;
+  border-radius: 20px;
 }

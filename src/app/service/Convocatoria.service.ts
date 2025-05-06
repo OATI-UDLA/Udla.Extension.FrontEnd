@@ -3,12 +3,13 @@ import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http
 import { catchError, Observable, throwError } from 'rxjs';
 import { Convocatoria } from '../model/Convocatoria.model';
 import { environment } from 'src/environment/environment.development';
+import { ConvocatoriaCompleta } from '../model/ObtenerConvocatoria.models';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ConvocatoriaService {
-  convocatoriaSeleccionada?: Convocatoria;
+  convocatoriaSeleccionada?: ConvocatoriaCompleta;
   private apiUrl = `${environment.apiUrl}/Convocatoria`;
 
   constructor(private http: HttpClient) {}
@@ -18,8 +19,8 @@ export class ConvocatoriaService {
     return this.http.post<any>(`${this.apiUrl}/CrearConvocatoria`, convocatoria);
   }
   
-  obtenerConvocatorias(): Observable<Convocatoria[]> {
-    return this.http.get<Convocatoria[]>(`${this.apiUrl}/obtener`);
+  obtenerConvocatorias(): Observable<ConvocatoriaCompleta[]> {
+    return this.http.get<ConvocatoriaCompleta[]>(`${this.apiUrl}/ObtenerConvocatoria`);
   }
 
   obtenerConvocatoriaPorId(id: number): Observable<Convocatoria> {

@@ -1,49 +1,163 @@
 <div class="main-container" [ngClass]="{'with-sidebar': !isSidebarReduced, 'without-sidebar': isSidebarReduced}">
-    <header class="main-header">
-        <img src="" class="img" alt="">Convocatoria  
-            <button class="btn btn-danger close-btn" (click)="Salir()">X</button>
-      </header>
-      <div *ngIf="convocatoria" class="container">
-        <h5 class="card-title">{{ convocatoria.titulo }}</h5>
-        <h5 class="vigencia"><span style="font-weight: bold;">Desde:</span>  {{ formatearFecha(convocatoria.fechaInicio) }}  - <span style="font-weight: bold;">Hasta:</span> {{ formatearFecha(convocatoria.fechaFin) }}</h5>
-        <div class="duracion-restante">
-          <span>
-            🕒 Días restantes: {{ calcularDiasRestantes(convocatoria.fechaFin) }}
-          </span>
+  <header class="main-header">
+    <div class="header-convocatorias">
+      <div class="header-left">
+        <div class="icono-convocatoria">
+          <i class="fas fa-bullhorn"></i>
         </div>
-        <div class="container description">
-          <h5 class="descripcion">Descripción</h5> 
-          <p class="descipcionparrafo">{{ convocatoria.descripcion }}</p>
-             <h5 class="Lineasdeprofundizacion">Lineas de Profundización</h5>
-            <div class="container contenedortable">
-              <table class="table  ">
-                <tbody>
-                  <tr *ngFor="let linea of convocatoria.nombreLineas; index as i">
-                    <th scope="row">{{ i + 1 }}</th>
-                    <td>{{ linea }}</td>
-                  </tr>
-                  <tr *ngIf="!convocatoria.nombreLineas?.length">
-                    <td colspan="2" class="text-muted">Sin líneas asignadas</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <h5 class="referencia">Documento de referencia</h5>
-            <table class="table table-bordered">
-              <tbody>
-                <tr>
-                  <th class="numero" scope="row">N°</th>
-                  <td class="number1">{{ convocatoria.numeroResolucion }}</td>
-                  <td class="resolucion"><a [href]="convocatoria.resolucion" target="_blank">Ver Resolución</a></td>
-                </tr>
-              </tbody>
-            </table>
-            <div class="botonesfinales">
-              <button type="button" class="btn btn-success" [routerLink]="['/ver-convocatorias']" routerLinkActive="router-link-active" >Volver</button>
-              <button type="button" class="btn btn-primary" [routerLink]="['/inscripcion-grupo']" routerLinkActive="router-link-active" >Inscribir Grupo</button>
-            </div>
+        <div>
+          <div class="titulo-convocatorias">Convocatoria</div>
         </div>
-     
+      </div>
+    
+      <button class="cerrar-btn" (click)="Salir()">✕</button>
+    </div>
+  </header>
+  <div *ngIf="convocatoria" class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h3 class="mb-0">{{ convocatoria.titulo }}</h3>
+      <span class="badge bg-{{ calcularEstado(convocatoria) === 'Activa' ? 'success' : 'danger' }}">
+        {{ calcularEstado(convocatoria) }}
+      </span>
+    </div>
+    <div class="row gx-3">
+
+      <div class="col-md-6 mb-3">
+        <div class="card border-0 p-3 rounded" style="height: 100%; background-color: white;">
+          <h6 class="text-muted mb-2">Descripción</h6>
+          <p>{{ convocatoria.descripcion }}</p>
+    
+          <h6 class="text-muted mt-3 mb-1"><i class="fas fa-calendar-alt text-secondary"></i> Creada el</h6>
+          <p>{{ formatearFechaBonita(convocatoria.fechaInicio) }}</p>
+    
+          <h6 class="text-muted mt-3 mb-1">N° Resolución</h6>
+          <p>{{ convocatoria.nResolucion }}</p>
+        </div>
+      </div>
+    
+  <div class="col-md-5 mb-3">
+    <div class="card border-0 p-3 rounded" style="background-color: #e9f3ff; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+      <h6 class="text-muted mb-2">Periodo de la convocatoria</h6>
+      <p>
+        <strong>Inicio:</strong> {{ formatearFecha(convocatoria.fechaInicio) }} 
+        <strong> | Cierre:</strong> {{ formatearFecha(convocatoria.fechaFin) }}
+      </p>
+
+      <div class="progress" style="height: 8px;">
+        <div class="progress-bar" style="background-color: #69aefb;"
+             role="progressbar" 
+             [style.width.%]="calcularProgreso(convocatoria.fechaInicio, convocatoria.fechaFin)" 
+             aria-valuemin="0" aria-valuemax="100">
+        </div>
       </div>
 
+      <p class="text-end text-muted mt-1" style="font-size: 12px;">
+        Avance: {{ calcularProgreso(convocatoria.fechaInicio, convocatoria.fechaFin) }}%
+      </p>
+    </div>
+  </div>
+
+    
+    </div>
+    
+    <div class="tabs-container">
+      <ul class="nav custom-tabs mb-4">
+        <li class="nav-item">
+          <a class="nav-link active" data-bs-toggle="tab" href="#general">General</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" data-bs-toggle="tab" href="#objetivos">Objetivos</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" data-bs-toggle="tab" href="#lineas">Líneas</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" data-bs-toggle="tab" href="#items">Ítems de Evaluación</a>
+        </li>
+      </ul>
+    </div>
+    
+
+<div class="tab-content pt-3 custom-tab-content">
+  <div id="general" class="tab-pane fade show active">
+    <h5>Detalles de la convocatoria</h5>
+    <div id="modalidades" class="tab-pane">
+  <h5>Modalidad</h5>
+  <div *ngIf="tieneModalidad(); else sinModalidad">
+    <div class="badge bg-info me-1">{{ convocatoria.modalidadNombre }}</div>
+  </div>
+  <ng-template #sinModalidad>
+    <p class="text-muted">No tiene modalidad asignada.</p>
+  </ng-template>
+</div>
+
+    <div class="detalle-item">
+      <span class="detalle-label">Duración:</span>
+      <span class="detalle-value">{{ convocatoria.duracion }} días</span>
+    </div>
+
+    <h5 class="mt-4">Documento de referencia</h5>
+    <div class="detalle-item">
+      <span class="detalle-label">N° Resolución:</span>
+      <span class="detalle-value">{{ convocatoria.nResolucion }}</span>
+    </div>
+    <div class="detalle-item">
+      <span class="detalle-label">Ver Resolución:</span>
+      <span class="detalle-value">
+        <a [href]="convocatoria.resolucion" target="_blank">Ver Resolución</a>
+      </span>
+    </div>
+  </div>
+
+  <div id="objetivos" class="tab-pane fade">
+    <h5>Objetivos</h5>
+    <div *ngIf="convocatoria?.objetivos?.length; else sinObjetivos">
+      <div *ngFor="let objetivo of convocatoria.objetivos" class="badge bg-success me-1">
+        {{ objetivo.nombre }}
+      </div>
+    </div>
+    <ng-template #sinObjetivos>
+      <p class="text-muted">No tiene objetivos asignados.</p>
+    </ng-template>
+  </div>
+
+  <div id="lineas" class="tab-pane fade">
+    <h5>Líneas de investigación</h5>
+    <div *ngIf="convocatoria?.lineas?.length; else sinLineas">
+      <div *ngFor="let linea of convocatoria.lineas" class="badge bg-primary me-1">
+        {{ linea.nombre }}
+      </div>
+    </div>
+    <ng-template #sinLineas>
+      <div class="text-muted mt-2">Sin líneas asignadas.</div>
+    </ng-template>
+    
+  </div>
+
+  <div id="items" class="tab-pane fade">
+    <h5>Ítems de Evaluación ({{ convocatoria.items.length || 0 }})</h5>
+    <div *ngIf="convocatoria?.items?.length; else sinItems">
+      <div *ngFor="let item of convocatoria.items; let i = index" class="card mb-2">
+        <div class="card-body">
+          <h6 class="card-title mb-1">Ítem {{ i + 1 }}: {{ item.titulo }}</h6>
+          <p class="card-text mb-1"><strong>Pregunta:</strong> {{ item.pregunta }}</p>
+          <p class="card-text mb-0">
+            <strong>Puntaje mínimo:</strong> {{ item.puntajeMin }} |
+            <strong>Puntaje máximo:</strong> {{ item.puntajeMax }}
+          </p>
+        </div>
+      </div>
+    </div>
+    <ng-template #sinItems>
+      <p class="text-muted">No tiene ítems de evaluación asignados.</p>
+    </ng-template>    
+</div>
+
+
+    <div class="botonesfinales mt-4">
+      <button type="button" class="btn btn-secondary" [routerLink]="['/ver-convocatorias']">Volver</button>
+      <button type="button" class="btn btn-primary" [routerLink]="['/gestionar-proyecto']"  [disabled]="!puedeInscribir(convocatoria)">
+      Inscribir Proyecto </button>
+  </div>
+  </div>
 </div>  

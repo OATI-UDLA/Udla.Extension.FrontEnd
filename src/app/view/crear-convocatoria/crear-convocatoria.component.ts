@@ -10,7 +10,8 @@ import { LineaService } from 'src/app/service/Linea.service';
 import { MenuService } from 'src/app/service/menu.service';
 import { ModalidadService } from 'src/app/service/Modalidad.service';
 import { ObjetivoService } from 'src/app/service/Objetivo.service';
-
+import { ItemStorageService } from 'src/app/service/AlmacenarItemTemp.service';
+import { ItemService } from 'src/app/service/Item.service';
 declare var bootstrap: any;
 
 @Component({
@@ -21,9 +22,11 @@ declare var bootstrap: any;
 export class CrearConvocatoriaComponent implements OnInit {
   isSidebarReduced: boolean = false;
   isCollapsed: boolean = true;
-  
-  selectedOption: { idLinea: string, nombre: string } | null = null;
-  selectedOptions: { idLinea: string, nombre: string }[] = [];
+
+  selectedOptionId: string | null = null;
+
+  selectedOption: { idLineaProfundizacion: string, nombre: string } | null = null;
+  selectedOptions: { idLineaProfundizacion: string, nombre: string }[] = [];
   selectedModalidad: any = null;
   
   fechaInicio: string = new Date().toISOString().split('T')[0];
@@ -43,7 +46,7 @@ export class CrearConvocatoriaComponent implements OnInit {
   convocatoria: Convocatoria = {
     titulo: '',
     resolucion: '',
-    numeroResolucion: '',
+    nResolucion: '',
     descripcion: '',
     fechaInicio: new Date(),
     fechaFin: new Date(), 
@@ -64,7 +67,12 @@ export class CrearConvocatoriaComponent implements OnInit {
       alerta: ''
     }
       ]
-
+    alerta = {
+        visible: false,
+        mensaje: '',
+        clase: '',
+        titulo: ''
+      };
 
   constructor(
     private menuService: MenuService,
@@ -73,6 +81,8 @@ export class CrearConvocatoriaComponent implements OnInit {
     private lineaService: LineaService,
     private modalidadService: ModalidadService,
     private convocatoriaService: ConvocatoriaService,
+    private ItemStorageService: ItemStorageService,
+    private ItemService: ItemService,
     private cdRef: ChangeDetectorRef,
     private router: Router
   ) {
@@ -116,13 +126,17 @@ export class CrearConvocatoriaComponent implements OnInit {
   cargarLineas(): void {
     this.lineaService.getLineas().subscribe(
       (data) => {
-        this.lineas = data;
+        this.lineas = data.map(linea => ({
+          idLinea: String(linea.idLineaProfundizacion),
+          nombre: linea.nombre
+        }));
       },
       (error) => {
         console.error('Error al cargar las líneas:', error);
       }
     );
   }
+  
   cargarModalidades(): void {
     this.modalidadService.getModalidad().subscribe({
       next: (data: Modalidad[]) => this.Modalidades = data,
@@ -149,46 +163,72 @@ export class CrearConvocatoriaComponent implements OnInit {
   }
   crearConvocatoria(form: NgForm): void {
     const fechaInicioFormateada = this.convocatoria.fechaInicio 
-    ? new Date(this.convocatoria.fechaInicio).toISOString().split('T')[0] 
-    : null;
+        ? new Date(this.convocatoria.fechaInicio).toISOString().split('T')[0] 
+        : null;
 
-  const fechaFinFormateada = this.convocatoria.fechaFin 
-    ? new Date(this.convocatoria.fechaFin).toISOString().split('T')[0] 
-    : null;
+    const fechaFinFormateada = this.convocatoria.fechaFin 
+        ? new Date(this.convocatoria.fechaFin).toISOString().split('T')[0] 
+        : null;
+
+    const itemsParametrizados = this.ItemStorageService.getItems().map(item => ({
+        titulo: item.titulo,
+        pregunta: item.pregunta, 
+        esEstandar: false,       
+        estado: true,
+        puntajeMax: item.puntajeMax,
+        puntajeMin: item.puntajeMin ?? 0
+    }));
+
+    if (itemsParametrizados.length === 0) {
+      this.mostrarAlerta('warning', 'Debe agregar al menos un ítem antes de guardar.', 'Atención');
+      return;
+    }
 
     const nuevaConvocatoria: Convocatoria = {
-      titulo: this.convocatoria.titulo,
-      resolucion: this.convocatoria.resolucion,
-      numeroResolucion: this.convocatoria.numeroResolucion,
-      descripcion: this.convocatoria.descripcion,
-      fechaInicio: fechaInicioFormateada,
-      fechaFin: fechaFinFormateada,
-      duracion: this.convocatoria.duracion,
-      modalidadId: this.selectedModalidad ? parseInt(this.selectedModalidad) : null,
-      objetivos: this.objetivosSeleccionados.map(obj => obj.idObjetivo),
-      lineas: this.selectedOptions.map(opt => parseInt(opt.idLinea))
+        titulo: this.convocatoria.titulo,
+        resolucion: this.convocatoria.resolucion,
+        nResolucion: this.convocatoria.nResolucion,
+        descripcion: this.convocatoria.descripcion,
+        fechaInicio: fechaInicioFormateada,
+        fechaFin: fechaFinFormateada,
+        duracion: this.convocatoria.duracion,
+        modalidadId: this.selectedModalidad ? parseInt(this.selectedModalidad) : null,
+        objetivos: this.objetivosSeleccionados.map(obj => obj.idObjetivo),
+        lineas: this.selectedOptions
+            .map(opt => parseInt(opt.idLineaProfundizacion))
+            .filter(id => !isNaN(id)),
+        items: itemsParametrizados
     };
-  
-    console.log('🎯 Enviando convocatoria:', nuevaConvocatoria);
-  
+
     this.convocatoriaService.crearConvocatoria(nuevaConvocatoria).subscribe({
-      next: (res) => {
-        alert('✅ Convocatoria creada con éxito');
-        form.resetForm();
-        this.resetearFormulario();
-      },
-      error: (err: HttpErrorResponse) => {
-        console.error('❌ Error al crear convocatoria:', err);
-        alert('Error al crear convocatoria');
-      },
+        next: (res) => {
+            const idConvocatoria = res.idConvocatoria;
+
+            const payload = {
+                idConvocatoria: idConvocatoria,
+                items: itemsParametrizados
+            };
+
+            this.ItemService.asignarItems(payload).subscribe({
+                next: () => {
+                  this.mostrarAlerta('success', 'Convocatoria creada exitosamente.', '¡Éxito!');
+                  form.resetForm();
+                    this.resetearFormulario();
+                    this.ItemStorageService.clearItems();
+                    this.limpiarModales();
+                }
+            });
+        },
+        error: (err: HttpErrorResponse) => {
+            this.mostrarAlerta('danger', 'Error al crear la convocatoria. Intente de nuevo.', 'Error');
+          },
     });
-  }
-  
+}
   resetearFormulario(): void {
     this.convocatoria = {
       titulo: '',
       resolucion: '',
-      numeroResolucion: '',
+      nResolucion: '',
       descripcion: '',
       fechaInicio: new Date(),
       fechaFin: new Date(),
@@ -202,8 +242,14 @@ export class CrearConvocatoriaComponent implements OnInit {
     this.selectedOptions = [];
     this.selectedModalidad = '';
     this.objetivosSeleccionados = [];
-  
+    this.ItemStorageService.clearItems();
+    this.limpiarModales();
     this.cdRef.detectChanges();
+  }
+  limpiarModales(): void {
+    const backdrops = document.querySelectorAll('.modal-backdrop');
+    backdrops.forEach(backdrop => backdrop.remove());
+    document.body.classList.remove('modal-open');
   }
   
   crearObjetivo(): void {
@@ -240,7 +286,6 @@ export class CrearConvocatoriaComponent implements OnInit {
         this.recargarObjetivos();
       },
       error: (error) => {
-        console.error('Error al actualizar el objetivo', error);
         this.revertirEdicion(objetivo);
       }
     });
@@ -324,26 +369,32 @@ export class CrearConvocatoriaComponent implements OnInit {
       toast.show();
     }
   }
-
   updateBox() {
-    if (!this.selectedOption) {
-      console.log("➡️ Sin línea seleccionada");
+    if (!this.selectedOptionId) {
       return;
     }
-    const nuevaOpcion = {
-        idLinea: String((this.selectedOption as any).idLinea_Profundizacion || this.selectedOption.idLinea),
-        nombre: this.selectedOption.nombre
-    };
-    const existe = this.selectedOptions.some(opt => opt.idLinea === nuevaOpcion.idLinea);
-
-    if (!existe) {
-        this.selectedOptions.push(nuevaOpcion);
-    } else {
-        console.warn("⚠️ La opción ya existe en la lista.");
+  
+    const lineaSeleccionada = this.lineas.find(linea => String(linea.idLinea) === String(this.selectedOptionId));
+    console.log("Linea encontrada:", lineaSeleccionada);
+  
+    if (!lineaSeleccionada) {
+      return;
     }
-    this.selectedOption = null;
-}
-
+  
+    const existe = this.selectedOptions.some(opt => opt.idLineaProfundizacion === lineaSeleccionada.idLinea);
+  
+    if (!existe) {
+      this.selectedOptions = [
+        ...this.selectedOptions,
+        {
+          idLineaProfundizacion: lineaSeleccionada.idLinea,
+          nombre: lineaSeleccionada.nombre
+        }
+      ];
+    }
+    this.selectedOptionId = null;
+  }
+  
 calcularDuracion() {
   if (this.convocatoria.fechaInicio && this.convocatoria.fechaFin) {
     const fechaInicio = new Date(this.convocatoria.fechaInicio);
@@ -359,14 +410,19 @@ calcularDuracion() {
   }
 }
 
+trackByLinea(index: number, item: { idLinea: string, nombre: string }) {
+  return item.idLinea;
+}
 
   removeOption(index: number): void {
     this.selectedOptions.splice(index, 1);
   }
 
   Salir(): void {
-    this.router.navigate(['/principal']);
-  }
+    this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => {
+        this.router.navigate(['/principal']);
+    });
+}
 
   guardarSeleccion(): void {
     this.objetivosGuardados = [...this.objetivosSeleccionados];
@@ -381,4 +437,28 @@ calcularDuracion() {
     const modalidad = this.Modalidades.find(m => m.idModalidad === idModalidad);
     return modalidad ? modalidad.nombre : idModalidad;
   }
+  mostrarAlerta(tipo: 'success' | 'warning' | 'danger' | 'info', mensaje: string, titulo?: string): void {
+    const clases = {
+      success: 'alert-success',
+      warning: 'alert-warning',
+      danger: 'alert-danger',
+      info: 'alert-info'
+    };
+  
+    this.alerta = {
+      visible: true,
+      mensaje: mensaje,
+      clase: clases[tipo],
+      titulo: titulo ?? ''
+    };
+  
+    setTimeout(() => {
+      this.cerrarAlerta();
+    }, 3000);
+  }
+  
+  cerrarAlerta(): void {
+    this.alerta.visible = false;
+  }
+  
 }

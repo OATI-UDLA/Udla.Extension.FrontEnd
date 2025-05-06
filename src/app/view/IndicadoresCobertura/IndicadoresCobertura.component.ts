@@ -162,7 +162,7 @@ export class IndicadoresCoberturaComponent implements OnInit {
       case 'lineas':
         if (!seccion.nuevo) return;
         const nuevaLinea: Linea = {
-          idLinea: '',
+          idLineaProfundizacion: '',
           nombre: seccion.nuevo
         };
         this.lineaService.crearLinea(nuevaLinea).subscribe({

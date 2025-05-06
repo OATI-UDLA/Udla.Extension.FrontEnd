@@ -3,12 +3,13 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Linea } from '../model/Linea.model';
+import { environment } from 'src/environment/environment.development';
 
 @Injectable({
   providedIn: 'root'
 })
 export class LineaService {
-    private apiUrl = 'https://localhost:7234/api/LineaProfundizacion';
+    private apiUrl = `${environment.apiUrl}/LineaProfundizacion`;
 
   constructor(private http: HttpClient) { }
 
@@ -22,9 +23,9 @@ export class LineaService {
     return this.http.post<Linea>(`${this.apiUrl}/CrearLinea`, linea);
   }
 
-  actualizarLinea(linea: Linea): Observable<any> {
-    return this.http.put<any>(`${this.apiUrl}/EditarLinea`, linea); 
-  }
+  actualizarLinea(linea: Linea): Observable<void> {
+    return this.http.put<void>(`${this.apiUrl}/EditarLinea`, linea);
+}
 
   eliminarLinea(id: number): Observable<any> {
     return this.http.delete(`${this.apiUrl}/EliminarLinea/${id}`);

@@ -1,5 +1,5 @@
 export interface Linea {
-  idLinea: string;
+  idLineaProfundizacion: string;
   nombre: string;
   estado?: number;
   editando?: boolean;

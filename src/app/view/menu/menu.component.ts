@@ -26,7 +26,7 @@ export class MenuComponent implements OnInit {
   constructor(private menuService: MenuService, private usuarioService: UsuarioService) {} 
   login(){
     const credentials: LoginRequest = { 
-      correo: 'an.velasquez@udla.edu.co',
+      correo: 'edi.ramos@udla.edu.co',
       contraseña: '12334554'
     };
     this.usuarioService.loginUsuario(credentials).subscribe({
@@ -61,6 +61,8 @@ export class MenuComponent implements OnInit {
       this.isMobile = true;
     }
       this.login(); 
+      this.actualizarClasesBody();
+
   }
   @HostListener('window:resize')
   onResize() {
@@ -71,6 +73,8 @@ export class MenuComponent implements OnInit {
   private updateSidebarVisibility() {
     this.isMobile = window.innerWidth <= this.MOBILE_BREAKPOINT;
     this.isSidebarVisible = !this.isMobile || this.isSidebarVisible;
+    this.actualizarClasesBody();
+
   }
   /**
    * Alterna la visibilidad del menú lateral.
@@ -83,6 +87,8 @@ export class MenuComponent implements OnInit {
   
     this.isSidebarVisible = !this.isSidebarVisible;
     this.menuService.toggleSidebar(); 
+    this.actualizarClasesBody();
+
   }
   
   isConvocatoriasOpen = false;
@@ -115,6 +121,17 @@ export class MenuComponent implements OnInit {
     this.router.navigate(['/principal']).then(() => {
       window.location.reload();
     }).catch((err: unknown) => console.error('Error en la navegación:', err));
+  }
+  private actualizarClasesBody() {
+    document.body.classList.remove('menu-open', 'menu-reduced', 'menu-hidden');
+  
+    if (!this.isSidebarVisible) {
+      document.body.classList.add('menu-hidden');
+    } else if (this.isSidebarReduced) {
+      document.body.classList.add('menu-reduced');
+    } else {
+      document.body.classList.add('menu-open');
+    }
   }
   
   

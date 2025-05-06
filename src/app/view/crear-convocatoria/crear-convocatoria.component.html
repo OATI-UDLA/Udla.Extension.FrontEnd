@@ -7,7 +7,20 @@
         </div>
         <div>
           <div class="titulo-convocatorias">Crear Convocatoria</div>
+          
         </div>
+        <div class="tooltip-container">
+          <button type="button"
+                  class="bg-transparent border-0 p-1"
+                  data-bs-toggle="modal"
+                  data-bs-target="#modalParametrizarItems">
+            <i class="fas fa-cog fa-lg text-secondary"></i>
+          </button>
+          <span class="custom-tooltip-text">Configura aquí los ítems de evaluación</span>
+        </div>
+        
+
+
       </div>
     
       <button class="cerrar-btn" (click)="Salir()">✕</button>
@@ -43,7 +56,7 @@
           <label for="numResolucion" class="col-form-label">N° Resolución: <span class="aste">(*)</span></label>
         </div>
         <div class="col-sm-5">
-          <input type="text" class="form-control" id="numResolucion" [(ngModel)]="convocatoria.numeroResolucion" name="nResolucion" required #numresolucion="ngModel">
+          <input type="text" class="form-control" id="numResolucion" [(ngModel)]="convocatoria.nResolucion" name="nResolucion" required #numresolucion="ngModel">
           <div *ngIf="numresolucion.invalid && numresolucion.touched" class="text-danger" style="font-size: 9px; font-family: 'Arial', sans-serif; margin-top: 10px;">
             * Campo obligatorio.
           </div>
@@ -112,11 +125,12 @@
           <button type="button" class="btn btn-success crear" data-bs-toggle="modal" data-bs-target="#modalCrearLinea" >Crear Línea</button>
         </div>
 
-        <select class="form-select selectlineas" [(ngModel)]="selectedOption" (change)="updateBox()"
-                [ngModelOptions]="{standalone: true}">
+        <select class="form-select selectlineas" [(ngModel)]="selectedOptionId" (change)="updateBox()" [ngModelOptions]="{standalone: true}">
           <option [ngValue]="null">Selección</option>
-          <option *ngFor="let linea of lineas" [ngValue]="linea">{{linea.nombre}}</option>
+          <option *ngFor="let linea of lineas" [value]="linea.idLinea">{{linea.nombre}}</option>
         </select>
+        
+
       </div>      
       <div class="bloque-modalidad">
         <div class="select1">
@@ -131,13 +145,14 @@
         </div>
       </div>
     </div>
-
     <div class="custom-box cuadroLineas">
-      <span *ngFor="let option of selectedOptions; let i = index" class="selected-item">
+      <span *ngFor="let option of selectedOptions; let i = index" class="selected-item-chip">
         {{ option.nombre }} 
-        <button type="button" class="close-btn" (click)="removeOption(i)">X</button>
+        <button type="button" class="close-btn-chip" (click)="removeOption(i)">×</button>
       </span>
     </div>
+    
+    
     <!-- SECCIÓN FECHAS -->
     <div class="container mt-5">
       <div class="d-flex align-items-center gap-5">
@@ -203,7 +218,7 @@
           <li class="list-group-item d-flex justify-content-between align-items-center">
             N° Resolución:
             <span>
-              {{ convocatoria.numeroResolucion ? '✅' : '❌' }}
+              {{ convocatoria.nResolucion ? '✅' : '❌' }}
             </span>
           </li>
           <li class="list-group-item d-flex justify-content-between align-items-center">
@@ -257,7 +272,7 @@
         <div class="accordion accordion-flush" id="accordionFlushExample">
           <div class="accordion-item">            
             <h2 class="accordion-header">
-              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collaFpse"
                       data-bs-target="#flush-collapseOne" aria-expanded="false" aria-controls="flush-collapseOne">
                 Crear un nuevo objetivo
               </button>
@@ -418,6 +433,14 @@
       </div>
       <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Cerrar"></button>
     </div>
+  </div>
+  <div *ngIf="alerta.visible" class="alert alert-dismissible fade show" [ngClass]="alerta.clase" role="alert" style="position: fixed; top: 20px; right: 20px; z-index: 1050;">
+    <strong *ngIf="alerta.titulo">{{ alerta.titulo }}</strong> {{ alerta.mensaje }}
+    <button type="button" class="btn-close" aria-label="Close" (click)="cerrarAlerta()"></button>
+  </div>
+  
+  <div class="modal-body">
+    <app-evaluacion-items></app-evaluacion-items>
   </div>
   
 </div>

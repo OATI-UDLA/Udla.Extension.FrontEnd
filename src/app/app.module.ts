@@ -16,6 +16,7 @@ import { IndicadoresCoberturaComponent } from './view/IndicadoresCobertura/Indic
 import { RolesPermisosComponent } from './view/RolesPermisos/RolesPermisos.component';
 import { ConfiguracionComponent } from './view/Configuracion/Configuracion.component';
 import { VerGrupoComponent } from './view/VerGrupo/VerGrupo.component';
+import { EvaluacionItemsComponent } from './view/evaluacion-items/evaluacion-items.component';
 
 @NgModule({
   declarations: [
@@ -31,7 +32,8 @@ import { VerGrupoComponent } from './view/VerGrupo/VerGrupo.component';
     IndicadoresCoberturaComponent,
     ConfiguracionComponent,
     VerGrupoComponent,
-    RolesPermisosComponent
+    RolesPermisosComponent,
+    EvaluacionItemsComponent,
   ],
   imports: [
     BrowserModule,
