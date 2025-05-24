@@ -1,0 +1,53 @@
+<div class="card mt-4">
+  <div class="card-body">
+    <div class="row g-3 align-items-end" *ngIf="!mostrarFormularioRegistro">
+      <div class="col-md-4">
+        <label for="cedula" class="form-label">N° de Cédula</label>
+        <input type="text" class="form-control" id="cedula" [(ngModel)]="nuevoIntegrante.cedula" name="cedula">
+      </div>
+      <div class="col-md-8 d-flex gap-2">
+        <button type="button" class="btn btn-outline-primary" (click)="buscarIntegrante()">
+          <i class="fas fa-search"></i> Agregar Usuario
+        </button>
+        <button type="button" class="btn btn-success" (click)="mostrarFormularioRegistro = true">
+          <i class="fas fa-user-plus"></i> Crear Usuario
+        </button>
+      </div>
+    </div>
+
+    <!-- 🧾 Paso 2: Crear nuevo usuario -->
+    <div *ngIf="mostrarFormularioRegistro" class="mt-3">
+      <div class="row g-3">
+        <div class="crearusuario">
+          <h1>Crear usuario</h1>
+        </div>
+        <div class="col-md-4">
+          <label for="nombres" class="form-label">Nombres</label>
+          <input type="text" class="form-control" id="nombres" [(ngModel)]="nuevoIntegrante.nombres" name="nombres">
+        </div>
+        <div class="col-md-4">
+          <label for="apellidos" class="form-label">Apellidos</label>
+          <input type="text" class="form-control" id="apellidos" [(ngModel)]="nuevoIntegrante.apellidos" name="apellidos">
+        </div>
+        <div class="col-md-4">
+          <label for="expedicion" class="form-label">Expedición documento</label>
+          <input type="text" class="form-control" id="expedicion" [(ngModel)]="nuevoIntegrante.expedicion" name="expedicion">
+        </div>
+        <div class="col-md-4">
+          <label for="eps" class="form-label">EPS</label>
+          <input type="text" class="form-control" id="eps" [(ngModel)]="nuevoIntegrante.eps" name="eps">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Vinculación</label>
+          <input type="text" class="form-control" value="Usuario Externo" readonly>
+        </div>
+      </div>
+
+      <div class="mt-3 d-flex justify-content-end gap-2">
+        <button type="button" class="btn btn-secondary" (click)="cancelarRegistro()">Cancelar</button>
+        <button class="btn btn-primary" (click)="agregarIntegrante()">Guardar Usuario</button>
+      </div>
+    </div>
+
+  </div>
+</div>

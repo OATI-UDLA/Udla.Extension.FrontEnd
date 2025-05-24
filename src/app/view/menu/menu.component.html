@@ -2,56 +2,55 @@
 
 <div class="barratitulo">
   <h3>
-    <img src="https://png.pngtree.com/png-vector/20190420/ourmid/pngtree-information-vector-icon-png-image_963445.jpg" alt="Icono de información">
+    <img src="https://png.pngtree.com/png-vector/20190420/ourmid/pngtree-information-vector-icon-png-image_963445.jpg"
+      alt="Icono de información">
     Extensión y Proyección Social
   </h3>
 </div>
 
 <div class="barraRecargarpagina">
   <h3>
-    <img src="https://static.vecteezy.com/system/resources/previews/017/339/159/non_2x/reload-icon-3d-free-png.png" alt="Icono de recarga">
+    <img src="https://static.vecteezy.com/system/resources/previews/017/339/159/non_2x/reload-icon-3d-free-png.png"
+      alt="Icono de recarga">
     <span class="recargarTexto" (click)="reloadPage()">Recargar Página</span>
   </h3>
 </div>
-
 <div class="barraReducida" *ngIf="!isSidebarVisible" (click)="toggleSidebar($event)">
   <h3>Proyectos de Extensión<i class="fa-solid fa-chevron-down icono"></i></h3>
 </div>
 <div class="sidebar-overlay" *ngIf="isMobile && isSidebarVisible" (click)="toggleSidebar()"></div>
-<div class="sidebar" *ngIf="isSidebarVisible" [ngClass]="{'sidebar-visible': isSidebarVisible, 'sidebar-reduced': isSidebarReduced}">
+<div class="sidebar" *ngIf="isSidebarVisible"
+  [ngClass]="{'sidebar-visible': isSidebarVisible, 'sidebar-reduced': isSidebarReduced}">
   <h2 class="encabezado-panel">
     <i class="fa-regular fa-user"></i>
-    Panel de Información 
+    Panel de Información
     <i class="fa-solid fa-chevron-up" (click)="toggleSidebar($event)"></i>
   </h2>
   <div class="informacion-personal-card" *ngIf="nombreUsuario">
     <h3>Información Personal</h3>
-
     <div class="foto-usuario">
       <img src="assets/Imagenes/foto.jpeg" alt="Foto del Usuario" />
     </div>
-  
-  
     <div class="info-item">
       <span class="info-label">Nombre:</span>
       <span class="info-value">{{ nombreUsuario }}</span>
     </div>
-  
-    <div class="info-item">
-      <span class="info-label">Teléfono:</span>
-      <span class="info-value">{{ usuarioTelefono }}</span>
-    </div>
-  
     <div class="info-item">
       <span class="info-label">Documento:</span>
       <span class="info-value">{{ usuarioDocumento }}</span>
     </div>
-  </div>
+    <div class="info-item" *ngIf="estadosDisponibles.length > 0">
+    <label class="info-label">Estado:</label>
+    <select class="custom-select" [(ngModel)]="estadosSeleccionados">
+       <option *ngFor="let estado of estadosDisponibles" [value]="estado">
+          {{ estado }}
+        </option>
+      </select>
+    </div>
+ </div>
+  <h1><i class="fa-solid fa-bars"></i> Menú Principal </h1>
 
-    <h1><i class="fa-solid fa-bars"></i> Menú Principal </h1>
-    
   <div class="btn-group-vertical menu" role="group" aria-label="Vertical button group">
-    <!-- Botón estilo acordeón -->
     <button class="acordeon-button" (click)="toggleAccordion('convocatorias')">
       Convocatorias
       <span class="flecha" [class.abierta]="isConvocatoriasOpen">▼</span>
@@ -60,7 +59,6 @@
       <a routerLink="/crear-convocatoria">Crear Convocatoria</a>
       <a routerLink="/ver-convocatorias">Ver Convocatorias</a>
     </div>
-
     <button class="acordeon-button" (click)="toggleAccordion('grupos')">
       Grupos
       <span class="flecha" [class.abierta]="isGrupoOpen">▼</span>
@@ -69,7 +67,6 @@
       <a routerLink="/inscripcion-grupo">Inscribir Grupo</a>
       <a routerLink="/VerGrupo">Ver Grupos</a>
     </div>
-
     <button class="acordeon-button" (click)="toggleAccordion('proyectos')">
       Proyectos
       <span class="flecha" [class.abierta]="isProyectosOpen">▼</span>
@@ -81,8 +78,7 @@
     <button class="boton-simple" routerLink="/IndicadoresCobertura">
       Indicadores de Cobertura
     </button>
-    
-    <button class="boton-simple" routerLink="/">
+    <button class="boton-simple" routerLink="/reportes">
       Reportes
     </button>
     <button class="boton-simple" routerLink="/Configuracion">
@@ -90,9 +86,7 @@
     </button>
   </div>
   <div id="informacionUniversidad">
-    <span>©  {{ currentYear }} <a href="https://www.uniamazonia.edu.co/inicgit initio/index.php/es/">Universidad de la Amazonia</a> - Todos los derechos reservados.</span>
+    <span>© {{ currentYear }} <a href="https://www.uniamazonia.edu.co/inicgit initio/index.php/es/">Universidad de la
+        Amazonia</a> - Todos los derechos reservados.</span>
   </div>
-</div>
-<div class="content">
-  <router-outlet></router-outlet>
 </div>

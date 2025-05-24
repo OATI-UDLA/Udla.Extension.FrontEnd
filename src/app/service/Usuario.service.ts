@@ -10,7 +10,7 @@ import { LoginRequest } from '../model/LoginRequest.model';
 })  
 export class UsuarioService {
   private apiUrl =  `${environment.apiUrl}/Login`;
-  
+  private apiURLBusqeuda = `${environment.apiUrl}/Usuario`
   constructor(private http: HttpClient) { }
 
   loginUsuario(credentials: LoginRequest): Observable<Usuario> {
@@ -22,5 +22,8 @@ export class UsuarioService {
       })
     );
   }
-  
+  buscarUsuariosPorPrefijo(documento: string): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiURLBusqeuda}/BuscarPrefijo?documento=${documento}`);
+}
+
 }

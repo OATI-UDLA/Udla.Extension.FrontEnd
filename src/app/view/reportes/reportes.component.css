@@ -1,0 +1,72 @@
+.main-container {
+  display: flex;
+  position: relative;
+  flex-direction: column;
+  margin-top: 55px; 
+  width: calc(100% - 16.2%);
+  min-height: calc(100vh - 60px);
+  transition: margin-left 0.3s ease;
+  max-width: 100%;
+  overflow: hidden;
+}
+.main-container.with-sidebar {
+  width: calc(100% - 17%);
+  margin-left: 16.2%;
+}
+.img {
+  width: 25px;
+}
+.main-container.without-sidebar {
+  margin-left: 3%;
+  width: calc(100% - 3%);
+  max-width: 100%;
+}
+.header-reportes {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #f5f6f9;
+  padding: 10px 20px;
+  border-radius: 8px;
+  border: 1px solid #e0e0e0;
+  margin-bottom: 20px;
+}
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.icono-convocatoria {
+  background-color: #eaf1fc;
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px; 
+  color: #044BFF;
+}
+.titulo-reportes {
+  font-weight: bold;
+  color: #044BFF;
+  font-size: 14px;
+  font-family: Arial, sans-serif;
+}
+.cerrar-btn {
+  background-color: #f44336;
+  border: none;
+  color: white;
+  border-radius: 6px;
+  width: 26px;
+  height: 26px;
+  font-size: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s;
+}
+.cerrar-btn:hover {
+  background-color: #d32f2f;
+}

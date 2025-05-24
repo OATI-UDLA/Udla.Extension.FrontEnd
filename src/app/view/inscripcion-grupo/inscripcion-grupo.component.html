@@ -3,11 +3,17 @@
     'without-sidebar': isSidebarReduced
   }">
   <header class="main-header">
-    <div class="header-title">
-    <img src="https://cdn-icons-png.freepik.com/256/943/943040.png?semt=ais_hybrid" class="img" alt="" />
-    <span>Inscripción Grupo</span>
-  </div>
-    <button class="btn btn-danger close-btn" (click)="Salir()">X</button>
+    <div class="header-convocatorias">
+      <div class="header-left">
+        <div class="icono-convocatoria">
+          <i class="fas fa-users"></i>
+        </div>
+        <div>
+          <div class="titulo-convocatorias">Inscripción Grupo</div>
+        </div>
+      </div>
+      <button class="cerrar-btn" (click)="Salir()">✕</button>
+    </div>
   </header>
   <div class="mb-3 row g-0">
     <label for="input" class="col-sm-2 col-form-label">Nombre del grupo de extension: <span
@@ -17,7 +23,7 @@
     </div>
   </div>
   <div class="fila-selectores">
-  
+
     <div class="grupo-select">
       <label for="areaTrabajo">Áreas de Trabajo:</label>
       <select class="form-select" id="areaTrabajo">
@@ -28,9 +34,6 @@
       </select>
     </div>
   </div>
-  
-  
-
   <div class="labelintegrantes">
     <label for="integrantes" class="integrand"><i class="fas fa-users"></i>Integrantes</label>
   </div>
@@ -40,10 +43,13 @@
     <button class="btn btn-outline-success" type="submit">
       <i class="fa fa-search"></i> Buscar Integrante
     </button>
-    <button type="button" class="btn btn-primary btn-sm">
+    <button type="button" class="btn btn-primary btn-sm" (click)="abrirModalIntegranteExterno()">
       <img width="15" height="15" src="https://img.icons8.com/stickers/100/user-group-woman-woman.png"
-        alt="user-group-woman-woman" />Agregar Integrante Externo
+        alt="user-group-woman-woman" />
+      Agregar Integrante Externo
     </button>
+
+
   </form>
   <div class="container">
     <table class="table table-bordered">
@@ -52,6 +58,8 @@
           <th scope="col">N° de Cédula</th>
           <th scope="col">Nombres</th>
           <th scope="col">Apellidos</th>
+          <th scope="col">Expedición documento</th>
+          <th scope="col">EPS</th>
           <th scope="col">Vinculación</th>
           <th scope="col">Programa</th>
           <th>Acciones</th>
@@ -62,6 +70,8 @@
           <td>1006507972</td>
           <td>Edinson Esteban</td>
           <td>Ramos Trujillo</td>
+          <td></td>
+          <td></td>
           <td>Estudiante</td>
           <td>Ingeniería</td>
           <button type="button" class="btn btn-secondary Eliminar">
@@ -73,6 +83,8 @@
           <td>1006507972</td>
           <td>Edinson Esteban</td>
           <td>Ramos Trujillo</td>
+          <td></td>
+          <td></td>
           <td>Estudiante</td>
           <td>Ingeniería</td>
           <button type="button" class="btn btn-secondary Eliminar">
@@ -88,10 +100,45 @@
     </h3>
   </div>
 
-  <div class="mb-3">
-    <label for="exampleFormControlTextarea1" class="form-label col-form-label">Objetivos:</label>
-    <textarea class="form-control textarea" id="exampleFormControlTextarea1" rows="3"></textarea>
+  <!-- OBJETIVO: Campo + Botón -->
+  <div class="row align-items-end mb-3">
+    <div class="col-md-6">
+      <label for="objetivoInput" class="form-label col-form-label">Objetivo:</label>
+      <textarea id="objetivoInput" class="form-control" rows="2" [(ngModel)]="nuevoObjetivo"
+        [ngModelOptions]="{standalone: true}"></textarea>
+    </div>
+    <div class="col-md-4 d-flex align-items-end">
+      <button class="btn btn-primary ms-2" (click)="agregarObjetivo()">Agregar Objetivo</button>
+    </div>
   </div>
+
+  <!-- TABLA DE OBJETIVOS -->
+  <div class="table-responsive">
+    <table class="table table-bordered table-sm table-striped align-middle text-center">
+      <thead class="table-light">
+        <tr>
+          <th>#</th>
+          <th>Objetivo</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let obj of objetivosSeleccionados; let i = index">
+          <td>{{ i + 1 }}</td>
+          <td class="text-start">{{ obj }}</td>
+          <td>
+            <button class="btn btn-danger btn-sm" (click)="eliminarObjetivo(i)">
+              <i class="fas fa-trash-alt"></i>
+            </button>
+          </td>
+        </tr>
+        <tr *ngIf="objetivosSeleccionados.length === 0">
+          <td colspan="3" class="text-muted">No hay objetivos agregados.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
   <div class="mb-3 row d-flex align-items-center">
     <div class="col-auto">
       <label for="input1" class="col-form-label input1">Facultad (es):</label>
@@ -163,4 +210,49 @@
       </div>
     </div>
   </div>
+  <!-- MODAL FORMULARIO INTEGRANTE EXTERNO -->
+  <div class="modal fade" id="modalIntegranteExterno" tabindex="-1" aria-labelledby="modalIntegranteExternoLabel"
+    aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="modalIntegranteExternoLabel">Agregar Integrante Externo</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <app-fomulario-usuario-externo></app-fomulario-usuario-externo>
+        </div>
+      </div>
+    </div>
+  </div>
+<!-- MODAL DE BIENVENIDA -->
+<div class="modal fade" #modalBienvenida tabindex="-1" aria-labelledby="modalBienvenidaLabel" aria-hidden="true">
+  <div class="modal-dialog modal-sm">
+    <div class="modal-content custom-modal-content">
+      <div class="modal-header custom-modal-header">
+        <h5 class="modal-title" id="modalBienvenidaLabel">
+          <svg width="22" height="22" fill="none" viewBox="0 0 24 24" style="vertical-align: -4px; margin-right: 8px;">
+            <circle cx="12" cy="12" r="10" stroke="#36a2ec" stroke-width="2" fill="#eaf6fd"/>
+            <path stroke="#36a2ec" stroke-width="2" d="M12 7.5v1.5"/>
+            <circle cx="12" cy="16.5" r="1" fill="#36a2ec"/>
+            <rect x="11" y="11" width="2" height="5" rx="1" fill="#36a2ec"/>
+          </svg>
+          Importante
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body custom-modal-body">
+        Recuerda que quien inscriba el grupo será el
+        <strong>líder del grupo y del proyecto</strong>.
+      </div>
+      <div class="modal-footer custom-modal-footer">
+        <button type="button" class="btn btn-primary btn-sm custom-ok-btn" data-bs-dismiss="modal">
+          Entendido
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
 </div>

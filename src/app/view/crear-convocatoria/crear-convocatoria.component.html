@@ -7,35 +7,34 @@
         </div>
         <div>
           <div class="titulo-convocatorias">Crear Convocatoria</div>
-          
         </div>
         <div class="tooltip-container">
-          <button type="button"
-                  class="bg-transparent border-0 p-1"
-                  data-bs-toggle="modal"
-                  data-bs-target="#modalParametrizarItems">
+          <button type="button" class="bg-transparent border-0 p-1" data-bs-toggle="modal"
+            data-bs-target="#modalParametrizarItems">
             <i class="fas fa-cog fa-lg text-secondary"></i>
+
+            <i *ngIf="mostrarAdvertenciaItems"
+              class="fas fa-exclamation-circle text-danger position-absolute top-0 start-100 translate-middle"
+              style="font-size: 0.8rem;"></i>
           </button>
           <span class="custom-tooltip-text">Configura aquí los ítems de evaluación</span>
         </div>
-        
-
-
       </div>
-    
       <button class="cerrar-btn" (click)="Salir()">✕</button>
     </div>
   </header>
-  
+
   <form #formConvocatoria="ngForm" (submit)="crearConvocatoria(formConvocatoria)" novalidate>
-    
+
 
     <div class="mb-3 row d-flex align-items-center justify-content-between">
       <div class="mb-3 row g-0 align-items-center">
         <label for="titulo" class="col-sm-2 col-form-label">Título Convocatoria: <span class="aste">(*)</span></label>
         <div class="col-sm-10">
-          <input id="titulo" type="text" [(ngModel)]="convocatoria.titulo" class="form-control" name="titulo" class="form-control" required #titulo="ngModel">
-          <div *ngIf="titulo.invalid && titulo.touched" class="text-danger" style="font-size: 9px; font-family: 'Arial', sans-serif;">
+          <input id="titulo" type="text" [(ngModel)]="convocatoria.titulo" (ngModelChange)="convocatoria.titulo = $event.toUpperCase()" class="form-control" name="titulo"
+            class="form-control" required #titulo="ngModel">
+          <div *ngIf="titulo.invalid && titulo.touched" class="text-danger"
+            style="font-size: 9px; font-family: 'Arial', sans-serif;">
             * Campo obligatorio.
           </div>
         </div>
@@ -45,19 +44,23 @@
           <label for="urlResolucion" class="col-form-label input1">URL Resolución: <span class="aste">(*)</span></label>
         </div>
         <div class="col-sm-7">
-          <input type="text" class="form-control custom-input" [(ngModel)]="convocatoria.resolucion" name="resolucion" id="urlResolucion"  required #resolucion="ngModel">
-          <div *ngIf="resolucion.invalid && resolucion.touched" class="text-danger" style="font-size: 9px; font-family: 'Arial', sans-serif; margin-left: 37px; margin-top: 10px;">
+          <input type="text" class="form-control custom-input" [(ngModel)]="convocatoria.resolucion" name="resolucion"
+            id="urlResolucion" required #resolucion="ngModel">
+          <div *ngIf="resolucion.invalid && resolucion.touched" class="text-danger"
+            style="font-size: 9px; font-family: 'Arial', sans-serif; margin-left: 37px; margin-top: 10px;">
             * Campo obligatorio.
           </div>
         </div>
-      
+
         <!-- N° Resolución -->
-        <div class="col-auto ms-n2"> 
+        <div class="col-auto ms-n2">
           <label for="numResolucion" class="col-form-label">N° Resolución: <span class="aste">(*)</span></label>
         </div>
         <div class="col-sm-5">
-          <input type="text" class="form-control" id="numResolucion" [(ngModel)]="convocatoria.nResolucion" name="nResolucion" required #numresolucion="ngModel">
-          <div *ngIf="numresolucion.invalid && numresolucion.touched" class="text-danger" style="font-size: 9px; font-family: 'Arial', sans-serif; margin-top: 10px;">
+          <input type="text" class="form-control" id="numResolucion" [(ngModel)]="convocatoria.nResolucion"
+            name="nResolucion" required #numresolucion="ngModel">
+          <div *ngIf="numresolucion.invalid && numresolucion.touched" class="text-danger"
+            style="font-size: 9px; font-family: 'Arial', sans-serif; margin-top: 10px;">
             * Campo obligatorio.
           </div>
         </div>
@@ -69,35 +72,36 @@
         {{ convocatoria.descripcion.length || 0 }}/250 caracteres
       </div>
       <textarea class="form-control textdescription1" id="descripcion" rows="4" [(ngModel)]="convocatoria.descripcion"
-       name="descripcion"  required maxlength="250" #descripcion="ngModel"></textarea>
-     
-      <div *ngIf="descripcion.invalid && descripcion.touched" class="text-danger" style="font-size: 9px; font-family: 'Arial', sans-serif; margin-left: 37px; margin-top: 10px;">
+        name="descripcion" required maxlength="250" #descripcion="ngModel"></textarea>
+
+      <div *ngIf="descripcion.invalid && descripcion.touched" class="text-danger"
+        style="font-size: 9px; font-family: 'Arial', sans-serif; margin-left: 37px; margin-top: 10px;">
         * Campo obligatorio.
       </div>
     </div>
 
     <div class="button-container">
-      <button type="button" class="btn btn-success" (click)="openModal('CrearObjetivos')" 
-              data-bs-toggle="tooltip" title="Aquí podrá crear o visualizar objetivos">
+      <button type="button" class="btn btn-success" (click)="openModal('CrearObjetivos')" data-bs-toggle="tooltip"
+        title="Aquí podrá crear o visualizar objetivos">
         Crear y Vincular Objetivos
       </button>
     </div>
-    
+
     <div class="container mt-1">
       <div class="d-flex align-items-center pb-1" [ngClass]="{ 'border-bottom': isCollapsed }">
-        <button type="button" 
-                class="text mb-0 btn btn-link text-decoration-none p-0 border-0 bg-transparent text-start" 
-                (click)="toggleCollapse()">
-                Objetivos
+        <button type="button" class="text mb-0 btn btn-link text-decoration-none p-0 border-0 bg-transparent text-start"
+          (click)="toggleCollapse()">
+          Objetivos
         </button>
         <div class="flex-grow-1 border-bottom mx-2"></div>
         <button *ngIf="objetivosSeleccionados.length > 0" type="button" class="btn btn-link text-decoration-none"
-           (click)="toggleCollapse()">
+          (click)="toggleCollapse()">
           <span [innerHTML]="isCollapsed ? '▼' : '▲'"></span>
         </button>
       </div>
 
-      <div *ngIf="objetivosSeleccionados.length > 0  && isCollapsed" class="border rounded mt-2 p-3 table-container expanded">
+      <div *ngIf="objetivosSeleccionados.length > 0  && isCollapsed"
+        class="border rounded mt-2 p-3 table-container expanded">
         <table class="table table-bordered table-hover">
           <thead>
             <tr>
@@ -122,23 +126,25 @@
       <div class="bloque-lineas">
         <div class="select">
           <label class="lineas">Líneas de Profundización</label>
-          <button type="button" class="btn btn-success crear" data-bs-toggle="modal" data-bs-target="#modalCrearLinea" >Crear Línea</button>
+          <button type="button" class="btn btn-success crear" data-bs-toggle="modal"
+            data-bs-target="#modalCrearLinea">Crear Línea</button>
         </div>
 
-        <select class="form-select selectlineas" [(ngModel)]="selectedOptionId" (change)="updateBox()" [ngModelOptions]="{standalone: true}">
+        <select class="form-select selectlineas" [(ngModel)]="selectedOptionId" (change)="updateBox()"
+          [ngModelOptions]="{standalone: true}">
           <option [ngValue]="null">Selección</option>
           <option *ngFor="let linea of lineas" [value]="linea.idLinea">{{linea.nombre}}</option>
         </select>
-        
 
-      </div>      
+
+      </div>
       <div class="bloque-modalidad">
         <div class="select1">
           <label class="col-sm-2 col-form-label">Modalidad:</label>
-          <select class="form-select selectmodalidad" [(ngModel)]="selectedModalidad" 
-                  [ngModelOptions]="{standalone: true}" required>
-          <option [ngValue]="null">Selección</option>
-          <option *ngFor="let modalidad of Modalidades" [value]="modalidad.idModalidad">
+          <select class="form-select selectmodalidad" [(ngModel)]="selectedModalidad"
+            [ngModelOptions]="{standalone: true}" required>
+            <option [ngValue]="null">Selección</option>
+            <option *ngFor="let modalidad of Modalidades" [value]="modalidad.idModalidad">
               {{ modalidad.nombre }}
             </option>
           </select>
@@ -147,18 +153,20 @@
     </div>
     <div class="custom-box cuadroLineas">
       <span *ngFor="let option of selectedOptions; let i = index" class="selected-item-chip">
-        {{ option.nombre }} 
+        {{ option.nombre }}
         <button type="button" class="close-btn-chip" (click)="removeOption(i)">×</button>
       </span>
     </div>
-    
-    
+
+
     <!-- SECCIÓN FECHAS -->
     <div class="container mt-5">
       <div class="d-flex align-items-center gap-5">
         <div class="input-group">
           <label for="fechaInicio" class="col-form-label">Fecha Inicio: <span class="aste">(*)</span></label>
-          <input type="date" class="form-control" id="fechaInicio"   [ngModel]="convocatoria.fechaInicio | date:'yyyy-MM-dd'" disabled=""  (change)="calcularDuracion()" name="fechaInicio"  required #fechainicio="ngModel">
+          <input type="date" class="form-control" id="fechaInicio"
+            [ngModel]="convocatoria.fechaInicio | date:'yyyy-MM-dd'" disabled="" (change)="calcularDuracion()"
+            name="fechaInicio" required #fechainicio="ngModel">
           <div *ngIf="fechainicio.invalid && fechainicio.touched" class="form-text text-danger">
             La fecha de inicio es obligatoria.
           </div>
@@ -166,9 +174,9 @@
 
         <div class="input-group">
           <label for="fechaFin" class="col-form-label">Fecha Fin: <span class="aste">(*)</span></label>
-          <input type="date" class="form-control" id="fechaFin" [(ngModel)]="convocatoria.fechaFin"
-           name="fechaFin" (change)="calcularDuracion()"     [min]="convocatoria.fechaInicio | date:'yyyy-MM-dd'"  required
-          #fechafin="ngModel">
+          <input type="date" class="form-control" id="fechaFin" [(ngModel)]="convocatoria.fechaFin" name="fechaFin"
+            (change)="calcularDuracion()" [min]="convocatoria.fechaInicio | date:'yyyy-MM-dd'" required
+            #fechafin="ngModel">
           <div *ngIf="fechafin.invalid && fechafin.touched" class="form-text text-danger">
             La fecha de fin es obligatoria y debe ser mayor a la fecha de inicio.
           </div>
@@ -176,7 +184,8 @@
 
         <div class="input-group">
           <label for="duracion" class="col-form-label">Duración :</label>
-          <input type="number" class="form-control" id="duracion" [(ngModel)]="convocatoria.duracion"  min="1" disabled="true"><span class="aste">(Días)</span>
+          <input type="number" class="form-control" id="duracion" [(ngModel)]="convocatoria.duracion" min="1"
+            disabled="true"><span class="aste">(Días)</span>
         </div>
       </div>
     </div>
@@ -185,95 +194,97 @@
       <button type="button" class="btn btn-success" (click)="openModal('modalConfirmarSalida')">
         Volver
       </button>
-      <button type="button" class="btn btn-primary" (click)="openModal('modalConfirmarGuardado')" [disabled]="formConvocatoria.invalid">
+      <button type="button" class="btn btn-primary" (click)="openModal('modalConfirmarGuardado')"
+        [disabled]="formConvocatoria.invalid">
         Guardar
       </button>
     </div>
 
-<div class="modal fade" id="modalConfirmarGuardado" tabindex="-1" aria-labelledby="modalConfirmarGuardadoLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="modalConfirmarGuardadoLabel">Confirmar Guardado de Convocatoria</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-      </div>
-      <div class="modal-body">
-        <p>¿Seguro que desea guardar la convocatoria? Revise los campos diligenciados:
-          ✅ Campo Diligenciado.
-          ❌ No Diligenciado.
-        </p>
-        <ul class="list-group">
-          <li class="list-group-item d-flex justify-content-between align-items-center">
-            Título:
-            <span>
-              {{ convocatoria.titulo ? '✅' : '❌' }}
-            </span>
-          </li>
-          <li class="list-group-item d-flex justify-content-between align-items-center">
-            URL Resolución:
-            <span>
-              {{ convocatoria.resolucion ? '✅' : '❌' }}
-            </span>
-          </li>
-          <li class="list-group-item d-flex justify-content-between align-items-center">
-            N° Resolución:
-            <span>
-              {{ convocatoria.nResolucion ? '✅' : '❌' }}
-            </span>
-          </li>
-          <li class="list-group-item d-flex justify-content-between align-items-center">
-            Descripción:
-            <span>
-              {{ convocatoria.descripcion ? '✅' : '❌' }}
-            </span>
-          </li>
-          <li class="list-group-item d-flex justify-content-between align-items-center">
-            Objetivos:
-            <span>
-              {{ objetivosSeleccionados.length > 0 ? '✅' : '❌'}}
-            </span>
-          </li>
-          <li class="list-group-item d-flex justify-content-between align-items-center">
-            Lineas:
-            <span>
-              {{ selectedOptions.length > 0 ? '✅' : '❌' }}
-            </span>
-          </li>
-          <li class="list-group-item d-flex justify-content-between align-items-center">
-            Modalidad:
-            <span>
-              {{ selectedModalidad > 0 ? '✅' : '❌' }}
-            </span>
-          </li>
-          <li class="list-group-item d-flex justify-content-between align-items-center">
-            Fecha Fin:
-            <span>
-              {{ fechaFin ? '✅' : '❌' }}
-            </span>
-          </li>
-        </ul>
-      </div>
-      <!-- Pie del Modal -->
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-        <button type="submit" class="btn btn-primary"data-bs-dismiss="modal">
-          Guardar
-        </button>
+    <div class="modal fade" id="modalConfirmarGuardado" tabindex="-1" aria-labelledby="modalConfirmarGuardadoLabel"
+      aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="modalConfirmarGuardadoLabel">Confirmar Guardado de Convocatoria</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+          </div>
+          <div class="modal-body">
+            <p>¿Seguro que desea guardar la convocatoria? Revise los campos diligenciados:
+              ✅ Campo Diligenciado.
+              ❌ No Diligenciado.
+            </p>
+            <ul class="list-group">
+              <li class="list-group-item d-flex justify-content-between align-items-center">
+                Título:
+                <span>
+                  {{ convocatoria.titulo ? '✅' : '❌' }}
+                </span>
+              </li>
+              <li class="list-group-item d-flex justify-content-between align-items-center">
+                URL Resolución:
+                <span>
+                  {{ convocatoria.resolucion ? '✅' : '❌' }}
+                </span>
+              </li>
+              <li class="list-group-item d-flex justify-content-between align-items-center">
+                N° Resolución:
+                <span>
+                  {{ convocatoria.nResolucion ? '✅' : '❌' }}
+                </span>
+              </li>
+              <li class="list-group-item d-flex justify-content-between align-items-center">
+                Descripción:
+                <span>
+                  {{ convocatoria.descripcion ? '✅' : '❌' }}
+                </span>
+              </li>
+              <li class="list-group-item d-flex justify-content-between align-items-center">
+                Objetivos:
+                <span>
+                  {{ objetivosSeleccionados.length > 0 ? '✅' : '❌'}}
+                </span>
+              </li>
+              <li class="list-group-item d-flex justify-content-between align-items-center">
+                Lineas:
+                <span>
+                  {{ selectedOptions.length > 0 ? '✅' : '❌' }}
+                </span>
+              </li>
+              <li class="list-group-item d-flex justify-content-between align-items-center">
+                Modalidad:
+                <span>
+                  {{ selectedModalidad > 0 ? '✅' : '❌' }}
+                </span>
+              </li>
+              <li class="list-group-item d-flex justify-content-between align-items-center">
+                Fecha Fin:
+                <span>
+                  {{ fechaFin ? '✅' : '❌' }}
+                </span>
+              </li>
+            </ul>
+          </div>
+          <!-- Pie del Modal -->
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-primary" data-bs-dismiss="modal">
+              Guardar
+            </button>
+          </div>
+        </div>
       </div>
     </div>
-  </div>
-</div>
-</form>
+  </form>
 
   <!-- MODAL CREAR OBJETIVOS -->
   <div class="modal fade" id="CrearObjetivos" tabindex="-1" aria-labelledby="modalCrearLineaLabel" aria-hidden="true">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable" style="max-height: 70vh;">
       <div class="modal-content">
         <div class="accordion accordion-flush" id="accordionFlushExample">
-          <div class="accordion-item">            
+          <div class="accordion-item">
             <h2 class="accordion-header">
-              <button class="accordion-button collapsed" type="button" data-bs-toggle="collaFpse"
-                      data-bs-target="#flush-collapseOne" aria-expanded="false" aria-controls="flush-collapseOne">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                data-bs-target="#flush-collapseOne" aria-expanded="false" aria-controls="flush-collapseOne">
                 Crear un nuevo objetivo
               </button>
             </h2>
@@ -292,8 +303,8 @@
                   </div>
                   <div class="mb-1">
                     <label for="descripcionObjetivo" class="form-label">Descripción</label>
-                    <textarea id="descripcionObjetivo" class="form-control crearobjetivotextarea" rows="3" 
-                              formControlName="descripcion" required></textarea>
+                    <textarea id="descripcionObjetivo" class="form-control crearobjetivotextarea" rows="3"
+                      formControlName="descripcion" required></textarea>
                   </div>
                   <button type="submit" class="btn btn-primary mt-1 btncrear">Crear Objetivo</button>
                 </form>
@@ -303,7 +314,7 @@
           <div class="accordion-item">
             <h2 class="accordion-header">
               <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                      data-bs-target="#flush-collapseTwo" aria-expanded="false" aria-controls="flush-collapseTwo">
+                data-bs-target="#flush-collapseTwo" aria-expanded="false" aria-controls="flush-collapseTwo">
                 Visualizar Objetivos
               </button>
             </h2>
@@ -323,17 +334,17 @@
                       <tr *ngFor="let objetivo of objetivos">
                         <td>
                           <input type="checkbox" (change)="seleccionarObjetivo(objetivo, $event)"
-                                [checked]="objetivosSeleccionados.includes(objetivo)">
+                            [checked]="objetivosSeleccionados.includes(objetivo)">
                         </td>
                         <td>
                           <span *ngIf="!objetivo.editando">{{ objetivo.nombre }}</span>
-                          <input *ngIf="objetivo.editando" type="text" class="form-control" 
-                                [(ngModel)]="objetivo.nombre" [ngModelOptions]="{standalone: true}">
+                          <input *ngIf="objetivo.editando" type="text" class="form-control"
+                            [(ngModel)]="objetivo.nombre" [ngModelOptions]="{standalone: true}">
                         </td>
                         <td>
                           <span *ngIf="!objetivo.editando">{{ objetivo.descripcion }}</span>
                           <textarea *ngIf="objetivo.editando" class="form-control" rows="2"
-                                  [(ngModel)]="objetivo.descripcion" [ngModelOptions]="{standalone: true}"></textarea>
+                            [(ngModel)]="objetivo.descripcion" [ngModelOptions]="{standalone: true}"></textarea>
                         </td>
                         <td class="text-center align-middle">
                           <div class="d-flex gap-1">
@@ -370,6 +381,26 @@
     </div>
   </div>
 
+  <!-- MODAL DE CONFIRMACIÓN GENÉRICO -->
+  <div class="modal fade" id="modalConfirmacionObjetivo" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header bg-warning text-dark">
+          <h5 class="modal-title">{{ modalConfirmacionTitulo }}</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <p>{{ modalConfirmacionMensaje }}</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-danger" (click)="confirmarAccion()">Sí, continuar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
   <!-- MODAL CREAR LÍNEA -->
   <div class="modal fade" id="modalCrearLinea" tabindex="-1" aria-labelledby="modalCrearLineaLabel" aria-hidden="true">
     <div class="modal-dialog">
@@ -385,19 +416,20 @@
               <button type="button" class="btn-close" (click)="seccion.alerta = ''"></button>
             </div>
           </div>
-  
+
           <form [formGroup]="nuevaLineaForm" (ngSubmit)="crearLinea()">
             <div class="mb-3">
               <label for="nombreLinea" class="form-label">Nombre de la Línea</label>
               <input type="text" class="form-control" id="nombreLinea" formControlName="nombre" required>
-              <div *ngIf="nuevaLineaForm.get('nombre')?.invalid && nuevaLineaForm.get('nombre')?.touched" 
-                   class="text-danger">
+              <div *ngIf="nuevaLineaForm.get('nombre')?.invalid && nuevaLineaForm.get('nombre')?.touched"
+                class="text-danger">
                 El nombre es obligatorio
               </div>
             </div>
             <div class="mb-3">
               <label for="descripcionLinea" class="form-label">Descripción</label>
-              <textarea class="form-control" id="descripcionLinea" formControlName="descripcion" rows="3" required></textarea>
+              <textarea class="form-control" id="descripcionLinea" formControlName="descripcion" rows="3"
+                required></textarea>
             </div>
             <div class="modal-footer">
               <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
@@ -410,7 +442,8 @@
   </div>
 
   <!-- MODAL CONFIRMAR SALIDA -->
-  <div class="modal fade" id="modalConfirmarSalida" tabindex="-1" aria-labelledby="modalConfirmarSalidaLabel" aria-hidden="true">
+  <div class="modal fade" id="modalConfirmarSalida" tabindex="-1" aria-labelledby="modalConfirmarSalidaLabel"
+    aria-hidden="true">
     <div class="modal-dialog modal-sm">
       <div class="modal-content">
         <div class="modal-header">
@@ -420,27 +453,31 @@
         <div class="modal-body">¿Seguro que desea volver?</div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
-          <button type="submit" class="btn btn-success btn-sm" (click)="Salir()" data-bs-dismiss="modal">Aceptar</button>
+          <button type="submit" class="btn btn-success btn-sm" (click)="Salir()"
+            data-bs-dismiss="modal">Aceptar</button>
         </div>
       </div>
     </div>
   </div>
-  <div id="alertToast" class="toast align-items-center text-bg-warning border-0" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="3000" style="position: fixed; top: 20px; right: 20px; z-index: 1050;">
+  <div id="alertToast" class="toast align-items-center text-bg-warning border-0" role="alert" aria-live="assertive"
+    aria-atomic="true" data-bs-delay="3000" style="position: fixed; top: 20px; right: 20px; z-index: 1050;">
     <div class="d-flex">
       <i class="fa-solid fa-circle-exclamation fa-2xl" style="color: #ff0000;  margin-top: 30px;"></i>
       <div class="toast-body">
-         La Fecha Fin debe ser mayor a la fecha de inicio.
+        La Fecha Fin debe ser mayor a la fecha de inicio.
       </div>
-      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Cerrar"></button>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"
+        aria-label="Cerrar"></button>
     </div>
   </div>
-  <div *ngIf="alerta.visible" class="alert alert-dismissible fade show" [ngClass]="alerta.clase" role="alert" style="position: fixed; top: 20px; right: 20px; z-index: 1050;">
+  <div *ngIf="alerta.visible" class="alert alert-dismissible fade show" [ngClass]="alerta.clase" role="alert"
+    style="position: fixed; top: 20px; right: 20px; z-index: 1050;">
     <strong *ngIf="alerta.titulo">{{ alerta.titulo }}</strong> {{ alerta.mensaje }}
     <button type="button" class="btn-close" aria-label="Close" (click)="cerrarAlerta()"></button>
   </div>
-  
+
   <div class="modal-body">
-    <app-evaluacion-items></app-evaluacion-items>
+    <app-evaluacion-items (itemsGuardados)="ocultarAdvertenciaItems()"></app-evaluacion-items>
   </div>
-  
+
 </div>

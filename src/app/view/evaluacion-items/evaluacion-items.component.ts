@@ -2,6 +2,8 @@ import { Component } from '@angular/core';
 import { ItemEstandar } from 'src/app/model/Item.model';
 import { ItemService } from 'src/app/service/Item.service';
 import { ItemStorageService } from 'src/app/service/AlmacenarItemTemp.service';
+import { EventEmitter, Output } from '@angular/core';
+
 
 @Component({
   selector: 'app-evaluacion-items',
@@ -17,6 +19,8 @@ export class EvaluacionItemsComponent {
   
   currentPage: number = 1; 
   itemsPerPage: number = 10; 
+
+  @Output() itemsGuardados = new EventEmitter<void>();
 
   rangoIntegrantes = [
     { rango: '4-6', min: 4, max: 6, puntaje: 2 },
@@ -115,6 +119,8 @@ guardarTodo() {
     modalCargando.hide(); 
 
     this.itemStorageService.setItems(this.items);
+    this.itemsGuardados.emit(); // 🔔 Notifica al padre que se guardaron los ítems
+
 
     this.mostrarModalGuardado();
 

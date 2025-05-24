@@ -17,6 +17,10 @@ import { RolesPermisosComponent } from './view/RolesPermisos/RolesPermisos.compo
 import { ConfiguracionComponent } from './view/Configuracion/Configuracion.component';
 import { VerGrupoComponent } from './view/VerGrupo/VerGrupo.component';
 import { EvaluacionItemsComponent } from './view/evaluacion-items/evaluacion-items.component';
+import { ProyectosComponent } from './view/proyectos/proyectos.component';
+import { FomularioUsuarioExternoComponent } from './view/fomulario-usuario-externo/fomulario-usuario-externo.component';
+import { ReportesComponent } from './view/reportes/reportes.component';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
 @NgModule({
   declarations: [
@@ -34,13 +38,17 @@ import { EvaluacionItemsComponent } from './view/evaluacion-items/evaluacion-ite
     VerGrupoComponent,
     RolesPermisosComponent,
     EvaluacionItemsComponent,
+    FomularioUsuarioExternoComponent,
+    ProyectosComponent,
+    ReportesComponent,
   ],
   imports: [
     BrowserModule,
     HttpClientModule,
     ReactiveFormsModule,
     AppRoutingModule,
-    FormsModule 
+    FormsModule,
+    BrowserAnimationsModule 
 
   ],
   providers: [],

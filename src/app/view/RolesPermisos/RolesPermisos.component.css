@@ -19,8 +19,19 @@
     color: #555;
   }
   
+  .roles-permisos{
+    padding: 0px;
+    border-bottom: 0px;
+    margin: 0px;
+  }
+
   .botones-header button {
     margin-left: 10px;
+  }
+
+  .roles-subtitulo{
+    font-size: 11px;
+    font-family: Arial,sans-serif;
   }
   
   .btn-outline {
@@ -35,9 +46,11 @@
     background-color: #0f172a;
     color: white;
     border: none;
-    padding: 7px 14px;
+    padding: 7px;
     border-radius: 6px;
     cursor: pointer;
+    font-size: 12px;
+    font-family: Arial, sans-serif;
   }
   
   .roles-content {
@@ -51,12 +64,18 @@
     border-radius: 10px;
     padding: 20px;
     width: 300px;
+    height: auto;
   }
-  
+  .roles-sidebar h4{
+    font-size: 15px;
+    font-family: Arial,  sans-serif;
+    font-weight: bold;
+  }
   .input-busqueda {
     width: 100%;
-    margin-bottom: 15px;
-    padding: 8px;
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-family: Arial, sans-serif;
     border: 1px solid #ddd;
     border-radius: 6px;
   }
@@ -79,12 +98,15 @@
   .rol-item.selected {
     background-color: #eef4ff;
   }
-  
   .dot {
-    width: 10px;
-    height: 10px;
+    width: 20px;
+    height: 20px;
     border-radius: 50%;
+    margin-right: 10px;
+    display: inline-block;
+    background-color: #ccc; /* Color predeterminado */
   }
+  
   
   .grande {
     width: 14px;
@@ -102,13 +124,15 @@
   }
   
   .usuarios {
-    margin-left: auto;
-    font-size: 12px;
-    color: #555;
+    font-size: 14px;
+    color: #777;
+    display: flex;
+    align-items: center;
   }
   
   .rol-detalle {
     flex: 1;
+    margin-top: 20px;
     background-color: white;
     border: 1px solid #ddd;
     border-radius: 10px;
@@ -211,6 +235,9 @@
   .modal-header h3 {
     margin: 0;
   }
+  .rol-detalle-titulo h3{
+    font-size: 14px;
+  }
   
   .modal-sub {
     font-size: 13px;
@@ -219,14 +246,14 @@
   }
   
   .modal-cerrar {
-    font-size: 20px;
+    font-size: 14px;
     cursor: pointer;
   }
   
   input[type="text"] {
     width: 100%;
     padding: 8px;
-    margin: 8px 0 16px;
+    margin: 8px;
     border-radius: 6px;
     border: 1px solid #ccc;
   }
@@ -328,4 +355,153 @@
   .switch input:checked + .slider:before {
     transform: translateX(16px);
   }
-  
+  .botones-header {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+}
+
+.usuarios-busqueda {
+    width: 300px; 
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    font-size: 12px;
+    background-color: #fff;
+    transition: all 0.3s ease;
+}
+
+.usuarios-busqueda:focus {
+    border-color: #0f172a;
+    outline: none;
+}
+
+.btn-dark.btn-small:hover {
+    background-color: #0c1223;
+}
+.busqueda-resultados {
+  max-height: 300px;
+  overflow-y: auto; 
+  border: 1px solid #ccc; 
+  border-radius: 5px; 
+  background-color: #fff; 
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.busqueda-resultados ul {
+  list-style-type: none;
+  padding: 0;
+  margin: 0;
+}
+
+.busqueda-resultados li {
+  padding: 8px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.busqueda-resultados li:hover {
+  background-color: #f1f1f1;
+}
+
+.busqueda-resultados li i {
+  margin-right: 8px; 
+}
+
+.roles {
+  width: 100%;
+  max-height: 190px;
+  overflow-y: auto;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background-color: #f9f9f9;
+  padding: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+.lista-roles {
+  padding: 0;
+  list-style-type: none;
+}
+
+.rol-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px;
+  margin-bottom: 10px; 
+  cursor: pointer;
+  border-radius: 5px;
+  transition: background-color 0.3s ease;
+}
+
+.rol-item:hover {
+  background-color: #f1f1f1; 
+}
+
+.rol-info {
+  display: flex;
+  flex-direction: column;
+  margin-left: 10px;
+  flex-grow: 1;
+}
+
+.rol-info strong {
+  font-size: 13px;
+  margin-bottom: 5px;
+}
+
+.rol-info small {
+  font-size: 14px;
+  color: #666;
+}
+
+.usuarios i {
+  margin-right: 5px;
+}
+
+.rol-item .usuarios {
+  display: flex;
+  align-items: center;
+}
+
+.rol-item .usuarios i {
+  font-size: 14px;
+  color: #999;
+}
+.no-seleccionado {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 40px;
+  font-size: 18px;
+  color: #747474;
+  background-color: #f6f4f4;
+  border-radius: 8px;
+  width: 90%;
+  min-height: 230px;  
+}
+
+.no-seleccionado h4 {
+  font-weight: bold;
+  margin-top: 15px;
+}
+
+.no-seleccionado p {
+  font-size: 16px;
+  margin-top: 10px;
+}
+
+.no-seleccionado i {
+  font-size: 40px;
+  color: #007bff;
+}
+.btn-dark {
+  background-color: #343a40;
+  color: white;
+  border: none;
+}
+
+.btn-dark:hover {
+  background-color: #495057;
+}

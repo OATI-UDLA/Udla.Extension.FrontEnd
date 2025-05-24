@@ -1,0 +1,19 @@
+<div class="main-container" [ngClass]="{'with-sidebar': !isSidebarReduced, 'without-sidebar': isSidebarReduced}">
+    <header class="main-header">
+        <div class="header-reportes">
+            <div class="header-left">
+                <div class="icono-convocatoria">
+                    <i class="fas fa-chart-bar"></i>
+                </div>
+                <span class="titulo-reportes">Reportes</span>
+            </div>
+            <button class="cerrar-btn" (click)="Salir()">✕</button>
+        </div>
+    </header>
+    <div class="dashboard-container">
+        <h1>Dashboard de Convocatorias</h1>
+        <p>Sistema de gestión y análisis de convocatorias</p>
+
+    </div>
+
+</div>

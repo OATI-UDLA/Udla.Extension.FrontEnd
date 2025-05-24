@@ -3,6 +3,10 @@ import { MenuService } from 'src/app/service/menu.service';
 import { LoginRequest } from 'src/app/model/LoginRequest.model';
 import { UsuarioService } from 'src/app/service/Usuario.service';
 import { Usuario } from 'src/app/model/Usuario.model';
+import { PermisoRol } from 'src/app/model/Rol.model';
+import { PermisosService } from 'src/app/service/Permisos.service';
+import { MenuItem } from 'src/app/model/MenuItem.model';
+import { Permisos } from 'src/app/model/Permisos.model';
 
 @Component({
   selector: 'app-menu',
@@ -13,36 +17,97 @@ export class MenuComponent implements OnInit {
   @ViewChild('dropdownButton') dropdownButton!: ElementRef;
   isSidebarVisible: boolean = true;
   isMobile: boolean = false;
-  isSidebarReduced: boolean = false; 
+  isSidebarReduced: boolean = false;
   currentYear: number = new Date().getFullYear();
 
-  private readonly MOBILE_BREAKPOINT = 768; 
+  private readonly MOBILE_BREAKPOINT = 768;
   router: any;
+  pegE_ID: number = 0;
   nombreUsuario: string = '';
   usuarioCorreo: string = '';
   usuarioTelefono: string = '';
   usuarioDocumento: string = '';
-  
-  constructor(private menuService: MenuService, private usuarioService: UsuarioService) {} 
-  login(){
-    const credentials: LoginRequest = { 
-      correo: 'edi.ramos@udla.edu.co',
+
+  estadosDisponibles: string[] = [];
+  estadosSeleccionados: string = '';
+
+  acordeonEstado: { [key: string]: boolean } = {};
+
+  permisosUsuario: Permisos[] = [];
+  menuFiltrado: MenuItem[] = [];
+  menuCompleto: MenuItem[] = [
+    {
+      titulo: 'Convocatorias',
+      permisosRequeridos: [9, 16],
+      submenus: [
+        { titulo: 'Crear Convocatoria', ruta: '/crear-convocatoria', permisosRequeridos: [9] },
+        { titulo: 'Ver Convocatorias', ruta: '/ver-convocatorias', permisosRequeridos: [16] },
+      ]
+    },
+    {
+      titulo: 'Grupos',
+      permisosRequeridos: [19, 20, 21, 22],
+      submenus: [
+        { titulo: 'Inscribir Grupo', ruta: '/inscripcion-grupo', permisosRequeridos: [19] },
+        { titulo: 'Ver Grupo', ruta: '/VerGrupo', permisosRequeridos: [20] },
+        { titulo: 'Editar Grupo', ruta: '/editar-grupo', permisosRequeridos: [21] },
+        { titulo: 'Eliminar Grupo', ruta: '/eliminar-grupo', permisosRequeridos: [22] },
+      ]
+    },
+    {
+      titulo: 'Proyectos',
+      permisosRequeridos: [18, 27, 28, 29, 30],
+      submenus: [
+        { titulo: 'Inscribir Proyecto', ruta: '/inscripciones-grupos', permisosRequeridos: [18] },
+        { titulo: 'Ver Proyecto', ruta: '/ver-proyecto', permisosRequeridos: [27] },
+        { titulo: 'Editar Proyecto', ruta: '/editar-proyecto', permisosRequeridos: [28] },
+        { titulo: 'Evaluación Proyecto', ruta: '/evaluacion-proyecto', permisosRequeridos: [29] },
+        { titulo: 'Seguimiento', ruta: '/seguimiento', permisosRequeridos: [30] },
+      ]
+    },
+    {
+      titulo: 'Indicadores de Cobertura',
+      ruta: '/IndicadoresCobertura',
+      permisosRequeridos: [25],
+    },
+    {
+      titulo: 'Reportes',
+      ruta: '/',
+      permisosRequeridos: [],
+    },
+    {
+      titulo: 'Configuración',
+      ruta: '/Configuracion',
+      permisosRequeridos: [4],
+    },
+  ];
+
+  constructor(private menuService: MenuService, private usuarioService: UsuarioService,
+    private permisosService: PermisosService
+  ) { }
+  login() {
+    const credentials: LoginRequest = {
+      correo: 'jes.pinto@udla.edu.co',
       contraseña: '12334554'
     };
+
     this.usuarioService.loginUsuario(credentials).subscribe({
       next: (response) => {
-        console.log('Usuario logueado:', response);
+        this.pegE_ID = response.usuario.pegE_ID;
+        this.cargarRolesDelUsuario();
 
         this.nombreUsuario = response.usuario.nombre;
         this.usuarioTelefono = response.usuario.telefono;
         this.usuarioDocumento = response.usuario.documento;
-        
+        this.estadosDisponibles = response.usuario.estatus.map(e => e.estatus);
+        this.estadosSeleccionados = this.estadosDisponibles[0];
       },
       error: (error) => {
         console.error('Error al iniciar sesión:', error);
       }
-    })
+    });
   }
+
   ngAfterViewInit(): void {
     setTimeout(() => {
       if (this.dropdownButton) {
@@ -50,7 +115,6 @@ export class MenuComponent implements OnInit {
       }
     });
   }
-
   ngOnInit() {
     this.updateSidebarVisibility();
     this.menuService.isSidebarReduced$.subscribe((isReduced) => {
@@ -60,16 +124,13 @@ export class MenuComponent implements OnInit {
       this.isSidebarVisible = true;
       this.isMobile = true;
     }
-      this.login(); 
-      this.actualizarClasesBody();
-
+    this.login();
+    this.actualizarClasesBody();
   }
   @HostListener('window:resize')
   onResize() {
     this.updateSidebarVisibility();
   }
-
-
   private updateSidebarVisibility() {
     this.isMobile = window.innerWidth <= this.MOBILE_BREAKPOINT;
     this.isSidebarVisible = !this.isMobile || this.isSidebarVisible;
@@ -84,17 +145,15 @@ export class MenuComponent implements OnInit {
     if (event) {
       event.stopPropagation();
     }
-  
+
     this.isSidebarVisible = !this.isSidebarVisible;
-    this.menuService.toggleSidebar(); 
+    this.menuService.toggleSidebar();
     this.actualizarClasesBody();
 
   }
-  
   isConvocatoriasOpen = false;
-  isProyectosOpen = false; 
+  isProyectosOpen = false;
   isGrupoOpen = false;
-
   toggleAccordion(accordion: string) {
     if (accordion === 'convocatorias') {
       this.isConvocatoriasOpen = !this.isConvocatoriasOpen;
@@ -108,15 +167,14 @@ export class MenuComponent implements OnInit {
         this.isConvocatoriasOpen = false;
         this.isGrupoOpen = false;
       }
-      }else if (accordion === 'grupos') {
-        this.isGrupoOpen = !this.isGrupoOpen;
-        if (this.isGrupoOpen) {
-          this.isProyectosOpen = false;
-          this.isConvocatoriasOpen = false;
-        }
+    } else if (accordion === 'grupos') {
+      this.isGrupoOpen = !this.isGrupoOpen;
+      if (this.isGrupoOpen) {
+        this.isProyectosOpen = false;
+        this.isConvocatoriasOpen = false;
+      }
     }
   }
-
   reloadPage(): void {
     this.router.navigate(['/principal']).then(() => {
       window.location.reload();
@@ -124,7 +182,7 @@ export class MenuComponent implements OnInit {
   }
   private actualizarClasesBody() {
     document.body.classList.remove('menu-open', 'menu-reduced', 'menu-hidden');
-  
+
     if (!this.isSidebarVisible) {
       document.body.classList.add('menu-hidden');
     } else if (this.isSidebarReduced) {
@@ -133,6 +191,45 @@ export class MenuComponent implements OnInit {
       document.body.classList.add('menu-open');
     }
   }
-  
-  
+cargarRolesDelUsuario() {
+  this.permisosService.ObtenerPermisoRolUsuario(this.pegE_ID).subscribe({
+    next: (data) => {
+      this.permisosUsuario = data.flatMap(rol => rol.permisos);
+      this.filtrarMenuPorPermisos();
+    },
+    error: (err) => {
+      console.error('Error al obtener los permisos:', err);
+    }
+  });
+}
+filtrarMenuPorPermisos() {
+  if (!this.permisosUsuario || this.permisosUsuario.length === 0) {
+    this.menuFiltrado = [];
+    return;
+  }
+  const permisosSet = new Set(this.permisosUsuario.map(p => p.idPermiso));
+
+  this.menuFiltrado = this.menuCompleto
+    .map(menu => {
+      const submenusFiltrados = menu.submenus?.filter(sub =>
+        sub.permisosRequeridos.some(permiso => permisosSet.has(permiso))
+      ) || [];
+
+      const tienePermisoMenu = menu.permisosRequeridos.some(permiso => permisosSet.has(permiso));
+
+      if (tienePermisoMenu || submenusFiltrados.length > 0) {
+        return {
+          ...menu,
+          submenus: submenusFiltrados
+        };
+      }
+
+      return null;
+    })
+    .filter(menu => menu !== null) as MenuItem[];
+}
+
+isAccordionOpen(menuTitulo: string): boolean {
+  return this.acordeonEstado[menuTitulo] === true;
+}
 }

@@ -13,22 +13,28 @@ import { ConfiguracionComponent } from './view/Configuracion/Configuracion.compo
 import { VerGrupoComponent } from './view/VerGrupo/VerGrupo.component';
 import { RolesPermisosComponent } from './view/RolesPermisos/RolesPermisos.component';
 import { EvaluacionItemsComponent } from './view/evaluacion-items/evaluacion-items.component';
+import { ProyectosComponent } from './view/proyectos/proyectos.component';
+import { FomularioUsuarioExternoComponent } from './view/fomulario-usuario-externo/fomulario-usuario-externo.component';
+import { ReportesComponent } from './view/reportes/reportes.component';
 
 const routes: Routes = [
-  { path : '', redirectTo:'/principal', pathMatch: 'full'},
-  { path : 'crear-convocatoria', component: CrearConvocatoriaComponent},
-  { path : 'ver-convocatorias', component: VerConvocatoriasComponent},
-  { path : 'ver-convocatoria', component: VerConvocatoriaComponent },
-  { path : 'inscripcion-grupo', component: InscripcionGrupoComponent},
-  { path : 'gestionar-proyecto', component: GestionarProyectoComponent},
-  { path : 'inscripciones-grupos', component: InscripcionesGruposComponent},
-  { path :  'IndicadoresCobertura', component: IndicadoresCoberturaComponent},
-  { path :  'Configuracion', component: ConfiguracionComponent},
-  { path : 'roles-permisos', component: RolesPermisosComponent},
-  { path : 'VerGrupo', component: VerGrupoComponent},
-  { path : 'evaluacion-items', component: EvaluacionItemsComponent},
-  { path: 'principal', component: PrincipalComponent},
-  { path: '**', component: NotFoundComponent } 
+  { path: '', redirectTo: '/principal', pathMatch: 'full' },
+  { path: 'crear-convocatoria', component: CrearConvocatoriaComponent },
+  { path: 'ver-convocatorias', component: VerConvocatoriasComponent },
+  { path: 'ver-convocatoria', component: VerConvocatoriaComponent },
+  { path: 'inscripcion-grupo', component: InscripcionGrupoComponent },
+  { path: 'gestionar-proyecto', component: GestionarProyectoComponent },
+  { path: 'inscripciones-grupos', component: InscripcionesGruposComponent },
+  { path: 'IndicadoresCobertura', component: IndicadoresCoberturaComponent },
+  { path: 'Configuracion', component: ConfiguracionComponent },
+  { path: 'roles-permisos', component: RolesPermisosComponent },
+  { path: 'VerGrupo', component: VerGrupoComponent },
+  { path: 'evaluacion-items', component: EvaluacionItemsComponent },
+  { path: 'fomulario-usuario-externo', component: FomularioUsuarioExternoComponent },
+  { path: 'proyectos', component: ProyectosComponent },
+  { path: 'reportes', component: ReportesComponent}, 
+  { path: 'principal', component: PrincipalComponent },
+  { path: '**', component: NotFoundComponent }
 
 ];
 

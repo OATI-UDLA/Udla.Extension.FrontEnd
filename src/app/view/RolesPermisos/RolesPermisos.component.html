@@ -1,159 +1,146 @@
 <div class="main-container" [ngClass]="{'with-sidebar': !isSidebarReduced,'without-sidebar': isSidebarReduced}">
-    <div class="roles-container">
-        <!-- Encabezado -->
-        <div class="roles-header">
-          <div>
-            <h2>Roles y Permisos</h2>
-            <p class="subtitulo">Administra los roles y permisos de los usuarios en el sistema de extensión y proyección social</p>
-          </div>
-          <div class="botones-header">
-            <button class="btn-dark" (click)="abrirModalNuevoRol()">+ Nuevo Rol</button>
-         </div>
+  <div class="roles-container">
+    <div class="roles-header">
+      <div class="roles-permisos">
+        <h2>Roles y Permisos</h2>
+        <p class="subtitulo">Administra los roles y permisos de los usuarios en el sistema de extensión y proyección
+          social</p>
+        <input type="text" placeholder="Buscar usuario por documento..." class="input-busqueda usuarios-busqueda"
+          [(ngModel)]="busquedaUsuario" (input)="buscarUsuario()" />
+        <div class="busqueda-resultados" *ngIf="usuariosEncontrados.length > 0">
+          <ul>
+            <li *ngFor="let usuario of usuariosEncontrados" (click)="seleccionarUsuario(usuario)">
+              <i class="fas fa-user"></i> {{ usuario.nommbreCompleto }} - {{ usuario.documentoIdentidad }}
+            </li>
+          </ul>
         </div>
-      
-        <div class="roles-content">
-          <!-- Lista lateral -->
-          <div class="roles-sidebar">
-            <h4>Roles</h4>
-            <p class="roles-subtitulo">Selecciona un rol para gestionar sus permisos</p>
-            <input type="text" placeholder="Buscar roles..." class="input-busqueda" />
-      
-            <ul class="lista-roles">
-              <li class="rol-item selected">
-                <span class="dot red"></span>
-                <div class="rol-info">
-                  <strong>Administrador</strong>
-                  <small>Control total del sistema</small>
-                </div>
-                <span class="usuarios"><i class="fas fa-users"></i> 3</span>
-              </li>
-              <li class="rol-item">
-                <span class="dot blue"></span>
-                <div class="rol-info">
-                  <strong>Gestor de Proyectos</strong>
-                  <small>Gestión de proyectos y convocatorias</small>
-                </div>
-                <span class="usuarios"><i class="fas fa-users"></i> 8</span>
-              </li>
-              <li class="rol-item">
-                <span class="dot green"></span>
-                <div class="rol-info">
-                  <strong>Docente</strong>
-                  <small>Crear y gestionar proyectos propios</small>
-                </div>
-                <span class="usuarios"><i class="fas fa-users"></i> 24</span>
-              </li>
-              <li class="rol-item">
-                <span class="dot yellow"></span>
-                <div class="rol-info">
-                  <strong>Estudiante</strong>
-                  <small>Participar en proyectos</small>
-                </div>
-                <span class="usuarios"><i class="fas fa-users"></i> 156</span>
-              </li>
-            </ul>
+      </div>
+      <div class="botones-header">
+        <button class="btn-dark" (click)="abrirModalNuevoRol()">+ Nuevo Rol</button>
+        <button class="btn-dark" *ngIf="usuarioSeleccionado && selectedRol" (click)="asignarRol()">
+          Asignar Rol
+        </button>
+      </div>
+    </div>
+    <div class="roles-content">
+      <div class="roles-sidebar">
+        <h4>Roles</h4>
+        <p class="roles-subtitulo">Selecciona un rol para gestionar sus permisos</p>
+        <input type="text" placeholder="Buscar roles..." class="input-busqueda" [(ngModel)]="busquedaRol"
+          (input)="buscarRol()" />
+        <ul class="lista-roles">
+          <li *ngFor="let rol of rolesPaginados" class="rol-item" (click)="seleccionarRol(rol)">
+            <span class="dot" [ngStyle]="{'background-color': rol.colorHex}"></span>
+            <div class="rol-info">
+              <strong>{{ rol.nombreRol }}</strong>
+              <small>{{ rol.permisos.length }} permisos</small>
+            </div>
+            <span class="usuarios">
+              <i class="fas fa-users"></i> {{ rol.usuarioAsignados || 0 }} 
+            </span>
+          </li>
+        </ul>
+        <nav aria-label="Paginación de roles">
+          <ul class="pagination justify-content-center">
+            <li class="page-item" [class.disabled]="paginaActual === 1">
+              <button class="page-link" style="font-size: 12px;" (click)="cambiarPagina(paginaActual - 1)"
+                [disabled]="paginaActual === 1">
+                Anterior
+              </button>
+            </li>
+            <li class="page-item disabled">
+              <span class="page-link" style="font-size: 12px;">{{ paginaActual }} de {{ totalPages() }}</span>
+            </li>
+            <li class="page-item" [class.disabled]="paginaActual === totalPages()">
+              <button class="page-link" style="font-size: 12px;" (click)="cambiarPagina(paginaActual + 1)"
+                [disabled]="paginaActual === totalPages()">
+                Siguiente
+              </button>
+            </li>
+          </ul>
+        </nav>
+      </div>
+      <div class="rol-detalle" *ngIf="selectedRol">
+        <div class="rol-detalle-header">
+          <div class="rol-detalle-titulo">
+            <span class="dot" [ngStyle]="{'background-color': selectedRol.colorHex}"></span>
+            <h3>{{ selectedRol.nombreRol }}</h3>
           </div>
-      
-          <!-- Detalle del rol -->
-          <div class="rol-detalle">
-            <div class="rol-detalle-header">
-              <div class="rol-detalle-titulo">
-                <span class="dot green grande"></span>
-                <h3>Docente</h3>
-              </div>
-              <div class="rol-detalle-acciones">
-                <button class="btn-outline" (click)="abrirModalEditarRol(rolSeleccionado)">
-                    <i class="fas fa-pen"></i> Editar
-                </button>
-                <button class="btn-red"><i class="fas fa-trash"></i> Eliminar</button>
-              </div>
-            </div>
-      
-            <p><strong>Descripción:</strong> Crear y gestionar proyectos propios</p>
-            <p><strong>Usuarios asignados:</strong> <i class="fas fa-users"></i> 24 usuarios</p>
-      
-            <!-- Permisos -->
-            <div class="categoria-permiso">
-              <div class="categoria-header">Dashboard <span class="contador">0/1</span></div>
-              <div class="grupo-permisos">
-                <span class="permiso inactivo"><i class="fas fa-times"></i> Ver Dashboard</span>
-              </div>
-            </div>
-      
-            <div class="categoria-permiso">
-              <div class="categoria-header">Reportes <span class="contador">0/2</span></div>
-              <div class="grupo-permisos">
-                <span class="permiso inactivo"><i class="fas fa-times"></i> Ver Reportes</span>
-                <span class="permiso inactivo"><i class="fas fa-times"></i> Exportar Reportes</span>
-              </div>
-            </div>
-      
-            <div class="categoria-permiso">
-              <div class="categoria-header">Proyectos <span class="contador">2/4</span></div>
-              <div class="grupo-permisos">
-                <span class="permiso activo"><i class="fas fa-check"></i> Ver Proyectos</span>
-                <span class="permiso activo"><i class="fas fa-check"></i> Crear Proyectos</span>
-                <span class="permiso inactivo"><i class="fas fa-times"></i> Editar Proyectos</span>
-                <span class="permiso inactivo"><i class="fas fa-times"></i> Eliminar Proyectos</span>
-              </div>
-            </div>
-      
-            <!-- ... más categorías aquí ... -->
+          <div class="rol-detalle-acciones">
+            <button class="btn-outline" (click)="abrirModalEditarRol(selectedRol)">
+              <i class="fas fa-pen"></i> Editar
+            </button>
+            <button class="btn-red" (click)="eliminarRol(selectedRol.idRol)">
+              <i class="fas fa-trash"></i> Eliminar
+            </button>
+          </div>
+        </div>
+        <p><strong>Usuarios asignados:</strong> <i class="fas fa-users"></i> {{ selectedRol.usuarioAsignados || 0 }}
+        </p>
+        <div class="categoria-permiso">
+          <div class="categoria-header">Permisos del Rol</div>
+          <div class="grupo-permisos">
+            <span *ngFor="let permiso of selectedRol.permisos" class="permiso activo">
+              <i class="fas fa-check"></i> {{ permiso.nombre }}
+            </span>
           </div>
         </div>
       </div>
-      <!-- Modal Crear Rol -->
-<div class="modal-overlay" *ngIf="mostrarModal">
+
+      <div class="no-seleccionado" *ngIf="!selectedRol">
+        <i class="fas fa-info-circle" style="font-size: 35px; color: #007bff; margin-bottom: 15px;"></i>
+        <h4>Selecciona un rol para ver sus detalles y permisos</h4>
+        <p>Haz clic en uno de los roles de la lista para gestionar sus permisos.</p>
+      </div>
+    </div>
+  </div>
+  <div class="modal-overlay" *ngIf="mostrarModal">
     <div class="modal-contenido">
       <div class="modal-header">
         <h3>Crear nuevo rol</h3>
         <span class="modal-cerrar" (click)="cerrarModal()">×</span>
       </div>
       <p class="modal-sub">Define un nuevo rol y asigna sus permisos correspondientes.</p>
-  
+
       <form (ngSubmit)="guardarRol()">
+        <div *ngIf="alertaVisible" class="alert alert-{{ alertaTipo }} alert-dismissible fade show" role="alert">
+          {{ alertaMensaje }}
+          <button type="button" class="btn-close" aria-label="Close" (click)="alertaVisible = false"></button>
+        </div>
         <label>Nombre</label>
         <input type="text" [(ngModel)]="nuevoRol.nombre" name="nombre" required>
-  
-        <label>Descripción</label>
-        <input type="text" [(ngModel)]="nuevoRol.descripcion" name="descripcion" required>
-  
+
         <label>Color</label>
         <div class="colores">
-          <div *ngFor="let color of colores"
-               class="color-opcion"
-               [ngClass]="{'seleccionado': nuevoRol.color === color}"
-               [ngStyle]="{'background-color': color}"
-               (click)="seleccionarColor(color)">
+          <div *ngFor="let color of colores" class="color-opcion" [ngClass]="{'seleccionado': nuevoRol.color === color}"
+            [ngStyle]="{'background-color': color}" (click)="seleccionarColor(color)">
           </div>
         </div>
-  
-        <label class="switch-label">
-            <span>Todos los permisos</span>
+        <div class="roles">
+          <label class="switch-label">
+            <span style="font-weight: bold;">Todos los permisos</span>
             <label class="switch">
-              <input type="checkbox" [(ngModel)]="nuevoRol.todosLosPermisos" name="todos">
+              <input type="checkbox" [(ngModel)]="nuevoRol.todosLosPermisos" (change)="toggleTodosLosPermisos()"
+                name="todos">
               <span class="slider"></span>
             </label>
           </label>
-          
-          <!-- Recorremos cada categoría de permisos -->
-          <div *ngFor="let categoria of permisosDisponibles" class="permiso-categoria">
-            <strong>{{ categoria.nombre }}</strong>
-            <div class="permiso-opciones">
-              <label *ngFor="let permiso of categoria.permisos" class="switch-label">
-                <span>{{ permiso.nombre }}</span>
-                <label class="switch">
-                  <input type="checkbox" [(ngModel)]="permiso.activo" name="{{ permiso.nombre }}">
-                  <span class="slider"></span>
-                </label>
-              </label>
-            </div>
+          <div *ngFor="let permiso of permisos" class="switch-label">
+            <span>{{permiso.idPermiso}}. {{ permiso.nombre }}</span>
+            <label class="switch">
+              <input type="checkbox" [(ngModel)]="permiso.seleccionado" name="permiso_{{ permiso.idPermiso }}">
+              <span class="slider"></span>
+            </label>
           </div>
-          
+        </div>
+
         <div class="modal-footer">
           <button type="button" class="btn-outline" (click)="cerrarModal()">Cancelar</button>
-          <button type="submit" class="btn-dark">Guardar</button>
+          <button type="button" class="btn-dark" (click)="guardarRol()">
+            Guardar
+          </button>
         </div>
+
       </form>
     </div>
   </div>
@@ -161,49 +148,54 @@
     <div class="modal-contenido">
       <div class="modal-header">
         <h3>Editar rol</h3>
-        <span class="modal-cerrar" (click)="cerrarModalEditar()">×</span>
+        <span class="modal-cerrar" (click)="cerrarModal()">×</span>
       </div>
       <p class="modal-sub">Modifica los detalles y permisos del rol.</p>
-  
-      <form (ngSubmit)="guardarCambiosRol()">
+      <div *ngIf="alertaVisible" class="alert alert-{{ alertaTipo }} alert-dismissible fade show" role="alert">
+        {{ alertaMensaje }}
+        <button type="button" class="btn-close" aria-label="Close" (click)="alertaVisible = false"></button>
+      </div>
+      <form (ngSubmit)="guardarRolEdicion()">
         <label>Nombre</label>
-        <input type="text" [(ngModel)]="rolEditable.nombre" name="nombre" required />
-  
-        <label>Descripción</label>
-        <input type="text" [(ngModel)]="rolEditable.descripcion" name="descripcion" required />
-  
+        <input type="text" [(ngModel)]="rolEditable.nombreRol" name="nombre">
+
         <label>Color</label>
         <div class="colores">
-          <div *ngFor="let color of colores"
-               class="color-opcion"
-               [ngClass]="{'seleccionado': rolEditable.color === color}"
-               [ngStyle]="{'background-color': color}"
-               (click)="rolEditable.color = color">
+          <div *ngFor="let color of colores" class="color-opcion"
+            [ngClass]="{'seleccionado': rolEditable.colorHex === color}" [ngStyle]="{'background-color': color}"
+            (click)="seleccionarColor(color)">
           </div>
         </div>
-  
-        <label>Permisos</label>
-        <div class="permisos-box">
-          <div *ngFor="let categoria of rolEditable.permisos">
-            <strong>{{ categoria.nombre }}</strong>
-            <div class="permiso-opciones">
-              <label *ngFor="let permiso of categoria.items" class="switch-label">
-                <span>{{ permiso.nombre }}</span>
-                <label class="switch">
-                  <input type="checkbox" [(ngModel)]="permiso.activo" name="{{categoria.nombre}}_{{permiso.nombre}}" />
-                  <span class="slider"></span>
-                </label>
-              </label>
-            </div>
+        <div class="roles">
+          <label class="switch-label">
+            <span style="font-weight: bold;">Todos los permisos</span>
+            <label class="switch">
+              <input type="checkbox" [(ngModel)]="nuevoRol.todosLosPermisos" (change)="toggleTodosLosPermisos()"
+                name="todos">
+              <span class="slider"></span>
+            </label>
+          </label>
+          <div *ngFor="let permiso of permisos" class="switch-label">
+            <span>{{permiso.idPermiso}}. {{ permiso.nombre }}</span>
+            <label class="switch">
+              <input type="checkbox" [(ngModel)]="permiso.seleccionado" name="permiso_{{ permiso.idPermiso }}">
+              <span class="slider"></span>
+            </label>
           </div>
         </div>
-  
         <div class="modal-footer">
-          <button type="button" class="btn-outline" (click)="cerrarModalEditar()">Cancelar</button>
-          <button type="submit" class="btn-dark">Guardar cambios</button>
+          <button type="button" class="btn-outline" (click)="cerrarModal()">Cancelar</button>
+          <button type="submit" class="btn-dark">Guardar</button>
         </div>
       </form>
     </div>
   </div>
-  
+  <!-- ALERTA GLOBAL -->
+  <div *ngIf="alertaVisible && !mostrarModal && !mostrarModalEditar"
+    class="alert alert-{{ alertaTipo }} alert-dismissible fade show" role="alert"
+    style="position: fixed; top: 20px; right: 20px; z-index: 1050; min-width: 280px;">
+    {{ alertaMensaje }}
+    <button type="button" class="btn-close" aria-label="Close" (click)="alertaVisible = false"></button>
+  </div>
+
 </div>

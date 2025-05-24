@@ -73,8 +73,6 @@ export class VerConvocatoriaComponent implements OnInit {
   
     return Math.floor(progreso);
   }
-  
-
   formatearFechaBonita(fecha: string | Date | null | undefined): string {
     if (!fecha) return 'Sin fecha';
   

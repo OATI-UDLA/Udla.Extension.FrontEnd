@@ -19,7 +19,7 @@ export class GestionarProyectoComponent implements OnInit{
   actividades = [
     {
       nombre: 'Actividad 1',
-      semanas: new Array(16).fill(false) // 4 periodos × 4 semanas = 16
+      semanas: new Array(16).fill(false)
     }
   ];
 

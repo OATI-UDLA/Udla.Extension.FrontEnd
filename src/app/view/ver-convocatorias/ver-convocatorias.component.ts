@@ -16,50 +16,50 @@ export class VerConvocatoriasComponent implements OnInit {
   convocatorias: ConvocatoriaCompleta[] = [];
   router: any;
 
-  currentPage: number = 1; 
-  convoPerPage: number = 6; 
+  currentPage: number = 1;
+  convoPerPage: number = 7
+  mostrarOpcionesOrden = false;
+  ordenSeleccionado: 'asc' | 'desc' = 'desc';
+  convocatoriasMostradas: ConvocatoriaCompleta[] = [];
+  totalPages1: number = 0;
 
   constructor(
     private menuService: MenuService,
     private convocatoriaService: ConvocatoriaService
-  ) {}
+  ) { }
 
   ngOnInit() {
     const savedFilter = localStorage.getItem('filtroSeleccionado');
     const savedPage = localStorage.getItem('paginaActual');
-  
+
     this.filtroSeleccionado = savedFilter || 'activos';
     this.currentPage = savedPage ? parseInt(savedPage) : 1;
-  
+
     this.menuService.isSidebarReduced$.subscribe((isReduced) => {
       this.isSidebarReduced = isReduced;
     });
     this.cargarConvocatorias();
   }
-
   cargarConvocatorias(): void {
     this.convocatoriaService.obtenerConvocatorias().subscribe(
       (data: ConvocatoriaCompleta[]) => {
-        console.log('📦 Convocatorias recibidas del backend:', data); 
         const fechaActual = new Date();
-
         this.convocatorias = data.map(convocatoria => {
           const fechaInicio = convocatoria.fechaInicio ? new Date(convocatoria.fechaInicio) : null;
           const fechaFin = convocatoria.fechaFin ? new Date(convocatoria.fechaFin) : null;
-          
+
           const nuevaConvocatoria = {
             ...convocatoria,
             estado: (fechaInicio && fechaFin && fechaActual >= fechaInicio && fechaActual <= fechaFin)
               ? 'Activa'
               : 'Inactiva'
           };
-          
-
           if (nuevaConvocatoria.estado === 'Inactiva' && convocatoria.estado === '1' && convocatoria.idConvocatoria !== undefined) {
             this.actualizarEstadoConvocatoria(convocatoria.idConvocatoria, 0);
           }
           return nuevaConvocatoria;
-        }).sort((a, b) => new Date(b.fechaInicio!).getTime() - new Date(a.fechaInicio!).getTime());;
+        });
+        this.actualizarVista();
       },
       (error) => {
         console.error('Error al cargar las convocatorias:', error);
@@ -91,75 +91,100 @@ export class VerConvocatoriasComponent implements OnInit {
   toggleFiltro() {
     this.mostrarOpciones = !this.mostrarOpciones;
   }
-
-  seleccionarFiltro(filtro: string) {
-    this.filtroSeleccionado = filtro;
-    localStorage.setItem('filtroSeleccionado', filtro); 
-    this.mostrarOpciones = false;
-  }
-
   get convocatoriasFiltradas() {
     if (this.filtroSeleccionado === 'todos') {
       return this.convocatorias;
     }
     return this.convocatorias.filter(c => c.estado === 'Activa');
   }
-verDetalle(convocatoria: ConvocatoriaCompleta) {
+  verDetalle(convocatoria: ConvocatoriaCompleta) {
     this.convocatoriaService.convocatoriaSeleccionada = convocatoria;
     this.router.navigate(['/ver-convocatoria']);
-}
+  }
 
 
-formatearFecha(fecha: any): string {
-  const date = new Date(fecha);
-  return !isNaN(date.getTime()) ? date.toLocaleDateString('es-CO') : 'No disponible';
-}
-get totalPages(): number {
-  const filtradas = this.filtroSeleccionado === 'todos' 
-    ? this.convocatorias 
-    : this.convocatorias.filter(c => c.estado === 'Activa');
+  formatearFecha(fecha: any): string {
+    const date = new Date(fecha);
+    return !isNaN(date.getTime()) ? date.toLocaleDateString('es-CO') : 'No disponible';
+  }
+  get totalPages(): number {
+    const filtradas = this.filtroSeleccionado === 'todos'
+      ? this.convocatorias
+      : this.convocatorias.filter(c => c.estado === 'Activa');
 
-  return Math.ceil(filtradas.length / this.convoPerPage);
-}
+    return Math.ceil(filtradas.length / this.convoPerPage);
+  }
 
-get paginatedItems() {
-  const filtradas = this.filtroSeleccionado === 'todos' 
-    ? this.convocatorias 
+  get paginatedItems() {
+    const filtradas = this.filtroSeleccionado === 'todos'
+      ? this.convocatorias
+      : this.convocatorias.filter(c => this.calcularEstado(c) === 'Activa');
+
+    const start = (this.currentPage - 1) * this.convoPerPage;
+    const end = start + this.convoPerPage;
+    return filtradas.slice(start, end);
+  }
+  get cantidadActivas(): number {
+    return this.convocatorias.filter(c => this.calcularEstado(c) === 'Activa').length;
+  }
+
+  get cantidadInactivas(): number {
+    return this.convocatorias.filter(c => this.calcularEstado(c) === 'Inactiva').length;
+  }
+
+  calcularEstado(convocatoria: ConvocatoriaCompleta): string {
+    if (!convocatoria.fechaInicio || !convocatoria.fechaFin) return 'Inactiva';
+
+    const hoy = new Date();
+    const inicio = new Date(convocatoria.fechaInicio);
+    const fin = new Date(convocatoria.fechaFin);
+
+    if (hoy >= inicio && hoy <= fin) {
+      return 'Activa';
+    }
+
+    return 'Inactiva';
+  }
+ actualizarVista() {
+  let itemsFiltrados = this.filtroSeleccionado === 'todos'
+    ? this.convocatorias
     : this.convocatorias.filter(c => this.calcularEstado(c) === 'Activa');
+  itemsFiltrados = itemsFiltrados.sort((a, b) => {
+    const fechaA = new Date(a.fechaInicio!).getTime();
+    const fechaB = new Date(b.fechaInicio!).getTime();
 
+    return this.ordenSeleccionado === 'asc'
+      ? fechaA - fechaB
+      : fechaB - fechaA;
+  });
+  this.totalPages1 = Math.ceil(itemsFiltrados.length / this.convoPerPage);
   const start = (this.currentPage - 1) * this.convoPerPage;
   const end = start + this.convoPerPage;
-  return filtradas.slice(start, end);
+  this.convocatoriasMostradas = itemsFiltrados.slice(start, end);
 }
 
-changePage(event: Event, page: number){
-  event.preventDefault();
-  if(page >= 1 && page <= this.totalPages){
-    this.currentPage = page; 
-    localStorage.setItem('paginaActual', page.toString());
-}
-}
-get cantidadActivas(): number {
-  return this.convocatorias.filter(c => this.calcularEstado(c) === 'Activa').length;
-}
-
-get cantidadInactivas(): number {
-  return this.convocatorias.filter(c => this.calcularEstado(c) === 'Inactiva').length;
-}
-
-calcularEstado(convocatoria: ConvocatoriaCompleta): string {
-  if (!convocatoria.fechaInicio || !convocatoria.fechaFin) return 'Inactiva';
-
-  const hoy = new Date();
-  const inicio = new Date(convocatoria.fechaInicio);
-  const fin = new Date(convocatoria.fechaFin);
-
-  if (hoy >= inicio && hoy <= fin) {
-    return 'Activa';
-  } 
-  
-  return 'Inactiva';
-}
-
-
+  seleccionarFiltro(filtro: string) {
+    this.filtroSeleccionado = filtro;
+    localStorage.setItem('filtroSeleccionado', filtro);
+    this.mostrarOpciones = false;
+    this.currentPage = 1; 
+    this.actualizarVista();
+  }
+  seleccionarOrden(orden: 'asc' | 'desc') {
+    this.ordenSeleccionado = orden;
+    this.mostrarOpcionesOrden = false;
+    this.currentPage = 1; 
+    this.actualizarVista();
+  }
+  changePage(event: Event, page: number) {
+    event.preventDefault();
+    if (page >= 1 && page <= this.totalPages) {
+      this.currentPage = page;
+      localStorage.setItem('paginaActual', page.toString());
+      this.actualizarVista();
+    }
+  }
+  toggleFiltroOrden() {
+    this.mostrarOpcionesOrden = !this.mostrarOpcionesOrden;
+  }
 }

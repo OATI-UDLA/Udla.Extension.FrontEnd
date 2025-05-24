@@ -28,20 +28,26 @@ export class CrearConvocatoriaComponent implements OnInit {
   selectedOption: { idLineaProfundizacion: string, nombre: string } | null = null;
   selectedOptions: { idLineaProfundizacion: string, nombre: string }[] = [];
   selectedModalidad: any = null;
-  
+
   fechaInicio: string = new Date().toISOString().split('T')[0];
   fechaFin: string = new Date().toISOString().split('T')[0];
-  
-  objetivos: Objetivo[] = []; 
-  objetivosSeleccionados: Objetivo[] = []; 
+
+  objetivos: Objetivo[] = [];
+  objetivosSeleccionados: Objetivo[] = [];
   objetivosGuardados: Objetivo[] = [];
   lineas: { idLinea: string, nombre: string }[] = [];
   Modalidades: Modalidad[] = [];
-  
+
   nuevoObjetivoForm!: FormGroup;
   nuevaLineaForm!: FormGroup;
-  
+
   objetivoEditado: Objetivo | null = null;
+
+  modalConfirmacionTitulo: string = '';
+  modalConfirmacionMensaje: string = '';
+  accionPendiente: (() => void) | null = null;
+
+  mostrarAdvertenciaItems: boolean = false;
 
   convocatoria: Convocatoria = {
     titulo: '',
@@ -49,10 +55,10 @@ export class CrearConvocatoriaComponent implements OnInit {
     nResolucion: '',
     descripcion: '',
     fechaInicio: new Date(),
-    fechaFin: new Date(), 
+    fechaFin: new Date(),
     duracion: 0,
     modalidadId: 0,
-    objetivos: [],	
+    objetivos: [],
     lineas: [],
   };
   secciones = [
@@ -66,13 +72,13 @@ export class CrearConvocatoriaComponent implements OnInit {
       titulo: 'Lineas',
       alerta: ''
     }
-      ]
-    alerta = {
-        visible: false,
-        mensaje: '',
-        clase: '',
-        titulo: ''
-      };
+  ]
+  alerta = {
+    visible: false,
+    mensaje: '',
+    clase: '',
+    titulo: ''
+  };
 
   constructor(
     private menuService: MenuService,
@@ -136,20 +142,25 @@ export class CrearConvocatoriaComponent implements OnInit {
       }
     );
   }
-  
+
   cargarModalidades(): void {
     this.modalidadService.getModalidad().subscribe({
       next: (data: Modalidad[]) => this.Modalidades = data,
       error: (error) => console.error('Error al cargar las modalidades:', error)
     });
   }
-
   recargarObjetivos(): void {
     this.objetivoService.getObjetivos().subscribe({
-      next: (data: Objetivo[]) => this.objetivos = data,
+      next: (data: Objetivo[]) => {
+        this.objetivos = data;
+        this.objetivosSeleccionados = this.objetivos.filter(obj =>
+          this.objetivosSeleccionados.some(sel => sel.idObjetivo === obj.idObjetivo)
+        );
+      },
       error: (error) => console.error('Error al cargar objetivos:', error)
     });
   }
+
 
   seleccionarObjetivo(objetivo: Objetivo, event: Event): void {
     const checked = (event.target as HTMLInputElement).checked;
@@ -162,21 +173,21 @@ export class CrearConvocatoriaComponent implements OnInit {
     }
   }
   crearConvocatoria(form: NgForm): void {
-    const fechaInicioFormateada = this.convocatoria.fechaInicio 
-        ? new Date(this.convocatoria.fechaInicio).toISOString().split('T')[0] 
-        : null;
+    const fechaInicioFormateada = this.convocatoria.fechaInicio
+      ? new Date(this.convocatoria.fechaInicio).toISOString().split('T')[0]
+      : null;
 
-    const fechaFinFormateada = this.convocatoria.fechaFin 
-        ? new Date(this.convocatoria.fechaFin).toISOString().split('T')[0] 
-        : null;
+    const fechaFinFormateada = this.convocatoria.fechaFin
+      ? new Date(this.convocatoria.fechaFin).toISOString().split('T')[0]
+      : null;
 
     const itemsParametrizados = this.ItemStorageService.getItems().map(item => ({
-        titulo: item.titulo,
-        pregunta: item.pregunta, 
-        esEstandar: false,       
-        estado: true,
-        puntajeMax: item.puntajeMax,
-        puntajeMin: item.puntajeMin ?? 0
+      titulo: item.titulo,
+      pregunta: item.pregunta,
+      esEstandar: false,
+      estado: true,
+      puntajeMax: item.puntajeMax,
+      puntajeMin: item.puntajeMin ?? 0
     }));
 
     if (itemsParametrizados.length === 0) {
@@ -185,45 +196,45 @@ export class CrearConvocatoriaComponent implements OnInit {
     }
 
     const nuevaConvocatoria: Convocatoria = {
-        titulo: this.convocatoria.titulo,
-        resolucion: this.convocatoria.resolucion,
-        nResolucion: this.convocatoria.nResolucion,
-        descripcion: this.convocatoria.descripcion,
-        fechaInicio: fechaInicioFormateada,
-        fechaFin: fechaFinFormateada,
-        duracion: this.convocatoria.duracion,
-        modalidadId: this.selectedModalidad ? parseInt(this.selectedModalidad) : null,
-        objetivos: this.objetivosSeleccionados.map(obj => obj.idObjetivo),
-        lineas: this.selectedOptions
-            .map(opt => parseInt(opt.idLineaProfundizacion))
-            .filter(id => !isNaN(id)),
-        items: itemsParametrizados
+      titulo: this.convocatoria.titulo,
+      resolucion: this.convocatoria.resolucion,
+      nResolucion: this.convocatoria.nResolucion,
+      descripcion: this.convocatoria.descripcion,
+      fechaInicio: fechaInicioFormateada,
+      fechaFin: fechaFinFormateada,
+      duracion: this.convocatoria.duracion,
+      modalidadId: this.selectedModalidad ? parseInt(this.selectedModalidad) : null,
+      objetivos: this.objetivosSeleccionados.map(obj => obj.idObjetivo),
+      lineas: this.selectedOptions
+        .map(opt => parseInt(opt.idLineaProfundizacion))
+        .filter(id => !isNaN(id)),
+      items: itemsParametrizados
     };
 
     this.convocatoriaService.crearConvocatoria(nuevaConvocatoria).subscribe({
-        next: (res) => {
-            const idConvocatoria = res.idConvocatoria;
+      next: (res) => {
+        const idConvocatoria = res.idConvocatoria;
 
-            const payload = {
-                idConvocatoria: idConvocatoria,
-                items: itemsParametrizados
-            };
+        const payload = {
+          idConvocatoria: idConvocatoria,
+          items: itemsParametrizados
+        };
 
-            this.ItemService.asignarItems(payload).subscribe({
-                next: () => {
-                  this.mostrarAlerta('success', 'Convocatoria creada exitosamente.', '¡Éxito!');
-                  form.resetForm();
-                    this.resetearFormulario();
-                    this.ItemStorageService.clearItems();
-                    this.limpiarModales();
-                }
-            });
-        },
-        error: (err: HttpErrorResponse) => {
-            this.mostrarAlerta('danger', 'Error al crear la convocatoria. Intente de nuevo.', 'Error');
-          },
+        this.ItemService.asignarItems(payload).subscribe({
+          next: () => {
+            this.mostrarAlerta('success', 'Convocatoria creada exitosamente.', '¡Éxito!');
+            form.resetForm();
+            this.resetearFormulario();
+            this.ItemStorageService.clearItems();
+            this.limpiarModales();
+          }
+        });
+      },
+      error: (err: HttpErrorResponse) => {
+        this.mostrarAlerta('danger', 'Error al crear la convocatoria. Intente de nuevo.', 'Error');
+      },
     });
-}
+  }
   resetearFormulario(): void {
     this.convocatoria = {
       titulo: '',
@@ -237,7 +248,6 @@ export class CrearConvocatoriaComponent implements OnInit {
       objetivos: [],
       lineas: [],
     };
-  
     this.selectedOption = null;
     this.selectedOptions = [];
     this.selectedModalidad = '';
@@ -251,7 +261,6 @@ export class CrearConvocatoriaComponent implements OnInit {
     backdrops.forEach(backdrop => backdrop.remove());
     document.body.classList.remove('modal-open');
   }
-  
   crearObjetivo(): void {
     if (this.nuevoObjetivoForm.valid) {
       this.objetivoService.crearObjetivo(this.nuevoObjetivoForm.value).subscribe({
@@ -261,36 +270,44 @@ export class CrearConvocatoriaComponent implements OnInit {
           const seccion = this.secciones.find(s => s.key === 'objetivos');
           if (seccion) {
             seccion.alerta = '✅ ¡Objetivo creado con éxito!';
-            setTimeout(() => seccion.alerta = '', 3000); 
-
+            setTimeout(() => seccion.alerta = '', 3000);
           }
         },
         error: (error) => console.error('Error al crear el objetivo', error)
       });
     }
   }
-
   habilitarEdicion(objetivo: Objetivo): void {
-    this.objetivoEditado = {...objetivo};
+    this.objetivoEditado = { ...objetivo };
     objetivo.editando = true;
   }
-
   guardarEdicion(objetivo: Objetivo): void {
+    this.abrirModalConfirmacion(
+      '¿Confirmar edición?',
+      '¿Está seguro que desea editar este objetivo? Tenga en cuenta que puede estar asociado a una convocatoria.',
+      () => this.confirmarGuardarEdicion(objetivo)
+    );
+  }
+  confirmarGuardarEdicion(objetivo: Objetivo): void {
     const objetivoActualizado = { ...objetivo };
     delete objetivoActualizado.editando;
-    
     this.objetivoService.actualizarObjetivo(objetivoActualizado).subscribe({
       next: () => {
         objetivo.editando = false;
         this.objetivoEditado = null;
+        const objetivoSeleccionado = this.objetivosSeleccionados.find(o => o.idObjetivo === objetivo.idObjetivo);
+        if (objetivoSeleccionado) {
+          objetivoSeleccionado.nombre = objetivoActualizado.nombre;
+          objetivoSeleccionado.descripcion = objetivoActualizado.descripcion;
+        }
         this.recargarObjetivos();
       },
-      error: (error) => {
-        this.revertirEdicion(objetivo);
-      }
+      error: () => this.revertirEdicion(objetivo)
     });
   }
-
+  ocultarAdvertenciaItems(): void {
+    this.mostrarAdvertenciaItems = false;
+  }
   private revertirEdicion(objetivo: Objetivo): void {
     if (this.objetivoEditado) {
       objetivo.nombre = this.objetivoEditado.nombre;
@@ -298,24 +315,27 @@ export class CrearConvocatoriaComponent implements OnInit {
     }
     objetivo.editando = false;
   }
-
   cancelarEdicion(objetivo: Objetivo): void {
     this.revertirEdicion(objetivo);
     this.objetivoEditado = null;
   }
-
   eliminarObjetivo(objetivo: Objetivo): void {
-    if (confirm('¿Está seguro de que desea eliminar este objetivo?')) {
-      this.objetivoService.eliminarObjetivo(objetivo.idObjetivo).subscribe({
-        next: () => {
-          this.objetivos = this.objetivos.filter(obj => obj.idObjetivo !== objetivo.idObjetivo);
-          this.objetivosSeleccionados = this.objetivosSeleccionados.filter(obj => obj.idObjetivo !== objetivo.idObjetivo);
-        },
-        error: (error) => console.error('Error al eliminar el objetivo', error)
-      });
-    }
+    this.abrirModalConfirmacion(
+      '¿Confirmar eliminación?',
+      '¿Está seguro que desea eliminar este objetivo? Podría estar asociado a una convocatoria y no se podrá recuperar.',
+      () => this.confirmarEliminarObjetivo(objetivo)
+    );
   }
 
+  confirmarEliminarObjetivo(objetivo: Objetivo): void {
+    this.objetivoService.eliminarObjetivo(objetivo.idObjetivo).subscribe({
+      next: () => {
+        this.objetivos = this.objetivos.filter(obj => obj.idObjetivo !== objetivo.idObjetivo);
+        this.objetivosSeleccionados = this.objetivosSeleccionados.filter(obj => obj.idObjetivo !== objetivo.idObjetivo);
+      },
+      error: (error) => console.error('Error al eliminar el objetivo', error)
+    });
+  }
   crearLinea(): void {
     if (this.nuevaLineaForm.valid) {
       this.lineaService.crearLinea(this.nuevaLineaForm.value).subscribe({
@@ -325,34 +345,55 @@ export class CrearConvocatoriaComponent implements OnInit {
           const seccion = this.secciones.find(s => s.key === 'Lineas');
           if (seccion) {
             seccion.alerta = '✅ ¡Línea creada con éxito!';
-            setTimeout(() => seccion.alerta = '', 3000); 
+            setTimeout(() => seccion.alerta = '', 3000);
           }
         },
         error: (error) => console.error('Error al crear línea:', error)
       });
     }
   }
-
   toggleCollapse(): void {
     this.isCollapsed = !this.isCollapsed;
   }
-
+  abrirModalConfirmacion(titulo: string, mensaje: string, accion: () => void): void {
+    this.modalConfirmacionTitulo = titulo;
+    this.modalConfirmacionMensaje = mensaje;
+    this.accionPendiente = accion;
+    const modal = new bootstrap.Modal(document.getElementById('modalConfirmacionObjetivo')!);
+    modal.show();
+  }
+  confirmarAccion(): void {
+    if (this.accionPendiente) {
+      this.accionPendiente();
+      this.accionPendiente = null;
+      const modalElement = document.getElementById('modalConfirmacionObjetivo');
+      const modal = bootstrap.Modal.getInstance(modalElement!);
+      modal?.hide();
+    }
+  }
   openModal(modalId: string): void {
     if (modalId === 'modalConfirmarGuardado') {
       if (!this.convocatoria.fechaInicio || !this.convocatoria.fechaFin) {
         this.mostrarToast('Debe ingresar la fecha inicio y la fecha fin.');
         return;
       }
-      
+
       const fechaInicio = new Date(this.convocatoria.fechaInicio);
       const fechaFin = new Date(this.convocatoria.fechaFin);
-      
+
       if (fechaFin <= fechaInicio) {
         this.mostrarToast('La fecha de fin debe ser mayor a la fecha de inicio.');
         return;
       }
+      const items = this.ItemStorageService.getItems();
+      if (!items || items.length === 0) {
+        this.mostrarAdvertenciaItems = true;
+        this.mostrarToast('Debe agregar al menos un ítem de evaluación antes de guardar.');
+        return;
+      } else {
+        this.mostrarAdvertenciaItems = false;
+      }
     }
-
     const modalElement = document.getElementById(modalId);
     if (modalElement) {
       new bootstrap.Modal(modalElement, { keyboard: false }).show();
@@ -373,16 +414,13 @@ export class CrearConvocatoriaComponent implements OnInit {
     if (!this.selectedOptionId) {
       return;
     }
-  
     const lineaSeleccionada = this.lineas.find(linea => String(linea.idLinea) === String(this.selectedOptionId));
     console.log("Linea encontrada:", lineaSeleccionada);
-  
     if (!lineaSeleccionada) {
       return;
     }
-  
     const existe = this.selectedOptions.some(opt => opt.idLineaProfundizacion === lineaSeleccionada.idLinea);
-  
+
     if (!existe) {
       this.selectedOptions = [
         ...this.selectedOptions,
@@ -394,40 +432,34 @@ export class CrearConvocatoriaComponent implements OnInit {
     }
     this.selectedOptionId = null;
   }
-  
-calcularDuracion() {
-  if (this.convocatoria.fechaInicio && this.convocatoria.fechaFin) {
-    const fechaInicio = new Date(this.convocatoria.fechaInicio);
-    const fechaFin = new Date(this.convocatoria.fechaFin);
+  calcularDuracion() {
+    if (this.convocatoria.fechaInicio && this.convocatoria.fechaFin) {
+      const fechaInicio = new Date(this.convocatoria.fechaInicio);
+      const fechaFin = new Date(this.convocatoria.fechaFin);
 
-    if (fechaFin >= fechaInicio) {
-      const diferenciaDias = (fechaFin.getTime() - fechaInicio.getTime()) / (1000 * 60 * 60 * 24);
-      // Contar de forma inclusiva:
-      this.convocatoria.duracion = Math.floor(diferenciaDias) + 1; 
-    } else {
-      this.convocatoria.duracion = 0;
+      if (fechaFin >= fechaInicio) {
+        const diferenciaDias = (fechaFin.getTime() - fechaInicio.getTime()) / (1000 * 60 * 60 * 24);
+        // Contar de forma inclusiva:
+        this.convocatoria.duracion = Math.floor(diferenciaDias) + 1;
+      } else {
+        this.convocatoria.duracion = 0;
+      }
     }
   }
-}
-
-trackByLinea(index: number, item: { idLinea: string, nombre: string }) {
-  return item.idLinea;
-}
-
+  trackByLinea(index: number, item: { idLinea: string, nombre: string }) {
+    return item.idLinea;
+  }
   removeOption(index: number): void {
     this.selectedOptions.splice(index, 1);
   }
-
   Salir(): void {
     this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => {
-        this.router.navigate(['/principal']);
+      this.router.navigate(['/principal']);
     });
-}
-
+  }
   guardarSeleccion(): void {
     this.objetivosGuardados = [...this.objetivosSeleccionados];
   }
-
   getLineaNombre(idLinea: string): string {
     const linea = this.lineas.find(l => l.idLinea === idLinea);
     return linea ? linea.nombre : idLinea;
@@ -444,21 +476,17 @@ trackByLinea(index: number, item: { idLinea: string, nombre: string }) {
       danger: 'alert-danger',
       info: 'alert-info'
     };
-  
     this.alerta = {
       visible: true,
       mensaje: mensaje,
       clase: clases[tipo],
       titulo: titulo ?? ''
     };
-  
     setTimeout(() => {
       this.cerrarAlerta();
     }, 3000);
   }
-  
   cerrarAlerta(): void {
     this.alerta.visible = false;
   }
-  
 }

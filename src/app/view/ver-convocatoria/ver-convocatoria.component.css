@@ -152,39 +152,68 @@
   color: #052ee4;
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
 }
-
 .custom-tabs .nav-link:hover {
   background-color: #e9ecef;
   color: #052ee4;
 }
-
+.botonesfinales {
+  display: flex;
+  justify-content: center;
+  gap: 10px; 
+  margin-top: 20px;
+  font-size: 12px;
+  font-family: Arial, sans-serif;
+}
+.botonesfinales button{
+  font-size: 12px;
+  font-family: Arial, sans-serif;
+}
 h6 {
   font-size: 12px;
   font-weight: bold;
   color: #888;
 }
-
 p {
   font-size: 14px;
   margin-bottom: 8px;
 }
-
 .progress {
   background-color: #e9ecef;
   border-radius: 5px;
 }
-
 .progress-bar {
   border-radius: 5px;
 }
-
 .custom-tab-content {
   font-family: Arial, sans-serif;
   font-size: 12px;
-  padding: 10px 20px; /* espacio general en los tabs */
-  background-color: #fafafa;
+  padding: 10px 20px; 
+  background-color: #ffffff;
   border-radius: 8px;
   border: 1px solid #e0e0e0;
+}
+.objetivos-lista ul,
+.lineas-lista ul {
+  list-style-type: disc; 
+  padding-left: 1.5rem;
+  margin: 0;
+}
+.objetivo-item,
+.linea-item {
+  padding: 6px 10px;
+  margin-bottom: 6px;
+  background-color: #fcfdff; 
+  border-radius: 6px;
+  font-size: 14px;
+  color: #000000;
+  font-family: Arial,sans-serif;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  transition: background-color 0.3s ease;
+}
+.objetivo-item:hover,
+.linea-item:hover {
+  background-color: #c1d4fc;
+  cursor: default;
 }
 
 .custom-tab-content h5 {

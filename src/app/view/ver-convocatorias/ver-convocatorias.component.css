@@ -39,13 +39,11 @@ body.menu-hidden .main-container {
   border-radius: 8px;
   margin-bottom: 20px;
 }
-
 .header-left {
   display: flex;
   align-items: center;
   gap: 12px;
 }
-
 .icono-convocatoria {
   background-color: #eaf1fc;
   border-radius: 50%;
@@ -57,7 +55,6 @@ body.menu-hidden .main-container {
   font-size: 14px;
   color: #044BFF;
 }
-
 .titulo-convocatorias {
   font-weight: bold;
   color: #044BFF;
@@ -85,11 +82,9 @@ body.menu-hidden .main-container {
   justify-content: center;
   transition: background-color 0.2s;
 }
-
 .cerrar-btn:hover {
   background-color: #d32f2f;
 }
-
 .general{
   display: flex;
   margin-top: 5px;
@@ -100,7 +95,6 @@ body.menu-hidden .main-container {
   justify-content: center;
   text-align: center;
   font-family: Arial, sans-serif;
-  
 }
 .circle-container {
   display: flex;
@@ -123,8 +117,9 @@ body.menu-hidden .main-container {
   display: flex;
   flex-direction: row;       
   align-items: center;        
-  gap: 7px;             
-  padding: 8px 10px;       
+  gap: 7px;           
+  padding-left: 5px;
+  padding-right: 5px;  
   border: 1px solid #ccc;
   border-radius: 5px;
   background-color: #fff;
@@ -155,7 +150,6 @@ body.menu-hidden .main-container {
   gap: 15px;                
   margin-left: auto;         
 }
-
 .card-links a {
   font-size: 12px;
   font-family: Arial, sans-serif;
@@ -163,7 +157,6 @@ body.menu-hidden .main-container {
   text-decoration: none;
   font-weight: bold;
 }
-
 .card-links a:hover {
   text-decoration: underline;
 }
@@ -177,19 +170,9 @@ body.menu-hidden .main-container {
   display: inline-block;
   margin-left: 5px;
 }
-
 .estado-activa {
   background-color: #34AB1E; 
   color: white;
-}
-
-.estado-inactiva {
-  background-color: #f67052; 
-  color: white;
-}
-
-#inactiva{
-  background-color: #E47113;
 }
 .filter-container {
   display: flex;
@@ -197,7 +180,6 @@ body.menu-hidden .main-container {
   position: relative;
   margin: 5px 10px;
 }
-
 .filter-button {
   background-color: #fff;
   border: 1px solid #c4c4c4;
@@ -229,7 +211,6 @@ body.menu-hidden .main-container {
   display: flex; 
   flex-direction: row; 
   gap: 5px; 
-
 }
 .filter-options {
   position: absolute;
@@ -247,7 +228,6 @@ body.menu-hidden .main-container {
   min-width: 120px;
   animation: fadeIn 0.2s ease;
 }
-
 .filter-options button {
   background-color: transparent;
   border: none;
@@ -259,10 +239,35 @@ body.menu-hidden .main-container {
   border-radius: 4px;
   transition: background-color 0.2s;
 }
-
 .filter-options button:hover {
   background-color: #f0f4ff;
-  color: #044BFF;
+  color: #428BCA !important;
+}
+.filter-container {
+  position: relative; 
+  display: inline-block;
+}
+.filter-options {
+  position: absolute;
+  top: 100%; 
+  right: 0;  
+  left: auto;
+  background-color: white;
+  border: 1px solid #ccc;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+  z-index: 1000;
+  min-width: 180px; 
+}
+.filter-options button {
+  width: 100%;
+  padding: 8px 12px;
+  border: none;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.filter-options button:hover {
+  background-color: #f0f0f0;
 }
 
 @keyframes fadeIn {

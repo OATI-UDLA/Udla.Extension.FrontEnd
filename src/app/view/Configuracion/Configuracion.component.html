@@ -14,7 +14,6 @@
       <div class="container my-4">
         <h4 class=" title mb-4">Crear Códigos DANE</h4>
 
-        <!-- Selector principal -->
         <div class="row mb-4">
           <div class="col-md-6">
             <select class="form-select" [(ngModel)]="tipoSeleccionado">
@@ -35,22 +34,18 @@
             <div class="fw-bold">
               {{ obtenerTitulo(tipoSeleccionado) }}
             </div>
-
-
             <div *ngIf="tipoSeleccionado !== 'seccion' && tipoSeleccionado !== 'unidad'">
               <select class="form-select" [(ngModel)]="selectedSeccion">
                 <option value="">Seleccionar Sección</option>
-                <option *ngFor="let s of secciones" [value]="s.codigo">{{ s.descripcion }}</option>
+                <option *ngFor="let s of secciones" [value]="s.idSesion">{{ s.descripcion }}</option>
               </select>
             </div>
-
             <div *ngIf="['grupo', 'clase', 'subclase'].includes(tipoSeleccionado)">
               <select class="form-select" [(ngModel)]="selectedDivision">
                 <option value="">Seleccionar División</option>
-                <option *ngFor="let d of divisiones" [value]="d.codigo">{{ d.descripcion }}</option>
+                <option *ngFor="let d of divisionesFiltradas" [value]="d.codigo">{{ d.descripcion }}</option>
               </select>
             </div>
-
             <div *ngIf="['clase', 'subclase'].includes(tipoSeleccionado)">
               <select class="form-select" [(ngModel)]="selectedGrupo">
                 <option value="">Seleccionar Grupo</option>
@@ -77,12 +72,14 @@
                 <option value="jgo">Juego</option>
               </select>
             </div>
+            <input type="number" class="form-control" style="max-width: 120px;" placeholder="Código"
+              [(ngModel)]="codigoInput" *ngIf="tipoSeleccionado !== 'unidad'" min="0" step="1">
 
 
-            <input type="number" class="form-control" style="max-width: 120px;" placeholder="Código" [(ngModel)]="codigoInput" *ngIf="tipoSeleccionado !== 'unidad'">
-
-            <input type="text" class="form-control" style="max-width: 120px;" placeholder="Código" [(ngModel)]="codigoInput" *ngIf="tipoSeleccionado === 'unidad'">
-            <input type="text" class="form-control" style="max-width: 250px;" placeholder="Descripción" [(ngModel)]="descripcionInput">
+            <input type="text" class="form-control" style="max-width: 120px;" placeholder="Código"
+              [(ngModel)]="codigoInput" *ngIf="tipoSeleccionado === 'unidad'">
+            <input type="text" class="form-control" style="max-width: 250px;" placeholder="Descripción"
+              [(ngModel)]="descripcionInput">
 
             <button class="btn btn-success" (click)="crearItem()">Crear</button>
 
@@ -91,83 +88,78 @@
 
         <div class="card mt-4 p-3">
           <h5>Historial de Códigos</h5>
-        
+
           <ng-container *ngIf="historial.length > 0; else sinCodigos">
-            <div *ngFor="let item of historialPaginado" [ngStyle]="{ 'margin-left': getIndentacion(item.tipo) + 'rem' }" class="historial-item">
+            <div *ngFor="let item of historialPaginado" [ngStyle]="{ 'margin-left': getIndentacion(item.tipo) + 'rem' }"
+              class="historial-item">
               <span class="historial-tipo">
                 {{ item.tipo | titlecase }}:
-              </span> 
+              </span>
               <span class="historial-codigo">
                 {{ item.codigo }}
-              </span> 
+              </span>
               <span class="historial-descripcion">
                 {{ item.descripcion }}
               </span>
             </div>
           </ng-container>
-        
+
           <ng-template #sinCodigos>
             <p class="text-muted">No contiene códigos creados todavía.</p>
           </ng-template>
-        
+
         </div>
         <nav *ngIf="totalPaginas > 1" aria-label="Historial de Códigos" class="mt-4">
           <ul class="pagination justify-content-center">
             <li class="page-item" [class.disabled]="historialPaginaActual === 1">
-              <button class="page-link" (click)="anteriorPagina()" [disabled]="historialPaginaActual === 1">Anterior</button>
+              <button class="page-link" style="font-size: 12px;" (click)="anteriorPagina()"
+                [disabled]="historialPaginaActual === 1">Anterior</button>
             </li>
-        
-            <li 
-              class="page-item" 
-              *ngFor="let pagina of paginasArray()" 
+
+            <li class="page-item" style="font-size: 12px;" *ngFor="let pagina of paginasArray()"
               [class.active]="pagina === historialPaginaActual">
-              <button class="page-link" (click)="irAPagina(pagina)">
+              <button class="page-link" style="font-size: 12px;" (click)="irAPagina(pagina)">
                 {{ pagina }}
               </button>
             </li>
-        
+
             <li class="page-item" [class.disabled]="historialPaginaActual === totalPaginas">
-              <button class="page-link" (click)="siguientePagina()" [disabled]="historialPaginaActual === totalPaginas">Siguiente</button>
+              <button class="page-link" (click)="siguientePagina()" style="font-size: 12px;"
+                [disabled]="historialPaginaActual === totalPaginas">Siguiente</button>
             </li>
           </ul>
         </nav>
-        
-        
+
+
       </div>
       <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1100;">
-        <div 
-          class="toast align-items-center text-white bg-danger border-0" 
-          role="alert" 
-          aria-live="assertive" 
-          aria-atomic="true"
-          id="toastAlerta">
+        <div class="toast align-items-center text-white bg-danger border-0" role="alert" aria-live="assertive"
+          aria-atomic="true" id="toastAlerta">
           <div class="d-flex">
             <div class="toast-body">
               {{ mensajeToast }}
             </div>
-            <button type="button" class="btn-close btn-close-white me-2 m-auto" (click)="cerrarToast()" aria-label="Close"></button>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" (click)="cerrarToast()"
+              aria-label="Close"></button>
           </div>
         </div>
       </div>
-      
+
     </div>
     <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1100;">
-      <div 
-        class="toast align-items-center text-white bg-success border-0 show" 
-        *ngIf="mostrarToastExito"
-        role="alert" 
-        aria-live="assertive" 
-        aria-atomic="true">
+      <div class="toast align-items-center text-white bg-success border-0 show" *ngIf="mostrarToastExito" role="alert"
+        aria-live="assertive" aria-atomic="true">
         <div class="d-flex">
           <div class="toast-body">
             <i class="bi bi-check-circle-fill me-2"></i> {{ mensajeToastExito }}
 
           </div>
-          <button type="button" class="btn-close btn-close-white me-2 m-auto" (click)="cerrarToastExito()" aria-label="Close"></button>
+          <button type="button" class="btn-close btn-close-white me-2 m-auto" (click)="cerrarToastExito()"
+            aria-label="Close"></button>
         </div>
       </div>
     </div>
-    
+
     <!-- Contenido Tab 2: Roles y Permisos -->
     <div class="tab-pane fade" id="content2">
       <app-RolesPermisos></app-RolesPermisos>
