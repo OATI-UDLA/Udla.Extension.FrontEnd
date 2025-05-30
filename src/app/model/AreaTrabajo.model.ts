@@ -1,7 +1,6 @@
 export interface AreaTrabajo {
-    idAreas_Trabajo?: number;
+    idAreaTrabajo: number;
     nombre: string; 
     descripcion: string; 
-    Estado: number; 
   }
   

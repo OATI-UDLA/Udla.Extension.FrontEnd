@@ -1,5 +1,4 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <div class="barratitulo">
   <h3>
     <img src="https://png.pngtree.com/png-vector/20190420/ourmid/pngtree-information-vector-icon-png-image_963445.jpg"
@@ -7,7 +6,6 @@
     Extensión y Proyección Social
   </h3>
 </div>
-
 <div class="barraRecargarpagina">
   <h3>
     <img src="https://static.vecteezy.com/system/resources/previews/017/339/159/non_2x/reload-icon-3d-free-png.png"
@@ -21,11 +19,13 @@
 <div class="sidebar-overlay" *ngIf="isMobile && isSidebarVisible" (click)="toggleSidebar()"></div>
 <div class="sidebar" *ngIf="isSidebarVisible"
   [ngClass]="{'sidebar-visible': isSidebarVisible, 'sidebar-reduced': isSidebarReduced}">
-  <h2 class="encabezado-panel">
-    <i class="fa-regular fa-user"></i>
-    Panel de Información
-    <i class="fa-solid fa-chevron-up" (click)="toggleSidebar($event)"></i>
-  </h2>
+  <div class="panelinformacion"(click)="toggleSidebar($event)">
+    <h2 class="encabezado-panel" >
+      <i class="fa-regular fa-user"></i>
+      Panel de Información
+      <i class="fa-solid fa-chevron-up"></i>
+    </h2>
+  </div>
   <div class="informacion-personal-card" *ngIf="nombreUsuario">
     <h3>Información Personal</h3>
     <div class="foto-usuario">
@@ -40,16 +40,15 @@
       <span class="info-value">{{ usuarioDocumento }}</span>
     </div>
     <div class="info-item" *ngIf="estadosDisponibles.length > 0">
-    <label class="info-label">Estado:</label>
-    <select class="custom-select" [(ngModel)]="estadosSeleccionados">
-       <option *ngFor="let estado of estadosDisponibles" [value]="estado">
+      <label class="info-label">Estado:</label>
+      <select class="custom-select" [(ngModel)]="estadosSeleccionados">
+        <option *ngFor="let estado of estadosDisponibles" [value]="estado">
           {{ estado }}
         </option>
       </select>
     </div>
- </div>
+  </div>
   <h1><i class="fa-solid fa-bars"></i> Menú Principal </h1>
-
   <div class="btn-group-vertical menu" role="group" aria-label="Vertical button group">
     <button class="acordeon-button" (click)="toggleAccordion('convocatorias')">
       Convocatorias

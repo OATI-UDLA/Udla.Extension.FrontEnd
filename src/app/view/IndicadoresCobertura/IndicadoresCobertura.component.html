@@ -1,16 +1,28 @@
 <div class="main-container" [ngClass]="{'with-sidebar': !isSidebarReduced, 'without-sidebar': isSidebarReduced}">
   <header class="main-header">
-    Indicadores de Cobertura
-    <button class="btn btn-danger close-btn" (click)="Salir()">X</button>
+    <div class="header-indicadores">
+      <div class="header-left">
+        <div class="icono-indicador">
+          <i class="fas fa-chart-area"></i>
+        </div>
+        <div>
+          <div class="titulo-indicador">Indicadores de cobertura</div>
+        </div>
+      </div>
+      <button class="cerrar-btn" (click)="Salir()">✕</button>
+    </div>
   </header>
-
   <div class="grid-acordeones">
     <div *ngFor="let seccion of secciones" class="acordeon" [ngClass]="{ 'full-width': seccion.key === 'objetivos' }">
       <div class="cabecera" (click)="toggleSeccion(seccion.key)">
-        <h3>{{ seccion.titulo }}</h3>
+        <div class="d-flex align-items-center gap-2">
+          <div class="icono-indicador">
+            <i class="fas" [ngClass]="seccion.icon"></i>
+          </div>
+          <h3>{{ seccion.titulo }}</h3>
+        </div>
         <span class="flecha">{{ seccion.abierto ? '▲' : '▼' }}</span>
       </div>
-
       <div *ngIf="seccion.abierto" class="contenido">
         <div *ngIf="seccion.alerta" class="alert alert-success alert-dismissible fade show" role="alert">
           {{ seccion.alerta }}
@@ -18,7 +30,13 @@
         </div>
         <div *ngFor="let item of getItemsPaginados(seccion)" class="item">
           <div>
-            <strong>{{ item.nombre || item }}</strong>
+            <ng-container *ngIf="editando[seccion.key]?.[item.id]; else mostrarNormal">
+              <input class="form-control mb-1" [(ngModel)]="editando[seccion.key][item.id].nombre">
+            </ng-container>
+            <ng-template #mostrarNormal>
+              <strong>{{ item.nombre }}</strong>
+              <div *ngIf="item.descripcion">{{ item.descripcion }}</div>
+            </ng-template>
             <ng-container *ngIf="seccion.key === 'objetivos'">
               <br>
               <label>Descripción:</label>
@@ -26,23 +44,34 @@
             </ng-container>
           </div>
           <div class="acciones">
-            <button class="editar">✏️</button>
-            <button class="eliminar">🗑</button>
+            <ng-container *ngIf="editando[seccion.key]?.[item.id]; else botonesNormales">
+              <button class="btn btn-success btn-sm me-1" (click)="guardarEdicion(seccion.key, item.id)">💾</button>
+              <button class="btn btn-secondary btn-sm" (click)="cancelarEdicion(seccion.key, item.id)">✖</button>
+            </ng-container>
+
+            <ng-template #botonesNormales>
+              <button class="editar" (click)="iniciarEdicion(seccion.key, item)">✏️</button>
+              <button class="eliminar" (click)="eliminar(seccion.key, item)">🗑</button>
+            </ng-template>
           </div>
         </div>
         <div class="paginacion" *ngIf="getTotalPaginas(seccion) > 1">
-          <button class="btn btn-sm btn-secondary me-1"
-                  [disabled]="seccion.paginaActual === 1"
-                  (click)="cambiarPagina(seccion.key, seccion.paginaActual - 1)">
+          <button class="btn btn-sm btn-secondary me-1" [disabled]="seccion.paginaActual === 1"
+            (click)="cambiarPagina(seccion.key, seccion.paginaActual - 1)">
             «
           </button>
           <span>Página {{ seccion.paginaActual }} de {{ getTotalPaginas(seccion) }}</span>
-          <button class="btn btn-sm btn-secondary ms-1"
-                  [disabled]="seccion.paginaActual === getTotalPaginas(seccion)"
-                  (click)="cambiarPagina(seccion.key, seccion.paginaActual + 1)">
-            »
+          <button class="btn btn-sm btn-secondary ms-1" [disabled]="seccion.paginaActual === getTotalPaginas(seccion)"
+            (click)="cambiarPagina(seccion.key, seccion.paginaActual + 1)">»
           </button>
-        </div>       
+        </div>
+        <div class="mt-3 d-flex align-items-center gap-2">
+          <input type="text" class="form-control" [(ngModel)]="seccion.nuevo"
+            placeholder="Nueva {{ seccion.nombreSingular }}" />
+          <button class="btn btn-primary" (click)="agregar(seccion.key)">
+            ➕ Crear {{ seccion.nombreSingular }}
+          </button>
+        </div>
       </div>
     </div>
   </div>

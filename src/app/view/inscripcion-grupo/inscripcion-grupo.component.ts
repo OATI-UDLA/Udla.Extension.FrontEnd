@@ -1,6 +1,10 @@
 import { AfterViewInit, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { AreaTrabajo } from 'src/app/model/AreaTrabajo.model';
+import { AreaTrabajoService } from 'src/app/service/AreaTrabajo.service';
 import { MenuService } from 'src/app/service/menu.service';
+import { UsuarioService } from 'src/app/service/Usuario.service';
 declare var bootstrap: any;
+import { debounceTime, distinctUntilChanged, Subject } from 'rxjs';
 
 @Component({
   selector: 'app-inscripcion-grupo',
@@ -15,13 +19,49 @@ export class InscripcionGrupoComponent implements OnInit, AfterViewInit {
   router: any;
   mostrarFormularioExterno = false;
 
+  areasTrabajo: AreaTrabajo[] = [];
+  selectedAreaTrabajo: number | null = null;
 
-  constructor(private menuService: MenuService) { }
+  busquedaUsuario: string = '';
+  usuariosEncontrados: any[] = [];
+  usuarioSeleccionado: any = null;
+
+  private busquedaSubject = new Subject<string>();
+
+  constructor(private menuService: MenuService,
+    private AreaTrabajoService: AreaTrabajoService,
+    private usuariosService: UsuarioService
+  ) { }
 
   ngOnInit() {
+     this.busquedaSubject
+      .pipe(
+        debounceTime(300),
+        distinctUntilChanged()
+      )
+      .subscribe((termino: string) => {
+        if (termino.trim() === '') {
+          this.usuariosEncontrados = [];
+          return;
+        }
+
+        this.usuariosService.buscarUsuariosPorPrefijo(termino).subscribe(
+          (usuarios) => {
+            this.usuariosEncontrados = usuarios;
+          },
+          (error) => {
+            console.error('Error al buscar usuarios:', error);
+            this.usuariosEncontrados = [];
+          }
+        );
+      });
     this.menuService.isSidebarReduced$.subscribe((isReduced) => {
       this.isSidebarReduced = isReduced;
     });
+    this.AreaTrabajoService.obtenerAreasTrabajo().subscribe(
+      (areas: AreaTrabajo[]) => {
+        this.areasTrabajo = areas;
+      });
   }
   openModalVolver() {
     const modalElement = document.getElementById('modalConfirmarSalida');
@@ -78,7 +118,9 @@ export class InscripcionGrupoComponent implements OnInit, AfterViewInit {
       this.nuevoObjetivo = '';
     }
   }
-
+ buscarUsuario() {
+    this.busquedaSubject.next(this.busquedaUsuario);
+  }
   eliminarObjetivo(index: number) {
     this.objetivosSeleccionados.splice(index, 1);
   }
@@ -88,6 +130,12 @@ export class InscripcionGrupoComponent implements OnInit, AfterViewInit {
       const modal = new bootstrap.Modal(modalElement);
       modal.show();
     }
+  }
+    seleccionarUsuario(usuario: any) {
+    this.usuarioSeleccionado = usuario;
+    this.busquedaUsuario = usuario.nommbreCompleto;
+    this.usuariosEncontrados = [];
+    this.busquedaUsuario = usuario.nommbreCompleto;
   }
 
 

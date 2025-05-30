@@ -1,28 +1,30 @@
 .barratitulo {
-  background-color: #DAF0FF;
+  background-color: #daf0ff;
   width: 100%;
   height: 24px;
   position: fixed;
   top: 0;
   left: 0;
   display: flex;
-  align-items: center;
+  justify-content: left;  
+  align-items: center; 
   padding-left: 20px;
   border-bottom: 1px solid rgb(214, 214, 214);
   margin: 0;
   padding: 0;
-  overflow: hidden;
-  z-index: 10;
+  z-index: 1;
 }
 .barratitulo h3 {
   font-size: 11px;
   color: #052ee4;
   font-weight: 500;
   display: flex;
-  position: relative;
   align-items: center;
   font-family: Arial, sans-serif;
   font-weight: bold;
+  align-items: center;
+  gap: 2px;                 
+  margin: 0;
 }
 .barratitulo h3 img {
   margin-right: 10px;
@@ -31,8 +33,8 @@
   height: 15px;
 }
 .barraRecargarpagina {
-  background-color: #DAF0FF;
-  width: 100vw;
+  background-color: #daf0ff;
+  width: 100%;
   height: 24px;
   position: fixed;
   top: 24px;
@@ -68,13 +70,15 @@
 
 .sidebar {
   position: fixed;
+  height: 100%;
   top: 48px;
   left: 0;
   width: 16%;
   min-width: 150px;
   max-width: 250px;
-  height: calc(100vh - 48px);
+  max-height: calc(100vh - 48px);
   display: flex;
+  overflow-y: auto;
   flex-direction: column;
   background-color: white;
   border: 1px solid rgb(214, 214, 214);
@@ -88,7 +92,7 @@
   color: #ffffff;
   text-align: center;
   font-size: 13px;
-  background-color: #428BCA;
+  background-color: #428bca;
   width: 100%;
   height: auto;
   display: flex;
@@ -129,23 +133,18 @@
   z-index: 4;
 }
 .sidebar h1 {
-  color: #ffffff;
-  text-align: center;
-  font-size: 13px;
-  background-color: #428BCA;
-  width: calc(100% + 20px);
-  height: 35px;
+  width: 100%;
+  margin-top: 5px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: Arial, sans-serif;
-  position: relative;
-  left: -20px;
-  margin-top:10px;
-  padding: 8px; 
-  z-index: 0;
   gap: 10px;
+  background-color: #428bca;
+  color: white;
+  font-size: 13px;
+  font-family: Arial, sans-serif;
 }
+
 .fa-chevron-up {
   transform: rotate(270deg);
   transition: transform 0.3s ease;
@@ -154,10 +153,8 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-height: 250px;
-  overflow: auto;
   align-items: stretch;
-  top: 15px; 
+  top: 15px;
 }
 .btn-group-vertical .btn {
   flex-grow: 0;
@@ -182,7 +179,7 @@
   border-bottom-right-radius: 0;
 }
 .btn-group-vertical .btn:hover {
-  background-color: #DAF0FF;
+  background-color: #daf0ff;
 }
 .btn-group {
   position: static;
@@ -196,9 +193,8 @@
   align-items: stretch;
   max-height: 100vh;
   width: 100%;
-  padding: 0px 20px 20px 20px; 
+  padding: 0px 17px;
   overflow-y: auto;
-  margin-top: 0px; 
 }
 .acordeon-button {
   background-color: #d9d9d9;
@@ -207,10 +203,10 @@
   padding: 5px;
   width: 100%;
   text-align: left;
-  border-radius: 8px;;
+  border-radius: 8px;
   cursor: pointer;
   transition: background-color 0.3s;
-  font-size: 13px;
+  font-size: 12px;
   margin-bottom: 8px;
 }
 .acordeon-button:hover {
@@ -220,26 +216,25 @@
 .acordeon-contenido {
   display: flex;
   flex-direction: column;
-  padding: 10px 20px;
+  padding: 4px;
   border-left: 3px solid #1976d2;
   background-color: #f8f9fa;
   border-radius: 0 0 8px 8px;
-  margin-top: -8px;
   margin-bottom: 10px;
-  font-size: 13px;
+  font-size: 12px;
 
   font-family: Arial, sans-serif;
 }
-
 .encabezado-panel {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 15px;
   background-color: #f5f5f5;
-  font-size: 16px;
   font-weight: bold;
   position: relative;
+}
+.panelinformacion :hover {
+  cursor: pointer;
 }
 .nombre-completo {
   position: relative;
@@ -256,20 +251,11 @@
   font-size: 13px;
 }
 
-.encabezado-panel {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 15px;
-  background-color: #f5f5f5;
-}
-
 .acordeon-contenido a {
-  padding: 6px 7px;
+  padding: 6px;
   margin-bottom: 5px;
-  font-size: 13px;
-  color: #044BFF;
+  font-size: 11px;
+  color: #044bff;
   text-decoration: none;
   border-radius: 4px;
   transition: background-color 0.3s ease, color 0.3s ease;
@@ -333,33 +319,31 @@
   font-family: Arial, sans-serif;
 }
 .barraReducida {
-  position: fixed;  
-  top: 48px;        
+  position: fixed;
+  top: 48px;
   left: 0;
-  height: calc(100vh - 48px); 
+  height: calc(100vh - 48px);
   width: 30px;
-  background-color: #428BCA;
+  background-color: #428bca;
   color: white;
   font-size: 1.2em;
   cursor: pointer;
-  overflow: hidden;
   display: flex;
   transition: background-color 0.3s ease-in-out;
-  align-items: center;  
-  z-index: 11; 
+  align-items: center;
+  z-index: 11;
 }
 .barraReducida h3 {
-  margin: 0; 
+  margin: 0;
   transform: rotate(270deg);
   width: 100%;
   line-height: 30px;
-  transform-origin: top left;  
+  transform-origin: top left;
   white-space: nowrap;
-  text-align: left;  
+  text-align: left;
   font-size: 14px;
   font-family: Arial, sans-serif;
   margin-top: -340px;
-
 }
 .icono {
   font-size: 10px;
@@ -390,9 +374,7 @@
 .sidebar.ng-leave.ng-leave-active {
   transform: translateX(-100%);
 }
-.fa-chevron-up {
-  cursor: pointer;
-}
+
 .barratitulo h3 img,
 .barraRecargarpagina h3 img {
   max-width: 100%;
@@ -404,13 +386,14 @@
   white-space: nowrap;
 }
 #informacionUniversidad {
-  margin-top: auto; 
-  background-color: #428BCA;
+  margin-top: auto;
+  background-color: #428bca;
   padding: 10px;
   text-align: center;
   font-size: 12px;
   color: white;
   font-family: Arial, sans-serif;
+  z-index: 1;
 }
 #informacionUniversidad a {
   color: black;
@@ -436,20 +419,19 @@
   z-index: 4;
 }
 .informacion-personal-card {
-  margin: 0px auto; 
+  margin: 0px auto;
   background-color: #ffffff;
-  padding: 8px;
+  padding: 10px;
   border-radius: 12px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  margin-top: 8px;
   width: 220px;
   align-items: center;
   max-width: 300px;
   text-align: center;
 }
 .foto-usuario img {
-  width: 100px;
-  height: 120px;
+  width: 90px;
+  height: 110px;
   object-fit: cover;
   border-radius: 50%;
   border: 3px solid #fefefe;
@@ -459,23 +441,24 @@
   margin-bottom: 5px;
   font-size: 12px;
   color: #333333;
+  font-style: bold;
+  font-family: Arial, sans-serif;
 }
 .info-item {
   display: flex;
   margin-bottom: 5px;
-  gap: 10px;
+  gap: 7px;
   padding: 0 5px;
   font-size: 10px;
-  font-family: Arial,  sans-serif;
+  font-family: Arial, sans-serif;
 }
 
 .info-label {
   font-weight: bold;
   color: #555555;
-  font-size: 12px;
-  font-family: Arial,  sans-serif;
+  font-size: 11px;
+  font-family: Arial, sans-serif;
 }
-
 .info-value {
   color: #777777;
 }
@@ -504,28 +487,28 @@
   }
 }
 @media screen and (max-width: 1318px) {
- .barraRecargarpagina{
-  width: 100%;
- }
- .sidebar h2{
-  font-size: 10px;
- }
- .menu{
-  font-size: 12px;
-  height:40%;
-  max-height: 80%;
-  overflow-y: auto;
-  margin-top: -18px;
- }
- .flecha{
-  font-size: 12px;
- }
- .menu .acordeon-contenido a {
-  font-size: 10px;
- }
+  .barraRecargarpagina {
+    width: 100%;
+  }
+  .sidebar h2 {
+    font-size: 10px;
+  }
+  .menu {
+    font-size: 12px;
+    height: auto;
+    max-height: none;
+    margin-top: 0; 
+  }
+
+  .flecha {
+    font-size: 12px;
+  }
+  .menu .acordeon-contenido a {
+    font-size: 10px;
+  }
 }
 @media screen and (max-width: 768px) {
-  .barratitulo, 
+  .barratitulo,
   .barraRecargarpagina {
     padding-left: 10px;
     text-align: center;
@@ -535,11 +518,11 @@
     font-size: 12px;
     justify-content: center;
   }
-    .sidebar {
+  .sidebar {
     position: fixed;
-    top: 48px;  
+    top: 48px;
     left: 0;
-    width: 80%; 
+    width: 80%;
     height: calc(100vh - 48px);
     background-color: white;
     overflow-y: auto;
@@ -550,7 +533,7 @@
   .sidebar.sidebar-visible {
     transform: translateX(0);
   }
-  
+
   .sidebar-overlay {
     display: block;
     position: fixed;
@@ -563,11 +546,11 @@
   }
   .barraReducida {
     position: fixed;
-    top: 48px; 
+    top: 48px;
     left: 0;
     height: calc(100vh - 48px);
     width: 30px;
-    background-color: #428BCA;
+    background-color: #428bca;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -592,14 +575,13 @@
   .sidebar h2,
   .encabezado-panel {
     font-size: 1rem;
-    padding: 10px;
   }
   .InformacionPersonal {
     margin: 10px auto;
     padding: 10px;
-    width: 90%;     
+    width: 90%;
     font-size: 0.9rem;
-    top: auto;     
+    top: auto;
   }
   .btn-group-vertical.menu {
     font-size: 0.9rem;
@@ -614,4 +596,3 @@
     width: 100%;
   }
 }
-

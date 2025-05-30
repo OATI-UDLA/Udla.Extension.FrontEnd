@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, Inject } from '@angular/core';
 import { FormBuilder, FormGroup, NgForm, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Convocatoria } from 'src/app/model/Convocatoria.model';
@@ -133,7 +133,7 @@ export class CrearConvocatoriaComponent implements OnInit {
     this.lineaService.getLineas().subscribe(
       (data) => {
         this.lineas = data.map(linea => ({
-          idLinea: String(linea.idLineaProfundizacion),
+          idLinea: String(linea.idLineLinea),
           nombre: linea.nombre
         }));
       },
@@ -142,9 +142,8 @@ export class CrearConvocatoriaComponent implements OnInit {
       }
     );
   }
-
   cargarModalidades(): void {
-    this.modalidadService.getModalidad().subscribe({
+    this.modalidadService.obtenerModalidades().subscribe({
       next: (data: Modalidad[]) => this.Modalidades = data,
       error: (error) => console.error('Error al cargar las modalidades:', error)
     });
@@ -465,10 +464,11 @@ export class CrearConvocatoriaComponent implements OnInit {
     return linea ? linea.nombre : idLinea;
   }
 
-  getModalidadNombre(idModalidad: string): string {
+  getModalidadNombre(idModalidad: number): string {
     const modalidad = this.Modalidades.find(m => m.idModalidad === idModalidad);
-    return modalidad ? modalidad.nombre : idModalidad;
+    return modalidad ? modalidad.nombre : `ID ${idModalidad}`;
   }
+
   mostrarAlerta(tipo: 'success' | 'warning' | 'danger' | 'info', mensaje: string, titulo?: string): void {
     const clases = {
       success: 'alert-success',

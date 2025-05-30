@@ -1,6 +1,7 @@
 export interface Modalidad{
-    idModalidad: string;
+    idModalidad: number;
     nombre: string;
+    descripcion: string;
     estado?: number;
     editando?: boolean;
   }

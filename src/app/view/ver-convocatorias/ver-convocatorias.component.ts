@@ -1,7 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { MenuService } from 'src/app/service/menu.service';
 import { ConvocatoriaService } from 'src/app/service/Convocatoria.service';
-import { Convocatoria } from 'src/app/model/Convocatoria.model';
 import { ConvocatoriaCompleta } from 'src/app/model/ObtenerConvocatoria.models';
 
 @Component({

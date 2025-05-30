@@ -9,22 +9,18 @@
   max-width: 100%;
   overflow: hidden;
 }
-
 .main-container.with-sidebar {
   width: calc(100% - 17%);
   margin-left: 16.2%;
 }
-
 .img {
   width: 25px;
 }
-
 .main-container.without-sidebar {
   margin-left: 3%;
   width: calc(100% - 3%);
   max-width: 100%;
 }
-
 .d-flex{
   padding: 7px;
 }
@@ -353,13 +349,11 @@ textarea, .crearobjetivotextarea {
   border: 1px solid #e0e0e0;
   margin-bottom: 20px;
 }
-
 .header-left {
   display: flex;
   align-items: center;
   gap: 12px;
 }
-
 .icono-convocatoria {
   background-color: #eaf1fc;
   border-radius: 50%;

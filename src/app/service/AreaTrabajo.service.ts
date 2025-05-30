@@ -12,11 +12,16 @@ export class AreaTrabajoService {
 constructor(private http: HttpClient) { }
 
  crearAreaTrabajo(AreaTrabajo: AreaTrabajo): Observable<any> {
-    console.log('Objeto convocatoria a enviar:', AreaTrabajo);
     return this.http.post<any>(`${this.apiUrl}/CrearAreaTrabajo`, AreaTrabajo);
   }
   
   obtenerAreasTrabajo(): Observable<AreaTrabajo[]> {
-    return this.http.get<AreaTrabajo[]>(`${this.apiUrl}/ObtenerArea`);
+    return this.http.get<AreaTrabajo[]>(`${this.apiUrl}/ObtenerAreaTrabajo`);
+  }
+  eliminarAreaTrabajo(id: number): Observable<any> {
+    return this.http.delete(`${this.apiUrl}/EliminarAreaTrabajo/${id}`);
+  }
+  editarAreaTrabajo(areaTrabajo: AreaTrabajo): Observable<any> {
+    return this.http.put(`${this.apiUrl}/EditarAreaTrabajo`, areaTrabajo);
   }
 }

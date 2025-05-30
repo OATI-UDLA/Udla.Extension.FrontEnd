@@ -12,7 +12,6 @@
           <button type="button" class="bg-transparent border-0 p-1" data-bs-toggle="modal"
             data-bs-target="#modalParametrizarItems">
             <i class="fas fa-cog fa-lg text-secondary"></i>
-
             <i *ngIf="mostrarAdvertenciaItems"
               class="fas fa-exclamation-circle text-danger position-absolute top-0 start-100 translate-middle"
               style="font-size: 0.8rem;"></i>
@@ -23,10 +22,7 @@
       <button class="cerrar-btn" (click)="Salir()">✕</button>
     </div>
   </header>
-
   <form #formConvocatoria="ngForm" (submit)="crearConvocatoria(formConvocatoria)" novalidate>
-
-
     <div class="mb-3 row d-flex align-items-center justify-content-between">
       <div class="mb-3 row g-0 align-items-center">
         <label for="titulo" class="col-sm-2 col-form-label">Título Convocatoria: <span class="aste">(*)</span></label>
@@ -157,9 +153,6 @@
         <button type="button" class="close-btn-chip" (click)="removeOption(i)">×</button>
       </span>
     </div>
-
-
-    <!-- SECCIÓN FECHAS -->
     <div class="container mt-5">
       <div class="d-flex align-items-center gap-5">
         <div class="input-group">

@@ -2,17 +2,17 @@
   display: flex;
   position: relative;
   flex-direction: column;
-  margin-top: 3%;
-  width: 84.5%;
+  margin-top: 48px;
+  width: 84%;
   transition: margin-left 0.3s ease;
-  min-height: calc(100vh - 60px);   
+  min-height: auto;
 }
 .main-container.with-sidebar {
-  margin-left: 15%;
+  margin-left: 16%;
 }
 .main-container.without-sidebar {
   margin-left: 2.7%;
-  width: calc(100% - 3%);
+  width: calc(100% - 48px);
   max-width: 100%;
 }
 .main-header {
@@ -34,13 +34,13 @@
   padding: 20px;
   background-color: #ffffff;
   height: calc(100vh - 60px);
-  overflow: none;
+  overflow: visible;
 }
 .principal-wrapper {
   font-family: 'Segoe UI', sans-serif;
-  min-height: 92vh;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 .hero {
   display: flex;

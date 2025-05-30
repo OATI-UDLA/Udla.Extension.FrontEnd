@@ -105,7 +105,6 @@ export class VerConvocatoriaComponent implements OnInit {
     
     return 'Inactiva';
   }
-  
   calcularDiasRestantes(fechaFin: Date | string | null): number {
     if (!fechaFin) return 0;
   

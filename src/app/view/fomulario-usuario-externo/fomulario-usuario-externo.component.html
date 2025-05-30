@@ -1,6 +1,10 @@
 <div class="card mt-4">
   <div class="card-body">
-    <div class="row g-3 align-items-end" *ngIf="!mostrarFormularioRegistro">
+<div class="row g-3" style="align-items: flex-end;" *ngIf="!mostrarFormularioRegistro">
+      <div *ngIf="alertaVisible" class="alert alert-{{ alertaColor }} alert-dismissible fade show" role="alert">
+        {{ alertaMensaje }}
+        <button type="button" class="btn-close" (click)="alertaVisible = false"></button>
+      </div>
       <div class="col-md-4">
         <label for="cedula" class="form-label">N° de Cédula</label>
         <input type="text" class="form-control" id="cedula" [(ngModel)]="nuevoIntegrante.cedula" name="cedula">
@@ -14,40 +18,44 @@
         </button>
       </div>
     </div>
+    <div *ngIf="mostrarFormularioRegistro" class="mt-3 rounded shadow-sm p-4 bg-white">
+      <div class="d-flex align-items-center mb-3">
+        <div class="icono-convocatoria me-2">
+          <i class="fas fa-user-plus"></i>
+        </div>
+        <h5 class="titulo-convocatorias mb-0">Crear Usuario Externo</h5>
+      </div>
 
-    <!-- 🧾 Paso 2: Crear nuevo usuario -->
-    <div *ngIf="mostrarFormularioRegistro" class="mt-3">
       <div class="row g-3">
-        <div class="crearusuario">
-          <h1>Crear usuario</h1>
+        <div class="col-md-4">
+          <label for="identificacion" class="form-label">N° Identificación</label>
+          <input type="number" class="form-control" id="identificacion" [(ngModel)]="nuevoIntegrante.identificacion">
         </div>
         <div class="col-md-4">
           <label for="nombres" class="form-label">Nombres</label>
-          <input type="text" class="form-control" id="nombres" [(ngModel)]="nuevoIntegrante.nombres" name="nombres">
+          <input type="text" class="form-control text-uppercase" id="nombres" [(ngModel)]="nuevoIntegrante.nombres">
         </div>
         <div class="col-md-4">
           <label for="apellidos" class="form-label">Apellidos</label>
-          <input type="text" class="form-control" id="apellidos" [(ngModel)]="nuevoIntegrante.apellidos" name="apellidos">
+          <input type="text" class="form-control text-uppercase" id="apellidos" [(ngModel)]="nuevoIntegrante.apellidos">
         </div>
         <div class="col-md-4">
-          <label for="expedicion" class="form-label">Expedición documento</label>
-          <input type="text" class="form-control" id="expedicion" [(ngModel)]="nuevoIntegrante.expedicion" name="expedicion">
+          <label for="correo" class="form-label">Correo Electrónico</label>
+          <input type="email" class="form-control" id="correo" [(ngModel)]="nuevoIntegrante.correo">
+        </div>
+        <div class="col-md-4">
+          <label for="expedicion" class="form-label">Lugar de Expedición</label>
+          <input type="date" class="form-control" id="expedicion" [(ngModel)]="nuevoIntegrante.expedicion">
         </div>
         <div class="col-md-4">
           <label for="eps" class="form-label">EPS</label>
-          <input type="text" class="form-control" id="eps" [(ngModel)]="nuevoIntegrante.eps" name="eps">
-        </div>
-        <div class="col-md-4">
-          <label class="form-label">Vinculación</label>
-          <input type="text" class="form-control" value="Usuario Externo" readonly>
+          <input type="text" class="form-control text-uppercase" id="eps" [(ngModel)]="nuevoIntegrante.eps">
         </div>
       </div>
-
-      <div class="mt-3 d-flex justify-content-end gap-2">
+      <div class="mt-4 d-flex justify-content-end gap-2">
         <button type="button" class="btn btn-secondary" (click)="cancelarRegistro()">Cancelar</button>
         <button class="btn btn-primary" (click)="agregarIntegrante()">Guardar Usuario</button>
       </div>
     </div>
-
   </div>
 </div>

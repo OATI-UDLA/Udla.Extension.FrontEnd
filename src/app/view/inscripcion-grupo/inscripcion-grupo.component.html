@@ -19,38 +19,47 @@
     <label for="input" class="col-sm-2 col-form-label">Nombre del grupo de extension: <span
         class="aste">(*)</span></label>
     <div class="col-sm-10">
-      <input type="text" class="form-control" id="input" />
+      <input type="text" class="form-control text-uppercase" id="input" />
     </div>
   </div>
   <div class="fila-selectores">
-
     <div class="grupo-select">
-      <label for="areaTrabajo">Áreas de Trabajo:</label>
-      <select class="form-select" id="areaTrabajo">
-        <option selected disabled>Selecciona</option>
-        <option value="Innovación Educativa">Innovación Educativa</option>
-        <option value="Desarrollo Sostenible">Desarrollo Sostenible</option>
-        <option value="Tecnología y Sociedad">Tecnología y Sociedad</option>
+      <label for="areaTrabajo" style="font-size: 12px;">Áreas de Trabajo:</label>
+      <select class="form-select" id="areaTrabajo" [(ngModel)]="selectedAreaTrabajo">
+        <option [ngValue]="null" disabled>Selecciona</option>
+        <option *ngFor="let area of areasTrabajo" [ngValue]="area.idAreaTrabajo">
+          {{ area.nombre }}
+        </option>
       </select>
     </div>
   </div>
   <div class="labelintegrantes">
     <label for="integrantes" class="integrand"><i class="fas fa-users"></i>Integrantes</label>
   </div>
-  <form class="d-flex gap-2" role="search">
-    <input class="form-control me-2" type="search" placeholder="Escriba el nombre del Integrante de su equipo"
-      aria-label="Search" />
-    <button class="btn btn-outline-success" type="submit">
-      <i class="fa fa-search"></i> Buscar Integrante
-    </button>
+  <div class="contenedor-buscador d-flex flex-column align-items-center mb-3">
+  <form class="d-flex gap-2 buscador-formulario" role="search" (submit)="false">
+    <input
+      type="text"
+      class="form-control form-control-sm input-busqueda"
+      placeholder="Buscar usuario por documento..."
+      [(ngModel)]="busquedaUsuario"
+      (input)="buscarUsuario()"
+      name="busquedaUsuario"
+    />
     <button type="button" class="btn btn-primary btn-sm" (click)="abrirModalIntegranteExterno()">
-      <img width="15" height="15" src="https://img.icons8.com/stickers/100/user-group-woman-woman.png"
-        alt="user-group-woman-woman" />
+      <img width="15" height="15" src="https://img.icons8.com/stickers/100/user-group-woman-woman.png" />
       Agregar Integrante Externo
     </button>
-
-
   </form>
+  <div class="busqueda-resultados mt-2" *ngIf="usuariosEncontrados.length > 0">
+    <ul>
+      <li *ngFor="let usuario of usuariosEncontrados" (click)="seleccionarUsuario(usuario)">
+        <i class="fas fa-user"></i> {{usuario.nommbreCompleto}} C.C:{{ usuario.documentoIdentidad }}
+      </li>
+    </ul>
+  </div>
+</div>
+
   <div class="container">
     <table class="table table-bordered">
       <thead>
@@ -99,16 +108,15 @@
       Graduado
     </h3>
   </div>
-
-  <!-- OBJETIVO: Campo + Botón -->
-  <div class="row align-items-end mb-3">
+  <div class="row ajustar-final mb-3">
     <div class="col-md-6">
       <label for="objetivoInput" class="form-label col-form-label">Objetivo:</label>
       <textarea id="objetivoInput" class="form-control" rows="2" [(ngModel)]="nuevoObjetivo"
         [ngModelOptions]="{standalone: true}"></textarea>
     </div>
-    <div class="col-md-4 d-flex align-items-end">
-      <button class="btn btn-primary ms-2" (click)="agregarObjetivo()">Agregar Objetivo</button>
+    <div class="col-md-4 d-flex ajustar-final">
+       <button class="btn btn-primary ms-2" (click)="agregarObjetivo()">Agregar
+        Objetivo</button>
     </div>
   </div>
 
@@ -138,7 +146,6 @@
       </tbody>
     </table>
   </div>
-
   <div class="mb-3 row d-flex align-items-center">
     <div class="col-auto">
       <label for="input1" class="col-form-label input1">Facultad (es):</label>
@@ -146,7 +153,6 @@
     <div class="col-sm-5">
       <input type="text" class="form-control custom-input" id="input1" readonly value="Facultad de Ingeniería" />
     </div>
-
     <div class="col-auto">
       <label for="input2" class="col-form-label input2">Programas: </label>
     </div>
@@ -162,7 +168,6 @@
       Guardar
     </button>
   </div>
-  <!-- Modal de confirmación para salir -->
   <div class="modal fade" id="modalConfirmarSalida" tabindex="-1" aria-labelledby="modalConfirmarSalidaLabel"
     aria-hidden="true">
     <div class="modal-dialog modal-sm" style="font-size: 13px">
@@ -186,7 +191,6 @@
       </div>
     </div>
   </div>
-  <!-- Modal de confirmación para guardar cambios -->
   <div class="modal fade" id="modalConfirmarGuardado" tabindex="-1" aria-labelledby="modalConfirmarGuardadoLabel"
     aria-hidden="true">
     <div class="modal-dialog modal-sm" style="font-size: 13px">
@@ -210,13 +214,19 @@
       </div>
     </div>
   </div>
-  <!-- MODAL FORMULARIO INTEGRANTE EXTERNO -->
   <div class="modal fade" id="modalIntegranteExterno" tabindex="-1" aria-labelledby="modalIntegranteExternoLabel"
     aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title" id="modalIntegranteExternoLabel">Agregar Integrante Externo</h5>
+          <div class="header-left">
+            <div class="icono-convocatoria">
+              <i class="fas fa-users"></i>
+            </div>
+            <div>
+              <div class="titulo-convocatorias">Agregar Integrante Externo</div>
+            </div>
+          </div>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
         </div>
         <div class="modal-body">
@@ -225,34 +235,34 @@
       </div>
     </div>
   </div>
-<!-- MODAL DE BIENVENIDA -->
-<div class="modal fade" #modalBienvenida tabindex="-1" aria-labelledby="modalBienvenidaLabel" aria-hidden="true">
-  <div class="modal-dialog modal-sm">
-    <div class="modal-content custom-modal-content">
-      <div class="modal-header custom-modal-header">
-        <h5 class="modal-title" id="modalBienvenidaLabel">
-          <svg width="22" height="22" fill="none" viewBox="0 0 24 24" style="vertical-align: -4px; margin-right: 8px;">
-            <circle cx="12" cy="12" r="10" stroke="#36a2ec" stroke-width="2" fill="#eaf6fd"/>
-            <path stroke="#36a2ec" stroke-width="2" d="M12 7.5v1.5"/>
-            <circle cx="12" cy="16.5" r="1" fill="#36a2ec"/>
-            <rect x="11" y="11" width="2" height="5" rx="1" fill="#36a2ec"/>
-          </svg>
-          Importante
-        </h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-      </div>
-      <div class="modal-body custom-modal-body">
-        Recuerda que quien inscriba el grupo será el
-        <strong>líder del grupo y del proyecto</strong>.
-      </div>
-      <div class="modal-footer custom-modal-footer">
-        <button type="button" class="btn btn-primary btn-sm custom-ok-btn" data-bs-dismiss="modal">
-          Entendido
-        </button>
+  <div class="modal fade" #modalBienvenida tabindex="-1" aria-labelledby="modalBienvenidaLabel" aria-hidden="true">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-content custom-modal-content">
+        <div class="modal-header custom-modal-header">
+          <h5 class="modal-title" id="modalBienvenidaLabel">
+            <svg width="22" height="22" fill="none" viewBox="0 0 24 24"
+              style="vertical-align: -4px; margin-right: 8px;">
+              <circle cx="12" cy="12" r="10" stroke="#36a2ec" stroke-width="2" fill="#eaf6fd" />
+              <path stroke="#36a2ec" stroke-width="2" d="M12 7.5v1.5" />
+              <circle cx="12" cy="16.5" r="1" fill="#36a2ec" />
+              <rect x="11" y="11" width="2" height="5" rx="1" fill="#36a2ec" />
+            </svg>
+            Importante
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body custom-modal-body">
+          Recuerda que quien inscriba el grupo será el
+          <strong>líder del grupo y del proyecto</strong>.
+        </div>
+        <div class="modal-footer custom-modal-footer">
+          <button type="button" class="btn btn-primary btn-sm custom-ok-btn" data-bs-dismiss="modal">
+            Entendido
+          </button>
+        </div>
       </div>
     </div>
   </div>
-</div>
 
 
 </div>

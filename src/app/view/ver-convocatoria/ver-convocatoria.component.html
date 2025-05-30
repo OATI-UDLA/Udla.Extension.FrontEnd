@@ -103,7 +103,7 @@
       </div>
       <div id="objetivos" class="tab-pane fade">
         <h5>Objetivos</h5>
-        <div *ngIf="convocatoria?.objetivos?.length; else sinObjetivos" class="objetivos-lista">
+        <div *ngIf="convocatoria.objetivos?.length; else sinObjetivos" class="objetivos-lista">
           <ul>
             <li *ngFor="let objetivo of convocatoria.objetivos" class="objetivo-item">
               {{ objetivo.nombre }}
@@ -116,7 +116,7 @@
       </div>
       <div id="lineas" class="tab-pane fade">
         <h5>Líneas de investigación</h5>
-        <div *ngIf="convocatoria?.lineas?.length; else sinLineas" class="lineas-lista">
+        <div *ngIf="convocatoria.lineas?.length; else sinLineas" class="lineas-lista">
           <ul>
             <li *ngFor="let linea of convocatoria.lineas" class="linea-item">
               {{ linea.nombre }}
@@ -129,7 +129,7 @@
       </div>
       <div id="items" class="tab-pane fade">
         <h5>Ítems de Evaluación ({{ convocatoria.items.length || 0 }})</h5>
-        <div *ngIf="convocatoria?.items?.length; else sinItems">
+        <div *ngIf="convocatoria.items?.length; else sinItems">
           <div *ngFor="let item of convocatoria.items; let i = index" class="card mb-2">
             <div class="card-body">
               <h6 class="card-title mb-1">Ítem {{ i + 1 }}: {{ item.titulo }}</h6>

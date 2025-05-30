@@ -21,6 +21,8 @@ import { ProyectosComponent } from './view/proyectos/proyectos.component';
 import { FomularioUsuarioExternoComponent } from './view/fomulario-usuario-externo/fomulario-usuario-externo.component';
 import { ReportesComponent } from './view/reportes/reportes.component';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { RouterModule } from '@angular/router';
+import { CommonModule } from '@angular/common';
 
 @NgModule({
   declarations: [
@@ -45,11 +47,12 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
   imports: [
     BrowserModule,
     HttpClientModule,
-    ReactiveFormsModule,
     AppRoutingModule,
     FormsModule,
-    BrowserAnimationsModule 
-
+    CommonModule,
+    BrowserAnimationsModule,
+    RouterModule,
+    ReactiveFormsModule,
   ],
   providers: [],
   bootstrap: [AppComponent]
