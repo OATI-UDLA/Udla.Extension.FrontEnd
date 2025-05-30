@@ -12,9 +12,9 @@ export class InscripcionesGruposComponent implements OnInit {
 
  constructor(private menuService: MenuService) {} 
  proyectos = [
-  { nombreGrupo: 'Grupo Alpha', lider: 'Juan Pérez', fechaInscripcion: '02-10-2025', descripcion: 'Desarrollo de software para educación.', numerocedula: '1006507972', telefono: '3102268473', correo: 'edi.ramos@udla.edu.co' },
-  { nombreGrupo: 'Innovatech', lider: 'María Gómez', fechaInscripcion: '02-12-2025', descripcion: 'Prototipo de robot asistente.', numerocedula: '11193355429' , telefono: '3102268473', correo: 'edi.ramos@udla.edu.co'},
-  { nombreGrupo: 'EcoSmart', lider: 'Carlos Ramírez', fechaInscripcion:'02-15-2025', descripcion: 'Sistema de reciclaje inteligente.', numerocedula: '30506761', telefono: '3102268473', correo: 'edi.ramos@udla.edu.co' }
+  { nombreGrupo: 'Grupo Alpha', lider: 'Juan Pérez', fechaInscripcion: '02-10-2025', descripcion: 'Desarrollo de software para educación.', numerocedula: '1006507972', telefono: '3102268473', correo: 'edi.ramos@udla.edu.co', estado: 'Aceptado' },
+  { nombreGrupo: 'Innovatech', lider: 'María Gómez', fechaInscripcion: '02-12-2025', descripcion: 'Prototipo de robot asistente.', numerocedula: '11193355429' , telefono: '3102268473', correo: 'edi.ramos@udla.edu.co',estado: 'Aceptado'},
+  { nombreGrupo: 'EcoSmart', lider: 'Carlos Ramírez', fechaInscripcion:'02-15-2025', descripcion: 'Sistema de reciclaje inteligente.', numerocedula: '30506761', telefono: '3102268473', correo: 'edi.ramos@udla.edu.co', estado: 'Aceptado' }
 
 ];
 

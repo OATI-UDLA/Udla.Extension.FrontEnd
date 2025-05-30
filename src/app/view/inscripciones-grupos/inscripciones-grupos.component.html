@@ -1,35 +1,61 @@
 <div class="main-container" [ngClass]="{'with-sidebar': !isSidebarReduced, 'without-sidebar': isSidebarReduced}">
     <header class="main-header">
-        <img src="" class="img" alt=""><i class="fas fa-user-edit"></i> Grupos Inscritos 
-        <button class="btn btn-danger close-btn" (click)="Salir()">X</button>
-    </header>        
+        <div class="header-convocatorias">
+            <div class="header-left">
+                <div class="icono-convocatoria">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div>
+                    <div class="titulo-convocatorias">Inscripciones Grupos</div>
+                </div>
+            </div>
+            <button class="cerrar-btn" (click)="Salir()">✕</button>
+        </div>
+    </header>
     <div class="container-fluid mt-4">
         <div class="row">
             <div class="col-12">
-                <table class="table">
-                    <thead class="table-dark">
+                <table class="table table-hover align-middle tabla-estilo">
+                    <thead class="table-light">
                         <tr>
-                            <th class="cabezales">Nombre del Grupo</th>
-                            <th class="cabezales">Líder</th>
-                            <th class="cabezales">Fecha de Inscripción</th>
-                            <th class="cabezales">Acciones</th>
+                            <th>Grupo</th>
+                            <th>Líder</th>
+                            <th>Fecha de Inscripción</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr *ngFor="let proyecto of proyectos" (click)="seleccionarProyecto(proyecto)">
-                            <td>{{ proyecto.nombreGrupo }}</td>
-                            <td>{{ proyecto.lider }}</td>
-                            <td>{{ proyecto.fechaInscripcion }}</td>
+                        <tr *ngFor="let proyecto of proyectos">
                             <td>
-                                <button class="btn btn-primary btn-sm" (click)="seleccionarProyecto(proyecto)">Ver</button>
+                                <div class="fw-semibold text-dark">{{ proyecto.nombreGrupo }}</div>
+                            </td>
+                            <td>
+                                <div class="fw-semibold text-dark">{{ proyecto.lider }}</div>
+                            </td>
+                            <td>{{ proyecto.fechaInscripcion | date: 'dd/MM/yyyy' }}</td>
+                            <td>
+                                <span class="badge" [ngClass]="{
+            'bg-success': proyecto.estado === 'Aceptado',
+            'bg-primary': proyecto.estado === 'Aplazado',
+            'bg-danger': proyecto.estado === 'Rechazado'
+          }">
+                                    {{ proyecto.estado }}
+                                </span>
+                            </td>
+                            <td>
+                                <button class="btn btn-outline-primary btn-sm" (click)="seleccionarProyecto(proyecto)">
+                                    <i class="fas fa-eye"></i> Ver
+                                </button>
                             </td>
                         </tr>
                     </tbody>
                 </table>
+
             </div>
         </div>
     </div>
-       
+
     <div class="row flex-grow-1 mt-3 h-100 informacionInscripcion" *ngIf="proyectoSeleccionado">
         <div class="col-12 h-100">
             <div class="card h-100 d-flex flex-row">
@@ -54,17 +80,20 @@
                             </div>
                             <div class="form-group">
                                 <label><strong>Num. de Cedula:</strong></label>
-                                <input type="text" class="form-control" [value]="proyectoSeleccionado.numerocedula" disabled />
+                                <input type="text" class="form-control" [value]="proyectoSeleccionado.numerocedula"
+                                    disabled />
                             </div>
                         </div>
                         <div class="form-row">
                             <div class="form-group">
                                 <label><strong>Telefono y/o Cedula:</strong></label>
-                                <input type="text" class="form-control" [value]="proyectoSeleccionado.telefono" disabled />
+                                <input type="text" class="form-control" [value]="proyectoSeleccionado.telefono"
+                                    disabled />
                             </div>
                             <div class="form-group">
                                 <label><strong>Correo Electrónico:</strong></label>
-                                <input type="text" class="form-control" [value]="proyectoSeleccionado.correo" disabled />
+                                <input type="text" class="form-control" [value]="proyectoSeleccionado.correo"
+                                    disabled />
                             </div>
                         </div>
                     </div>
@@ -95,16 +124,19 @@
                         <div class="mb-3 row d-flex align-items-center">
                             <div class="col-12 col-md-6 d-flex align-items-center">
                                 <label for="input1" class="col-form-label">Facultad (es):</label>
-                                <input type="text" class="form-control custom-input" id="input1" readonly value="Facultad de Ingeniería">
+                                <input type="text" class="form-control custom-input" id="input1" readonly
+                                    value="Facultad de Ingeniería">
                             </div>
                             <div class="col-12 col-md-6 d-flex align-items-center">
                                 <label for="input2" class="col-form-label">Programas:</label>
-                                <input type="text" class="form-control custom-input" id="input2" readonly value="Sistemas, Agroecológica">
+                                <input type="text" class="form-control custom-input" id="input2" readonly
+                                    value="Sistemas, Agroecológica">
                             </div>
                         </div>
                         <div class="col-12 col-md-6 d-flex align-items-center areas">
                             <label for="input3" class="col-form-label">Áreas de Trabajo:</label>
-                            <input type="text" class="form-control custom-input" id="input3" readonly value="Sistemas, Agroecológica">
+                            <input type="text" class="form-control custom-input" id="input3" readonly
+                                value="Sistemas, Agroecológica">
                         </div>
                     </div>
                     <div class="mt-auto text-end">
