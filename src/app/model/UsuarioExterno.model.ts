@@ -3,6 +3,5 @@ export interface UsuarioExterno {
     nombres: string;
     apellidos: string;
     correo: string;
-    fechaExpedicion: Date;
     eps: string;
 }

@@ -6,8 +6,8 @@
   top: 0;
   left: 0;
   display: flex;
-  justify-content: left;  
-  align-items: center; 
+  justify-content: left;
+  align-items: center;
   padding-left: 20px;
   border-bottom: 1px solid rgb(214, 214, 214);
   margin: 0;
@@ -23,7 +23,7 @@
   font-family: Arial, sans-serif;
   font-weight: bold;
   align-items: center;
-  gap: 2px;                 
+  gap: 2px;
   margin: 0;
 }
 .barratitulo h3 img {
@@ -195,6 +195,18 @@
   width: 100%;
   padding: 0px 17px;
   overflow-y: auto;
+}
+.Configurar {
+  background: transparent;
+  border: none;
+  color: white;
+  padding: 4px;
+  cursor: pointer;
+}
+.Configurar:hover {
+  color: #020202;
+  background-color: white;
+  border-radius: 40%;
 }
 .acordeon-button {
   background-color: #d9d9d9;
@@ -388,9 +400,9 @@
 #informacionUniversidad {
   margin-top: auto;
   background-color: #428bca;
-  padding: 10px;
+  padding: 4px;
   text-align: center;
-  font-size: 12px;
+  font-size: 9px;
   color: white;
   font-family: Arial, sans-serif;
   z-index: 1;
@@ -497,7 +509,7 @@
     font-size: 12px;
     height: auto;
     max-height: none;
-    margin-top: 0; 
+    margin-top: 0;
   }
 
   .flecha {

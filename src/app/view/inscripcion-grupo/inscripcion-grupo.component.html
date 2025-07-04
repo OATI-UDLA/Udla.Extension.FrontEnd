@@ -12,17 +12,41 @@
       <button class="cerrar-btn" (click)="Salir()">✕</button>
     </div>
   </header>
+  <div *ngIf="estadoGuardado === 'cargando'" class="overlay-alert">
+    <div class="card-loader">
+      <div class="spinner-border text-primary" role="status"></div>
+      <p class="mt-3 mb-0">Guardando grupo, por favor espera...</p>
+    </div>
+  </div>
+  <div *ngIf="estadoGuardado === 'exito'" class="overlay-alert">
+    <div class="card-loader">
+      <i class="fas fa-check-circle fa-3x text-success"></i>
+      <p class="mt-3 mb-0">
+        {{ esBorrador
+        ? 'Borrador guardado con éxito'
+        : (fueEdicion ? 'Grupo editado con éxito' : 'Grupo creado con éxito')
+        }}
+      </p>
+    </div>
+  </div>
+  <div *ngIf="estadoGuardado === 'error'" class="overlay-alert">
+    <div class="card-loader">
+      <i class="fas fa-times-circle fa-3x text-danger"></i>
+      <p class="mt-3 mb-0">Error al guardar. Intenta de nuevo.</p>
+    </div>
+  </div>
   <div class="mb-3 row g-0">
     <label for="input" class="col-sm-2 col-form-label">Nombre del grupo de extension: <span
         class="aste">(*)</span></label>
     <div class="col-sm-10">
-      <input type="text" class="form-control text-uppercase" id="input" />
+      <input type="text" class="form-control text-uppercase" id="input" [(ngModel)]="tituloGrupo" name="tituloGrupo" />
     </div>
   </div>
   <div class="fila-selectores">
     <div class="grupo-select">
       <label for="areaTrabajo" style="font-size: 12px;">Áreas de Trabajo:</label>
-      <select class="form-select" id="areaTrabajo" [(ngModel)]="selectedAreaTrabajo">
+      <select class="form-select" id="areaTrabajo" [(ngModel)]="selectedAreaTrabajo" name="selectedAreaTrabajo"
+        required>
         <option [ngValue]="null" disabled>Selecciona</option>
         <option *ngFor="let area of areasTrabajo" [ngValue]="area.idAreaTrabajo">
           {{ area.nombre }}
@@ -33,77 +57,66 @@
   <div class="labelintegrantes">
     <label for="integrantes" class="integrand"><i class="fas fa-users"></i>Integrantes</label>
   </div>
-  <div class="contenedor-buscador d-flex flex-column align-items-center mb-3">
-  <form class="d-flex gap-2 buscador-formulario" role="search" (submit)="false">
-    <input
-      type="text"
-      class="form-control form-control-sm input-busqueda"
-      placeholder="Buscar usuario por documento..."
-      [(ngModel)]="busquedaUsuario"
-      (input)="buscarUsuario()"
-      name="busquedaUsuario"
-    />
-    <button type="button" class="btn btn-primary btn-sm" (click)="abrirModalIntegranteExterno()">
-      <img width="15" height="15" src="https://img.icons8.com/stickers/100/user-group-woman-woman.png" />
-      Agregar Integrante Externo
-    </button>
-  </form>
-  <div class="busqueda-resultados mt-2" *ngIf="usuariosEncontrados.length > 0">
-    <ul>
-      <li *ngFor="let usuario of usuariosEncontrados" (click)="seleccionarUsuario(usuario)">
-        <i class="fas fa-user"></i> {{usuario.nommbreCompleto}} C.C:{{ usuario.documentoIdentidad }}
-      </li>
-    </ul>
-  </div>
-</div>
+  <div class="contenedor-buscador">
+    <div class="buscador-formulario">
+      <div class="d-flex gap-2 align-items-center mt-2">
+        <input type="text" class="form-control form-control-sm input-busqueda"
+          placeholder="Buscar usuario por documento..." [(ngModel)]="busquedaUsuario" (input)="buscarUsuario()"
+          name="busquedaUsuario" />
 
+        <button type="button" class="btn btn-success btn-sm boton-busqueda" (click)="agregarUsuarioSeleccionado()">
+          <i class="fas fa-user-plus"></i> Agregar
+        </button>
+
+        <button type="button" class="btn btn-primary btn-sm boton-busqueda" (click)="abrirModalIntegranteExterno()">
+          <img src="https://img.icons8.com/stickers/100/user-group-woman-woman.png" /> Integrante Externo
+        </button>
+      </div>
+      <div class="busqueda-resultados" *ngIf="usuariosEncontrados.length > 0">
+        <ul>
+          <li *ngFor="let usuario of usuariosEncontrados" (click)="seleccionarUsuario(usuario)">
+            <i class="fas fa-user"></i> {{ usuario.nommbreCompleto }} C.C:{{ usuario.documentoIdentidad }}
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
   <div class="container">
-    <table class="table table-bordered">
+    <table class="tabla-integrantes">
       <thead>
         <tr>
-          <th scope="col">N° de Cédula</th>
-          <th scope="col">Nombres</th>
-          <th scope="col">Apellidos</th>
-          <th scope="col">Expedición documento</th>
-          <th scope="col">EPS</th>
-          <th scope="col">Vinculación</th>
-          <th scope="col">Programa</th>
-          <th>Acciones</th>
+          <th>Cédula</th>
+          <th>Nombres</th>
+          <th>Apellidos</th>
+          <th>EPS</th>
+          <th>Vinculación</th>
+          <th>Programa</th>
+          <th>Facultad</th>
+          <th>Acción</th>
         </tr>
       </thead>
       <tbody>
-        <tr>
-          <td>1006507972</td>
-          <td>Edinson Esteban</td>
-          <td>Ramos Trujillo</td>
-          <td></td>
-          <td></td>
-          <td>Estudiante</td>
-          <td>Ingeniería</td>
-          <button type="button" class="btn btn-secondary Eliminar">
-            <img width="15" height="15" src="https://img.icons8.com/stickers/100/user-group-woman-woman.png"
-              alt="user-group-woman-woman" />Eliminar Integrante
-          </button>
+        <tr *ngFor="let integrante of integrantes">
+          <td>{{ integrante.documento }}</td>
+          <td>{{ integrante.nombres }}</td>
+          <td>{{ integrante.apellidos }}</td>
+          <td [ngClass]="{'danger': !integrante.eps, 'success': integrante.eps}">
+            {{ integrante.eps ? (integrante.eps | uppercase) : 'N/A' }}
+          </td>
+          <td class="success">{{ integrante.estatus | uppercase }}</td>
+          <td>{{ integrante.programa }}</td>
+          <td>{{ integrante.dependencia }}</td>
+          <td>
+            <button class="btn btn-outline-danger" (click)="eliminarIntegrante(integrante.documento)">
+              Eliminar
+            </button>
+          </td>
         </tr>
-        <tr>
-          <td>1006507972</td>
-          <td>Edinson Esteban</td>
-          <td>Ramos Trujillo</td>
-          <td></td>
-          <td></td>
-          <td>Estudiante</td>
-          <td>Ingeniería</td>
-          <button type="button" class="btn btn-secondary Eliminar">
-            <img width="15" height="15" src="https://img.icons8.com/stickers/100/user-group-woman-woman.png"
-              alt="user-group-woman-woman" />Eliminar Integrante
-          </button>
+        <tr *ngIf="integrantes.length === 0">
+          <td colspan="8" class="text-muted text-center">No hay integrantes seleccionados.</td>
         </tr>
       </tbody>
     </table>
-    <h3 class="vinculacion">
-      *Docente, <span class="agregado">Estudiante</span>, Administrativo,
-      Graduado
-    </h3>
   </div>
   <div class="row ajustar-final mb-3">
     <div class="col-md-6">
@@ -112,26 +125,24 @@
         [ngModelOptions]="{standalone: true}"></textarea>
     </div>
     <div class="col-md-4 d-flex ajustar-final">
-       <button class="btn btn-primary ms-2" (click)="agregarObjetivo()">Agregar
+      <button class="btn btn-primary ms-2" (click)="agregarObjetivo()">Agregar
         Objetivo</button>
     </div>
   </div>
-
-  <!-- TABLA DE OBJETIVOS -->
-  <div class="table-responsive">
-    <table class="table table-bordered table-sm table-striped align-middle text-center">
-      <thead class="table-light">
+  <div class="container">
+    <table class="tabla-integrantes tabla-objetivos">
+      <thead>
         <tr>
-          <th>#</th>
-          <th>Objetivo</th>
-          <th>Acciones</th>
+          <th class="columna-numero">N°</th>
+          <th class="columna-objetivo">Objetivo</th>
+          <th class="columna-acciones">Acción</th>
         </tr>
       </thead>
       <tbody>
         <tr *ngFor="let obj of objetivosSeleccionados; let i = index">
-          <td>{{ i + 1 }}</td>
-          <td class="text-start">{{ obj }}</td>
-          <td>
+          <td class="columna-numero">{{ i + 1 }}</td>
+          <td class="columna-objetivo">{{ obj }}</td>
+          <td class="columna-acciones">
             <button class="btn btn-danger btn-sm" (click)="eliminarObjetivo(i)">
               <i class="fas fa-trash-alt"></i>
             </button>
@@ -143,27 +154,18 @@
       </tbody>
     </table>
   </div>
-  <div class="mb-3 row d-flex align-items-center">
-    <div class="col-auto">
-      <label for="input1" class="col-form-label input1">Facultad (es):</label>
-    </div>
-    <div class="col-sm-5">
-      <input type="text" class="form-control custom-input" id="input1" readonly value="Facultad de Ingeniería" />
-    </div>
-    <div class="col-auto">
-      <label for="input2" class="col-form-label input2">Programas: </label>
-    </div>
-    <div class="col-sm-5">
-      <input type="text" class="form-control custom-input" id="input2" readonly value="Sistemas, Agrocologica" />
-    </div>
-  </div>
   <div class="botonesfinales">
     <button type="button" class="btn btn-success" (click)="openModalVolver()">
       Volver
     </button>
-    <button type="button" class="btn btn-primary" (click)="openModalGuardar()">
+    <button *ngIf="modoEdicion" type="button" class="btn borrador" [disabled]="enviando"
+      (click)="guardarComoBorrador()">
+      Guardar borrador
+    </button>
+    <button type="button" class="btn btn-primary" [disabled]="!formularioValido" (click)="openModalGuardar()">
       Guardar
     </button>
+
   </div>
   <div class="modal fade" id="modalConfirmarSalida" tabindex="-1" aria-labelledby="modalConfirmarSalidaLabel"
     aria-hidden="true">
@@ -227,7 +229,8 @@
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
         </div>
         <div class="modal-body">
-          <app-fomulario-usuario-externo></app-fomulario-usuario-externo>
+          <app-fomulario-usuario-externo
+            (enviarIntegrante)="agregarIntegranteExterno($event)"></app-fomulario-usuario-externo>
         </div>
       </div>
     </div>
@@ -260,6 +263,26 @@
       </div>
     </div>
   </div>
-
+  <div class="modal fade" #modalEdicion tabindex="-1" aria-labelledby="modalEdicionLabel" aria-hidden="true">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-content custom-modal-content">
+        <div class="modal-header custom-modal-header">
+          <h5 class="modal-title" id="modalEdicionLabel">
+            <i class="fas fa-edit text-warning me-2"></i>Modo Edición
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body custom-modal-body">
+          Estás editando un grupo ya inscrito. Los cambios realizados se aplicarán directamente sobre los datos
+          existentes.
+        </div>
+        <div class="modal-footer custom-modal-footer">
+          <button type="button" class="btn btn-primary btn-sm" data-bs-dismiss="modal">
+            Entendido
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 
 </div>

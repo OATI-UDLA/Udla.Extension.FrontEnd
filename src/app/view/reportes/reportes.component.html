@@ -11,9 +11,81 @@
         </div>
     </header>
     <div class="dashboard-container">
-        <h1>Dashboard de Convocatorias</h1>
-        <p>Sistema de gestión y análisis de convocatorias</p>
+        <div class="dashboard-container p-1">
+            
+            <div class="row mb-4">
+                <div class="row justify-content-center mb-4">
 
+                    <div class="col-md-2">
+                        <div class="card border-0 shadow-sm text-center p-1 bg-primary text-white fas fa-bullhorn">
+                            <h6 style="font-size: 14px; font-family: Arial, sans-serif; ">Convocatorias Activas</h6>
+                            <h3>{{ cantidadActivas }}</h3>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="card border-0 shadow-sm text-center p-1 bg-danger text-white fas fa-ban">
+                            <h6 style="font-size: 14px; font-family: Arial, sans-serif;">Convocatorias Inactivas</h6>
+                            <h3>{{ cantidadInactivas }}</h3>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div
+                            class="card border-0 shadow-sm text-center p-2 bg-success text-white fas fa-clipboard-check">
+                            <h6 style="font-size: 14px; font-family: Arial, sans-serif;">Ítems Evaluación</h6>
+                            <h3>{{ items.length }}</h3>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div
+                            class="card border-0 shadow-sm text-center p-2 bg-warning text-white fas fa-clipboard-check">
+                            <h6 style="font-size: 14px; font-family: Arial, sans-serif;">Card</h6>
+                        </div>
+                    </div>
+
+                    <div class="col-md-2">
+                        <div class="card border-0 shadow-sm text-center p-2 bg-info text-white fas fa-database">
+                            <h6>Gestión DANE</h6>
+                            <h3>{{ historial.length }}</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="row mt-3">
+                    <div class="col-md-6">
+                        <div class="card shadow-sm border-0">
+                            <div class="card-header bg-light">
+                                <strong style="font-size: 12px;"><i class="fas fa-calendar-alt me-2"
+                                        style="font-size: 15px;"></i> Últimas Convocatorias</strong>
+                            </div>
+                            <ul class="list-group list-group-flush" style="max-height: 260px; overflow-y: auto;">
+                                <li class="list-group-item"
+                                    *ngFor="let convocatoria of convocatoriasMostradas.slice(0,5)">
+                                    <div class="d-flex justify-content-between">
+                                        <span>{{ convocatoria.titulo }}</span>
+                                        <span class="badge"
+                                            [ngClass]="{ 'bg-success': calcularEstado(convocatoria) === 'Activa', 'bg-danger': calcularEstado(convocatoria) === 'Inactiva' }">
+                                            {{ calcularEstado(convocatoria) }}
+                                        </span>
+                                    </div>
+                                    <small class="text-muted">Desde {{ formatearFecha(convocatoria.fechaInicio) }} hasta
+                                        {{
+                                        formatearFecha(convocatoria.fechaFin) }}</small>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card shadow-sm p-3">
+                            <h6 class="text-muted">Resumen de Ítems de Evaluación</h6>
+                            <p><strong>Más utilizado:</strong> {{ itemMasUtilizado }}</p>
+                            <p><strong>Mayor puntaje:</strong> {{ itemMayorPuntaje }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chart-container" style="width: 100%; max-width: 600px; margin-bottom: 1rem; font-size: 12px;">
+                <canvas id="rolesChart"></canvas>
+            </div>
+        </div>
     </div>
-
 </div>

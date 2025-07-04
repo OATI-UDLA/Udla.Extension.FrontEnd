@@ -9,9 +9,14 @@ import { UsuarioExterno } from '../model/UsuarioExterno.model';
 export class UsuarioExternoService {
   private apiUrl = `${environment.apiUrl}/UsuarioExterno`;
 
-constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient) { }
 
- crearUsuarioExterno(UsuarioExterno: UsuarioExterno): Observable<any> {
+  crearUsuarioExterno(UsuarioExterno: UsuarioExterno): Observable<any> {
     return this.http.post<any>(`${this.apiUrl}/CrearUsuarioExterno`, UsuarioExterno);
- }
+  }
+  obtenerUsuariosExternos(documentoParcial: string): Observable<UsuarioExterno[]> {
+    return this.http.get<UsuarioExterno[]>(`${this.apiUrl}/ObtenerUsuariosExternos`, {
+      params: { documentoParcial }
+    });
+  }
 }

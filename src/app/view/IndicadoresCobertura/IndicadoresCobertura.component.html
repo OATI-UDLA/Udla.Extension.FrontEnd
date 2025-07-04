@@ -21,7 +21,9 @@
           </div>
           <h3>{{ seccion.titulo }}</h3>
         </div>
-        <span class="flecha">{{ seccion.abierto ? '▲' : '▼' }}</span>
+        <span class="flecha">
+          <i class="fas" [ngClass]="seccion.abierto ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+        </span>
       </div>
       <div *ngIf="seccion.abierto" class="contenido">
         <div *ngIf="seccion.alerta" class="alert alert-success alert-dismissible fade show" role="alert">

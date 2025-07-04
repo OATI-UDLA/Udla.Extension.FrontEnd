@@ -1,5 +1,4 @@
 <div class="main-container" [ngClass]="{'with-sidebar': !isSidebarReduced,'without-sidebar': isSidebarReduced}">
-
   <ul class="nav nav-tabs">
     <li class="nav-item">
       <a class="nav-link active" data-bs-toggle="tab" href="#content1">Códigos DANE</a>
@@ -8,15 +7,12 @@
       <a class="nav-link" data-bs-toggle="tab" href="#content2">Roles y Permisos</a>
     </li>
   </ul>
-
   <div class="tab-content">
     <div class="tab-pane fade show active" id="content1">
       <div class="container my-4">
-        <h4 class=" title mb-4">Crear Códigos DANE</h4>
-
-        <div class="row mb-4">
-          <div class="col-md-6">
-            <select class="form-select" [(ngModel)]="tipoSeleccionado">
+        <div class="row mb-4 selectCodigos">
+          <div class="col-md-3">
+            <select class="form-select" [(ngModel)]="tipoSeleccionado" style="font-size: 13px;">
               <option value="">Selecciona qué deseas crear</option>
               <option value="seccion">Sección</option>
               <option value="division">División</option>
@@ -27,68 +23,57 @@
             </select>
           </div>
         </div>
-
         <div *ngIf="tipoSeleccionado" class="card p-4">
-          <div class="d-flex align-items-center gap-3 flex-wrap">
-
-            <div class="fw-bold">
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <div class="fw-bold" style="font-size: 13px;">
               {{ obtenerTitulo(tipoSeleccionado) }}
             </div>
             <div *ngIf="tipoSeleccionado !== 'seccion' && tipoSeleccionado !== 'unidad'">
-              <select class="form-select" [(ngModel)]="selectedSeccion">
+              <select class="form-select form-select-sm" [(ngModel)]="selectedSeccion"
+                style="font-size: 12px; width: 160px;">
                 <option value="">Seleccionar Sección</option>
                 <option *ngFor="let s of secciones" [value]="s.idSesion">{{ s.descripcion }}</option>
               </select>
             </div>
             <div *ngIf="['grupo', 'clase', 'subclase'].includes(tipoSeleccionado)">
-              <select class="form-select" [(ngModel)]="selectedDivision">
+              <select class="form-select form-select-sm" [ngModel]="selectedDivision"
+                (ngModelChange)="onDivisionSeleccionada($event)" [disabled]="!selectedSeccion"
+                style="font-size: 12px; width: 160px;">
                 <option value="">Seleccionar División</option>
-                <option *ngFor="let d of divisionesFiltradas" [value]="d.codigo">{{ d.descripcion }}</option>
+                <option *ngFor="let d of divisionesFiltradas" [value]="d.idDivison">{{ d.descripcion }}</option>
               </select>
             </div>
             <div *ngIf="['clase', 'subclase'].includes(tipoSeleccionado)">
-              <select class="form-select" [(ngModel)]="selectedGrupo">
-                <option value="">Seleccionar Grupo</option>
-                <option *ngFor="let g of grupos" [value]="g.codigo">{{ g.descripcion }}</option>
+              <select class="form-select form-select-sm" [(ngModel)]="selectedGrupo" [disabled]="!selectedDivision"
+                style="font-size: 12px; width: 160px;">
+                <option value="">Seleccione un grupo</option>
+                <option *ngFor="let grupo of gruposFiltrados" [value]="grupo.codigo">{{ grupo.descripcion }}</option>
               </select>
             </div>
-
             <div *ngIf="['subclase'].includes(tipoSeleccionado)">
-              <select class="form-select" [(ngModel)]="selectedClase">
+              <select class="form-select form-select-sm" [(ngModel)]="selectedClase" [disabled]="!selectedGrupo"
+                style="font-size: 12px; width: 160px;">
                 <option value="">Seleccionar Clase</option>
-                <option *ngFor="let c of clases" [value]="c.codigo">{{ c.descripcion }}</option>
+                <option *ngFor="let c of clasesFiltradas" [value]="c.codigo">{{ c.descripcion }}</option>
               </select>
             </div>
-
-            <div *ngIf="tipoSeleccionado === 'subclase'">
-              <select class="form-select" [(ngModel)]="selectedUnidad">
-                <option value="">Seleccionar Unidad de Medida</option>
-                <option value="kg">Kilogramo (kg)</option>
-                <option value="g">Gramo (g)</option>
-                <option value="l">Litro (l)</option>
-                <option value="m">Metro (m)</option>
-                <option value="un">Unidad (un)</option>
-                <option value="par">Par</option>
-                <option value="jgo">Juego</option>
-              </select>
-            </div>
-            <input type="number" class="form-control" style="max-width: 120px;" placeholder="Código"
-              [(ngModel)]="codigoInput" *ngIf="tipoSeleccionado !== 'unidad'" min="0" step="1">
-
-
-            <input type="text" class="form-control" style="max-width: 120px;" placeholder="Código"
-              [(ngModel)]="codigoInput" *ngIf="tipoSeleccionado === 'unidad'">
-            <input type="text" class="form-control" style="max-width: 250px;" placeholder="Descripción"
-              [(ngModel)]="descripcionInput">
-
-            <button class="btn btn-success" (click)="crearItem()">Crear</button>
-
+            <ng-container *ngIf="tipoSeleccionado === 'unidad'; else otrosCampos">
+              <input type="text" class="form-control form-control-sm" style="font-size: 12px; width: 150px;"
+                placeholder="Nombre" [(ngModel)]="nombreUnidad" />
+              <input type="text" class="form-control form-control-sm" style="font-size: 12px; width: 250px;"
+                placeholder="Descripción" [(ngModel)]="descripcionUnidad" />
+            </ng-container>
+            <ng-template #otrosCampos>
+              <input type="text" class="form-control form-control-sm" style="font-size: 12px; width: 100px;"
+                placeholder="Código" [(ngModel)]="codigoInput" min="0" step="1" />
+              <input type="text" class="form-control form-control-sm" style="font-size: 12px; width: 200px;"
+                placeholder="Descripción" [(ngModel)]="descripcionInput" />
+            </ng-template>
+            <button class="btn btn-success btn-sm" style="font-size: 12px;" (click)="crearItem()">Crear</button>
           </div>
         </div>
-
         <div class="card mt-4 p-3">
           <h5>Historial de Códigos</h5>
-
           <ng-container *ngIf="historial.length > 0; else sinCodigos">
             <div *ngFor="let item of historialPaginado" [ngStyle]="{ 'margin-left': getIndentacion(item.tipo) + 'rem' }"
               class="historial-item">
@@ -103,11 +88,9 @@
               </span>
             </div>
           </ng-container>
-
           <ng-template #sinCodigos>
             <p class="text-muted">No contiene códigos creados todavía.</p>
           </ng-template>
-
         </div>
         <nav *ngIf="totalPaginas > 1" aria-label="Historial de Códigos" class="mt-4">
           <ul class="pagination justify-content-center">
@@ -115,22 +98,18 @@
               <button class="page-link" style="font-size: 12px;" (click)="anteriorPagina()"
                 [disabled]="historialPaginaActual === 1">Anterior</button>
             </li>
-
             <li class="page-item" style="font-size: 12px;" *ngFor="let pagina of paginasArray()"
               [class.active]="pagina === historialPaginaActual">
               <button class="page-link" style="font-size: 12px;" (click)="irAPagina(pagina)">
                 {{ pagina }}
               </button>
             </li>
-
             <li class="page-item" [class.disabled]="historialPaginaActual === totalPaginas">
               <button class="page-link" (click)="siguientePagina()" style="font-size: 12px;"
                 [disabled]="historialPaginaActual === totalPaginas">Siguiente</button>
             </li>
           </ul>
         </nav>
-
-
       </div>
       <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1100;">
         <div class="toast align-items-center text-white bg-danger border-0" role="alert" aria-live="assertive"
@@ -144,7 +123,6 @@
           </div>
         </div>
       </div>
-
     </div>
     <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1100;">
       <div class="toast align-items-center text-white bg-success border-0 show" *ngIf="mostrarToastExito" role="alert"
@@ -159,11 +137,8 @@
         </div>
       </div>
     </div>
-
-    <!-- Contenido Tab 2: Roles y Permisos -->
     <div class="tab-pane fade" id="content2">
       <app-RolesPermisos></app-RolesPermisos>
     </div>
   </div>
-
 </div>

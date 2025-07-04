@@ -12,6 +12,9 @@ import { CicloVidaService } from 'src/app/service/CicloVida.service';
 import { CicloVida } from 'src/app/model/CicloVida.model';
 import { PoblacionCondicionService } from 'src/app/service/PoblacionCondicion.service';
 import { PoblacionCondicion } from 'src/app/model/PoblacionCondicion.model';
+import { PoblacionGrupo } from 'src/app/model/PoblacionGrupo.model';
+import { PoblacionGrupoService } from 'src/app/service/PoblacionGrupo.service';
+import { Router } from '@angular/router';
 @Component({
   selector: 'app-IndicadoresCobertura',
   templateUrl: './IndicadoresCobertura.component.html',
@@ -20,7 +23,6 @@ import { PoblacionCondicion } from 'src/app/model/PoblacionCondicion.model';
 export class IndicadoresCoberturaComponent implements OnInit {
   isSidebarReduced: boolean = false;
   isModalOpen: boolean = false;
-  router: any;
   alerta: string | null = null;
   editando: { [seccionKey: string]: { [id: string]: any } } = {};
 
@@ -29,7 +31,10 @@ export class IndicadoresCoberturaComponent implements OnInit {
     private AreaTrabajo: AreaTrabajoService,
     private ModalidadService: ModalidadService,
     private CicloVidaService: CicloVidaService,
-    private PoblacionServices: PoblacionCondicionService
+    private PoblacionServices: PoblacionCondicionService,
+    private poblacionGrupoService: PoblacionGrupoService,
+    private router: Router,
+
   ) { }
 
   ngOnInit() {
@@ -102,6 +107,18 @@ export class IndicadoresCoberturaComponent implements OnInit {
       abierto: false,
       paginaActual: 1,
       itemsPorPagina: 3
+    },
+    {
+      key: 'grupos',
+      titulo: 'Población por grupos',
+      icon: 'fa-users',
+      nombreSingular: 'grupo',
+      items: [] as { id: number | string, nombre: string, descripcion: string }[],
+      nuevo: '',
+      alerta: '',
+      abierto: false,
+      paginaActual: 1,
+      itemsPorPagina: 3
     }
   ];
 
@@ -161,27 +178,42 @@ export class IndicadoresCoberturaComponent implements OnInit {
               seccion.items = data.map(ciclo => ({
                 id: ciclo.idCicloVida,
                 nombre: ciclo.nombre,
-                descripcion:""
+                descripcion: ""
               }));
             }
           },
           error: err => console.error('Error al cargar ciclos de vida:', err)
         });
         break;
-        case 'condicion': 
-          this.PoblacionServices.obtenerPoblacion().subscribe({
-            next: (data: PoblacionCondicion[]) => {
-              const seccion = this.obtenerSeccion(key); 
-              if (seccion) {
-                seccion.items = data.map(condicion => ({
-                  id: condicion.idPoblacion,
-                  nombre: condicion.nombre,
-                  descripcion: ""
-                }));
-              }
-            },
-            error: err => console.error('Error al cargar condiciones de población:', err)
-          });
+      case 'condicion':
+        this.PoblacionServices.obtenerPoblacion().subscribe({
+          next: (data: PoblacionCondicion[]) => {
+            const seccion = this.obtenerSeccion(key);
+            if (seccion) {
+              seccion.items = data.map(condicion => ({
+                id: condicion.idPoblacion,
+                nombre: condicion.nombre,
+                descripcion: ""
+              }));
+            }
+          },
+          error: err => console.error('Error al cargar condiciones de población:', err)
+        });
+        break;
+      case 'grupos':
+        this.poblacionGrupoService.obtenerPoblacionGrupo().subscribe({
+          next: (data: any[]) => {
+            const seccion = this.obtenerSeccion(key);
+            if (seccion) {
+              seccion.items = data.map(grupo => ({
+                id: grupo.idGrupo,
+                nombre: grupo.nombre,
+                descripcion: grupo.descripcion || ""
+              }));
+            }
+          },
+          error: err => console.error('Error al cargar grupos de población:', err)
+        });
         break;
       default:
         console.warn(`No hay servicio para la clave '${key}'`);
@@ -249,7 +281,7 @@ export class IndicadoresCoberturaComponent implements OnInit {
           idCicloVida: 0,
           nombre: seccion.nuevo,
           descripcion: "",
-          estado: 1 
+          estado: 1
         };
         this.CicloVidaService.crear(nuevoCicloVida).subscribe({
           next: () => {
@@ -277,6 +309,23 @@ export class IndicadoresCoberturaComponent implements OnInit {
             setTimeout(() => seccion.alerta = '', 3000);
           },
           error: err => console.error('Error al crear condición:', err)
+        });
+        break;
+      case 'grupos':
+        if (!seccion.nuevo) return;
+        const nuevoGrupo: PoblacionGrupo = {
+          idGrupo: 0,
+          nombre: seccion.nuevo,
+          descripcion: "",
+        };
+        this.poblacionGrupoService.crearPoblacionGrupo(nuevoGrupo).subscribe({
+          next: () => {
+            this.recargarSeccion(seccionKey);
+            seccion.nuevo = '';
+            seccion.alerta = '✅ ¡Grupo creado con éxito!';
+            setTimeout(() => seccion.alerta = '', 3000);
+          },
+          error: err => console.error('Error al crear grupo:', err)
         });
         break;
       default:
@@ -328,7 +377,7 @@ export class IndicadoresCoberturaComponent implements OnInit {
         break;
       case 'areas':
         const areaTrabajos: AreaTrabajo = {
-          idAreaTrabajo: itemEditado.id, 
+          idAreaTrabajo: itemEditado.id,
           nombre: itemEditado.nombre,
           descripcion: itemEditado.descripcion,
         };
@@ -347,7 +396,7 @@ export class IndicadoresCoberturaComponent implements OnInit {
           descripcion: itemEditado.descripcion || "",
           estado: 1
         };
-        this.CicloVidaService.editarCicloVida(cicloVida).subscribe({ 
+        this.CicloVidaService.editarCicloVida(cicloVida).subscribe({
           next: () => {
             this.recargarSeccion(seccionKey);
             this.cancelarEdicion(seccionKey, id);
@@ -368,6 +417,20 @@ export class IndicadoresCoberturaComponent implements OnInit {
             this.cancelarEdicion(seccionKey, id);
           },
           error: err => console.error('Error al editar condición:', err)
+        });
+        break;
+      case 'grupos':
+        const grupo: PoblacionGrupo = {
+          idGrupo: itemEditado.id,
+          nombre: itemEditado.nombre,
+          descripcion: itemEditado.descripcion || ""
+        };
+        this.poblacionGrupoService.editarPoblacionGrupo(grupo).subscribe({
+          next: () => {
+            this.recargarSeccion(seccionKey);
+            this.cancelarEdicion(seccionKey, id);
+          },
+          error: err => console.error('Error al editar grupo:', err)
         });
         break;
       default:
@@ -422,6 +485,18 @@ export class IndicadoresCoberturaComponent implements OnInit {
           error: err => console.error('Error al eliminar condición:', err)
         });
         break;
+      case 'grupos':
+        if (item.id <= 0) {
+          console.error('ID inválido para eliminación:', item.id);
+          return;
+        }
+        this.poblacionGrupoService.eliminarPoblacionGrupo(item.id).subscribe({
+          next: () => this.recargarSeccion(seccionKey),
+          error: err => console.error('Error al eliminar grupo:', err)
+        });
+        break;
+      default:
+        console.warn(`No hay lógica de eliminación para la sección: ${seccionKey}`);
     }
   }
   toggleSeccion(key: string): void {

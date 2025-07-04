@@ -3,7 +3,11 @@ import { DivisionService } from 'src/app/service/Division.service';
 import { GrupoService } from 'src/app/service/Grupo.service';
 import { MenuService } from 'src/app/service/menu.service';
 import { SesionService } from 'src/app/service/Sesion.service';
-
+import { switchMap } from 'rxjs/operators';
+import { Router, NavigationEnd } from '@angular/router';
+import { filter } from 'rxjs/operators';
+import { ClaeService } from 'src/app/service/Clase.service';
+import { ProductoService } from 'src/app/service/Producto.service';
 @Component({
   selector: 'app-Configuracion',
   templateUrl: './Configuracion.component.html',
@@ -42,26 +46,53 @@ export class ConfiguracionComponent implements OnInit {
 
   historialAgrupado: any[] = [];
   historialPaginaActual: number = 1;
-  historialItemsPorPagina: number = 6;
+  historialItemsPorPagina: number = 8;
 
   mensajeToast: string = '';
   mostrarToastExito: boolean = false;
   mensajeToastExito: string = '';
+  productos: any[] = [];
+  nombreUnidad: string = '';
+  descripcionUnidad: string = '';
 
   constructor(private menuService: MenuService,
     private sesionService: SesionService,
     private divisionService: DivisionService,
-    private grupoService: GrupoService
-  ) { }
-
+    private router: Router,
+    private claeService: ClaeService,
+    private grupoService: GrupoService,
+    private productoService: ProductoService
+  ) {
+    this.router.events.pipe(
+      filter(event => event instanceof NavigationEnd)
+    ).subscribe(() => {
+      this.cargarDivisiones(() => {
+        this.cargarGrupos(() => {
+          this.cargarClases(() => {
+            this.cargarProductos();
+          });
+        });
+      });
+    });
+  }
   ngOnInit() {
     this.menuService.isSidebarReduced$.subscribe((isReduced) => {
       this.isSidebarReduced = isReduced;
     });
-
     this.sesionService.obtenerSesiones().subscribe({
       next: (sesiones) => {
-        console.log('Respuesta de la API de sesiones:', sesiones);
+        this.cargarDivisiones(() => {
+          this.cargarGrupos(() => {
+            this.cargarClases(() => {
+              this.cargarProductos();
+            });
+          });
+        });
+        this.secciones = sesiones.map(s => ({
+          idSesion: s.idSesion,
+          codigo: String(s.codigo),
+          descripcion: s.nombre
+        }));
 
         this.historial = sesiones.map(s => ({
           tipo: 'seccion',
@@ -75,16 +106,12 @@ export class ConfiguracionComponent implements OnInit {
           unidad: ''
         }));
 
-        this.secciones = this.historial.filter(h => h.tipo === 'seccion');
-        console.log('Datos cargados de secciones:', this.secciones);
-
-        this.selectedSeccion = this.secciones.length > 0 ? this.secciones[0].id : '';
-
-        this.cargarDivisiones();
-        this.cargarGrupos();
-        this.organizarHistorial();
+        this.selectedSeccion = this.secciones.length > 0 ? this.secciones[0].idSesion : '';
+        this.cargarDivisiones(() => {
+          this.cargarGrupos();
+          this.cargarClases();
+        });
         this.divisiones = this.historial.filter(h => h.tipo === 'division');
-        console.log('Datos cargados de divisiones:', this.divisiones);
         this.grupos = this.historial.filter(h => h.tipo === 'grupo');
         this.clases = this.historial.filter(h => h.tipo === 'clase');
         this.subclases = this.historial.filter(h => h.tipo === 'subclase');
@@ -95,7 +122,6 @@ export class ConfiguracionComponent implements OnInit {
         this.mostrarToast('Error al cargar secciones');
       }
     });
-
   }
   obtenerTitulo(tipo: string): string {
     switch (tipo) {
@@ -109,37 +135,83 @@ export class ConfiguracionComponent implements OnInit {
     }
   }
   crearItem(): void {
-
     let codigoFinal = '';
     let descripcionFinal = this.descripcionInput.trim();
-
-    codigoFinal = this.codigoInput !== '' ? this.codigoInput : '0';
-
-    const codigoFinalNumber = Number(codigoFinal);
-
-    if (isNaN(codigoFinalNumber)) {
+    codigoFinal = this.codigoInput;
+    const codigoFinalNumber = codigoFinal;
+    if (isNaN(Number(codigoFinalNumber))) {
       this.mostrarToast('El código debe ser un número válido');
       return;
     }
     switch (this.tipoSeleccionado) {
       case 'seccion':
+        if (!this.codigoInput) {
+          this.mostrarToast('El código de la sección no puede estar vacío');
+          return;
+        }
         codigoFinal = String(this.codigoInput);
-        break;
-      case 'division':
-        const seccionPadre = this.secciones.find(s => s.idSesion === Number(this.selectedSeccion));
-        console.log('Sección seleccionada:', seccionPadre);
-    
-        codigoFinal = `${seccionPadre.codigo}${this.codigoInput}`;
 
-        console.log('Código final para división:', codigoFinal);
+        const dtoCrear = {
+          nombre: descripcionFinal,
+          codigo: codigoFinal
+        };
+
+        this.sesionService.crearSesion(dtoCrear).pipe(
+          switchMap(() => this.sesionService.obtenerSesiones())
+        ).subscribe({
+          next: (sesiones) => {
+            this.secciones = sesiones.map(s => ({
+              idSesion: s.idSesion,
+              codigo: String(s.codigo),
+              descripcion: s.nombre
+            }));
+            this.historial = sesiones.map(s => ({
+              tipo: 'seccion',
+              idSesion: s.idSesion,
+              codigo: String(s.codigo),
+              descripcion: s.nombre,
+              seccion: '',
+              division: '',
+              grupo: '',
+              clase: '',
+              unidad: ''
+            }));
+            this.organizarHistorial();
+            this.cargarDivisiones();
+            this.codigoInput = '';
+            this.descripcionInput = '';
+            this.tipoSeleccionado = '';
+            this.selectedSeccion = '';
+            this.selectedDivision = '';
+            this.selectedGrupo = '';
+            this.selectedClase = '';
+            this.selectedUnidad = '';
+
+            this.mostrarToastCreado('¡Sección creada exitosamente!');
+          },
+          error: (error) => {
+            console.error('Error al crear sesión o recargar', error);
+            this.mostrarToast('Error al crear o recargar sesión');
+          }
+        });
+        return;
+      case 'division':
+        const seccionPadre = this.secciones.find(s =>
+          String(s.idSesion || s.id || s.codigo) === String(this.selectedSeccion)
+        );
+
+        if (!seccionPadre) {
+          console.error('Sección no encontrada. Verifica selectedSeccion:', this.selectedSeccion);
+          this.mostrarToast('Error: No se encontró la sección seleccionada');
+          return;
+        }
+        codigoFinal = String(this.codigoInput).trim();
 
         const dtoDivision = {
           Nombre: descripcionFinal,
-          Codigo: codigoFinal, 
-          fk_sesion: Number(this.selectedSeccion) 
+          Codigo: codigoFinal,
+          fk_sesion: this.selectedSeccion
         };
-
-        console.log('DTO División:', dtoDivision);
 
         this.divisionService.crearDivision(dtoDivision).subscribe({
           next: (response) => {
@@ -151,41 +223,33 @@ export class ConfiguracionComponent implements OnInit {
             this.mostrarToastCreado('¡División creada exitosamente!');
           },
           error: (error) => {
-            console.log('Error al crear la división', error);
             this.mostrarToast('Error al crear la división');
           }
         });
+
         return;
-
       case 'grupo':
-        console.log("selectedSeccion:", this.selectedSeccion);
-        console.log("selectedDivision:", this.selectedDivision);
+        const selectedSeccionId = this.selectedSeccion;
+        const selectedDivisionId = this.selectedDivision;
 
-        const selectedSeccionId = Number(this.selectedSeccion);
-        const selectedDivisionId = Number(this.selectedDivision);
-
-        if (isNaN(selectedSeccionId) || isNaN(selectedDivisionId)) {
+        if (isNaN(Number(selectedSeccionId)) || isNaN(Number(selectedDivisionId))) {
           alert('Los valores seleccionados para sección y división no son válidos.');
           return;
         }
 
-        console.log('Datos de divisiones:', this.divisiones);
+        const divisionPadre = this.divisiones.find(d => String(d.idDivison) === String(selectedDivisionId));
+        if (!divisionPadre) {
+          this.mostrarToast('Error: No se encontró la división seleccionada');
+          return;
+        }
 
-        const divisionPadre = this.divisiones.find(d => d.idDivison === selectedDivisionId);
-        const seccionPadreGrupo = this.secciones.find(s => s.id === selectedSeccionId);
+        codigoFinal = String(this.codigoInput).trim();
 
-        console.log('Division Padre:', divisionPadre);
-        console.log('Sección Padre:', seccionPadreGrupo);
-
-        codigoFinal = `${this.codigoInput}`;
         const dtoGrupo = {
-          Nombre: this.descripcionInput.trim(),
-          Codigo: Number(codigoFinal),
-          fk_division: divisionPadre.idDivison,
-          fk_sesion: seccionPadreGrupo.id
+          nombre: this.descripcionInput.trim(),
+          codigo: codigoFinal,
+          fk_division: divisionPadre.idDivison
         };
-
-        console.log('DTO Grupo:', dtoGrupo);
 
         this.grupoService.crearGrupo(dtoGrupo).subscribe({
           next: (response) => {
@@ -194,7 +258,7 @@ export class ConfiguracionComponent implements OnInit {
             this.descripcionInput = '';
             this.tipoSeleccionado = '';
             this.selectedDivision = '';
-            this.selectedSeccion = '';  
+            this.selectedSeccion = '';
             this.mostrarToastCreado('¡Grupo creado exitosamente!');
           },
           error: (error) => {
@@ -202,92 +266,95 @@ export class ConfiguracionComponent implements OnInit {
             this.mostrarToast('Error al crear el grupo');
           }
         });
-
         return;
 
-
       case 'clase':
-        const grupoPadre = this.grupos.find(g => g.codigo === this.selectedGrupo);
-        if (!grupoPadre) {
+        const grupoPadre = this.grupos.find(g => String(g.codigo) === this.selectedGrupo);
+        if (!grupoPadre || !grupoPadre.idGrupo) {
           alert('Debe seleccionar un Grupo válido');
           return;
         }
-        codigoFinal = `${grupoPadre.codigo}.${this.codigoInput}`;
-        break;
+        const divisionPadreClase = this.divisiones.find(d => String(d.idDivison) === grupoPadre.division);
+        const seccionPadreClase = this.secciones.find(s => String(s.idSesion || s.id) === String(divisionPadreClase?.seccion));
+        codigoFinal = String(this.codigoInput).trim();
+
+        const dtoClase = {
+          nombre: descripcionFinal,
+          codigo: codigoFinal,
+          fk_grupo: grupoPadre.idGrupo
+        };
+
+        this.claeService.crearClase(dtoClase).subscribe({
+          next: () => {
+            this.cargarClases();
+            this.codigoInput = '';
+            this.descripcionInput = '';
+            this.tipoSeleccionado = '';
+            this.selectedGrupo = '';
+            this.mostrarToastCreado('¡Clase creada exitosamente!');
+          },
+          error: (error) => {
+            console.error('Error al crear la clase', error);
+            this.mostrarToast('Error al crear la clase');
+          }
+        });
+
+        return;
       case 'subclase':
         const clasePadre = this.clases.find(c => c.codigo === this.selectedClase);
+
         if (!clasePadre) {
           alert('Debe seleccionar una Clase válida');
           return;
         }
-        codigoFinal = `${clasePadre.codigo}.${this.codigoInput}`;
+        const grupoPadreSubclase = this.grupos.find(g => String(g.codigo) === clasePadre.grupo);
+        const divisionPadreSubclase = this.divisiones.find(d => String(d.idDivison) === grupoPadreSubclase?.division);
+        const seccionPadreSubclase = this.secciones.find(s => String(s.id) === String(divisionPadreSubclase?.seccion));
+
+        codigoFinal = String(this.codigoInput).trim();
+
         if (this.selectedUnidad) {
           descripcionFinal += ` (${this.selectedUnidad})`;
         }
-        break;
+
+        const dtoProducto = {
+          nombre: descripcionFinal.trim(),
+          codigo: codigoFinal,
+          fk_clase: clasePadre.idClase
+        };
+
+        this.productoService.crearProducto(dtoProducto).subscribe({
+          next: () => {
+            this.cargarProductos();
+            this.codigoInput = '';
+            this.descripcionInput = '';
+            this.tipoSeleccionado = '';
+            this.selectedClase = '';
+            this.selectedUnidad = '';
+            this.mostrarToastCreado('¡Producto Final creado exitosamente!');
+          },
+          error: (error) => {
+            console.error('Error al crear producto final', error);
+            this.mostrarToast('Error al crear producto final');
+          }
+        });
+
+        return;
+
       case 'unidad':
         codigoFinal = typeof this.codigoInput === 'string' ? this.codigoInput.trim() : String(this.codigoInput);
         break;
     }
 
-    const dtoCrear = {
-      nombre: descripcionFinal,
-      codigo: Number(codigoFinal)
-    };
-
-    this.sesionService.crearSesion(dtoCrear).subscribe({
-      next: (response) => {
-        const newItem = {
-          tipo: this.tipoSeleccionado,
-          codigo: codigoFinal,
-          descripcion: descripcionFinal,
-          seccion: this.tipoSeleccionado !== 'seccion' ? this.selectedSeccion : '',
-          division: ['grupo', 'clase', 'subclase'].includes(this.tipoSeleccionado) ? this.selectedDivision : '',
-          grupo: ['clase', 'subclase'].includes(this.tipoSeleccionado) ? this.selectedGrupo : '',
-          clase: ['subclase'].includes(this.tipoSeleccionado) ? this.selectedClase : '',
-          unidad: this.tipoSeleccionado === 'subclase' ? this.selectedUnidad : ''
-        };
-
-        this.historial.push(newItem);
-        this.organizarHistorial();
-
-        switch (this.tipoSeleccionado) {
-          case 'seccion':
-            this.secciones.push(newItem);
-            break;
-          case 'division':
-            this.divisiones.push(newItem);
-            break;
-          case 'grupo':
-            this.grupos.push(newItem);
-            break;
-          case 'clase':
-            this.clases.push(newItem);
-            break;
-          case 'subclase':
-            this.subclases.push(newItem);
-            break;
-          case 'unidad':
-            this.unidadesMedida.push(newItem);
-            break;
-        }
-
-        this.codigoInput = '';
-        this.descripcionInput = '';
-        this.selectedDivision = '';
-        this.selectedGrupo = '';
-        this.selectedClase = '';
-        this.selectedUnidad = '';
-        this.tipoSeleccionado = '';
-
-        this.mostrarToastCreado(`¡${this.obtenerTitulo(this.tipoSeleccionado).replace(/\d\.\s/, '')} creada exitosamente!`);
-      },
-      error: (error) => {
-        console.error('Error al crear la sesión', error);
-        this.mostrarToast('Error al crear el código');
-      }
-    });
   }
+  onDivisionSeleccionada(idDivision: string) {
+    this.selectedDivision = idDivision;
+    const division = this.divisiones.find(d => String(d.idDivison) === String(idDivision));
+    if (division) {
+      this.selectedSeccion = division.seccion;
+    }
+  }
+
   organizarHistorial(): void {
     const agrupado: any = [];
 
@@ -297,52 +364,60 @@ export class ConfiguracionComponent implements OnInit {
       }
 
       if (item.tipo === 'division') {
-        const seccionPadre = agrupado.find((s: { codigo: string | undefined; }) => String(s.codigo) === String(item.seccion));
+        const seccionPadre = agrupado.find((s: { idSesion: number }) => String(s.idSesion) === String(item.seccion));
         if (seccionPadre) {
-          seccionPadre.divisiones.push({ ...item, grupos: [] });
+          seccionPadre.divisiones.push({
+            ...item,
+            codigoSeccion: seccionPadre.codigo,
+            grupos: []
+          });
         }
       }
-
       if (item.tipo === 'grupo') {
-        const seccionPadre = agrupado.find((seccion: { codigo: any; }) =>
-          String(seccion.codigo) === String(item.seccion)
-        );
-        if (seccionPadre) {
-          const divisionPadre = seccionPadre.divisiones.find((division: any) =>
-            String(division.codigo) === String(item.division)
+        let divisionPadre: any = null;
+        for (const seccion of agrupado) {
+          divisionPadre = seccion.divisiones.find((d: any) =>
+            String(d.idDivison) === String(item.division)
           );
-
           if (divisionPadre) {
             divisionPadre.grupos.push({ ...item, clases: [] });
+            break;
           }
         }
       }
-
       if (item.tipo === 'clase') {
+        let grupoPadre: any = null;
+
         for (const seccion of agrupado) {
           for (const division of seccion.divisiones) {
-            const grupoPadre = division.grupos.find((g: { codigo: string | undefined; }) => g.codigo === item.grupo);
+            grupoPadre = division.grupos.find((g: any) =>
+              String(g.codigo) === String(item.grupo)
+            );
             if (grupoPadre) {
               grupoPadre.clases.push({ ...item, subclases: [] });
+              break;
             }
           }
+          if (grupoPadre) break;
         }
       }
-
       if (item.tipo === 'subclase') {
         for (const seccion of agrupado) {
           for (const division of seccion.divisiones) {
             for (const grupo of division.grupos) {
-              const clasePadre = grupo.clases.find((c: { codigo: string | undefined; }) => c.codigo === item.clase);
-              if (clasePadre) {
-                clasePadre.subclases.push({ ...item });
+              for (const clase of grupo.clases) {
+                if (String(clase.idClase) === String(item.clase)) {
+                  if (!clase.productos) clase.productos = [];
+                  clase.productos.push({ ...item });
+                  break;
+                }
               }
             }
           }
         }
       }
-    }
 
+    }
     this.historialAgrupado = agrupado;
   }
   getIndentacion(tipo: string): number {
@@ -371,14 +446,14 @@ export class ConfiguracionComponent implements OnInit {
           for (const clase of grupo.clases) {
             visual.push({ tipo: 'clase', ...clase });
 
-            for (const subclase of clase.subclases) {
-              visual.push({ tipo: 'subclase', ...subclase });
+            for (const producto of clase.productos || []) {
+              visual.push({ tipo: 'subclase', ...producto });
             }
+
           }
         }
       }
     }
-
     return visual;
   }
   get historialPaginado(): any[] {
@@ -386,17 +461,14 @@ export class ConfiguracionComponent implements OnInit {
     const fin = inicio + this.historialItemsPorPagina;
     return this.historialVisual.slice(inicio, fin);
   }
-
   get totalPaginas(): number {
     return Math.ceil(this.historialVisual.length / this.historialItemsPorPagina);
   }
-
   anteriorPagina() {
     if (this.historialPaginaActual > 1) {
       this.historialPaginaActual--;
     }
   }
-
   siguientePagina() {
     if (this.historialPaginaActual < this.totalPaginas) {
       this.historialPaginaActual++;
@@ -418,7 +490,7 @@ export class ConfiguracionComponent implements OnInit {
       toastBootstrap.show();
     }
   }
-  cargarDivisiones(): void {
+  cargarDivisiones(callback?: () => void): void {
     this.divisionService.obtenerDivisiones().subscribe({
       next: (divisiones) => {
         this.divisiones = divisiones.map(d => ({
@@ -429,7 +501,6 @@ export class ConfiguracionComponent implements OnInit {
           seccion: String(d.fk_sesion),
           grupos: []
         }));
-        console.log('Datos cargados de divisiones:', this.divisiones);
         const divisionesHistorial = this.divisiones.map(d => ({
           tipo: 'division',
           idDivison: d.idDivison,
@@ -442,8 +513,8 @@ export class ConfiguracionComponent implements OnInit {
           ...this.historial.filter(h => h.tipo !== 'division'),
           ...divisionesHistorial
         ];
-
         this.organizarHistorial();
+        if (callback) callback();
       },
       error: (error) => {
         console.error('Error al cargar divisiones', error);
@@ -451,43 +522,144 @@ export class ConfiguracionComponent implements OnInit {
       }
     });
   }
-
-  cargarGrupos(): void {
+  cargarGrupos(callback?: () => void): void {
     this.grupoService.obtenerGrupo().subscribe({
       next: (grupos) => {
         this.grupos = grupos.map(g => ({
           tipo: 'grupo',
+          idGrupo: g.idGrupo,
           codigo: String(g.codigo),
           descripcion: g.nombre,
           division: String(g.fk_division),
-          seccion: String(g.fk_sesion),
           clases: []
         }));
-        const gruposHistorial = this.grupos.map(g => ({
-          tipo: 'grupo',
-          codigo: g.codigo,
-          descripcion: g.descripcion,
-          division: g.division,
-          seccion: g.seccion
-        }));
+        const gruposHistorial = this.grupos.map(g => {
+          const divisionPadre = this.divisiones.find(d => String(d.idDivison) === g.division);
+          const seccionId = divisionPadre ? divisionPadre.seccion : '';
+          return {
+            tipo: 'grupo',
+            codigo: g.codigo,
+            descripcion: g.descripcion,
+            division: g.division,
+            seccion: seccionId
+          };
+        });
+
         this.historial = [
           ...this.historial.filter(h => h.tipo !== 'grupo'),
           ...gruposHistorial
         ];
-        console.table(this.historial.filter(h => h.tipo === 'grupo'), ['codigo', 'descripcion', 'division', 'seccion']);
-
         this.organizarHistorial();
+        if (callback) callback();
       },
       error: (error) => {
         console.error('Error al cargar grupos', error);
         this.mostrarToast('Error al cargar grupos');
       }
-    })
+    });
+  }
+  cargarClases(callback?: () => void): void {
+    this.claeService.obtenerClase().subscribe({
+      next: (clases) => {
+        this.clases = clases.map(c => {
+          const grupo = this.grupos.find(g => g.idGrupo === c.fk_grupo);
+          return {
+            tipo: 'clase',
+            idClase: c.idClase,
+            codigo: c.codigo,
+            descripcion: c.nombre,
+            grupo: grupo ? String(grupo.codigo) : String(c.fk_grupo),
+            fkGrupo: c.fk_grupo,
+            subclases: []
+          };
+        });
+
+        const clasesHistorial = this.clases.map(c => {
+          const grupoPadre = this.grupos.find(g => g.idGrupo === c.fkGrupo);
+          const divisionId = grupoPadre?.division ?? '';
+          const seccionId = this.divisiones.find(d => String(d.codigo) === divisionId)?.seccion ?? '';
+
+          return {
+            tipo: 'clase',
+            idClase: c.idClase,
+            codigo: c.codigo,
+            descripcion: c.descripcion,
+            grupo: c.grupo,
+            division: divisionId,
+            seccion: seccionId
+          };
+        });
+
+        this.historial = [
+          ...this.historial.filter(h => h.tipo !== 'clase'),
+          ...clasesHistorial
+        ];
+
+        this.organizarHistorial();
+        if (callback) callback();
+
+      },
+      error: (error) => {
+        console.error('Error al cargar clases', error);
+        this.mostrarToast('Error al cargar clases');
+      }
+    });
+  }
+  cargarProductos(): void {
+    this.productoService.obtenerProducto().subscribe({
+
+      next: (productos) => {
+        console.log('✅ Productos obtenidos desde la API:', productos); // 👈 Aquí
+
+        this.productos = productos.map(p => {
+          const clasePadre = this.clases.find(c => c.idClase === String(p.fk_clase));
+          console.log('Clase padre seleccionada:', clasePadre);
+
+          const grupo = clasePadre?.grupo || '';
+          const division = this.grupos.find(g => g.codigo === grupo)?.division || '';
+          const seccion = this.divisiones.find(d => d.idDivison == division)?.seccion || '';
+
+          return {
+            tipo: 'subclase',
+            idProducto: p.idProducto,
+            codigo: String(p.codigo),
+            descripcion: p.nombre,
+            clase: String(p.fk_clase),
+            grupo,
+            division,
+            seccion
+          };
+        });
+
+        this.historial = [
+          ...this.historial.filter(h => h.tipo !== 'subclase'),
+          ...this.productos
+        ];
+        this.organizarHistorial();
+      },
+      error: (error) => {
+        console.error('Error al cargar productos', error);
+        this.mostrarToast('Error al cargar productos');
+      }
+    });
   }
   get divisionesFiltradas() {
-    return this.selectedSeccion
-      ? this.divisiones.filter(d => d.seccion === this.selectedSeccion)
-      : [];
+    if (this.selectedSeccion && this.selectedSeccion !== '') {
+      return this.divisiones.filter(d => String(d.seccion) === String(this.selectedSeccion));
+    }
+    return this.divisiones;
+  }
+  get gruposFiltrados() {
+    if (this.selectedDivision && this.selectedDivision !== '') {
+      return this.grupos.filter(g => String(g.division) === String(this.selectedDivision));
+    }
+    return this.grupos;
+  }
+  get clasesFiltradas() {
+    if (this.selectedGrupo && this.selectedGrupo !== '') {
+      return this.clases.filter(c => String(c.grupo) === String(this.selectedGrupo));
+    }
+    return this.clases;
   }
 
   cerrarToast() {
@@ -504,6 +676,16 @@ export class ConfiguracionComponent implements OnInit {
     setTimeout(() => {
       this.mostrarToastExito = false;
     }, 2000);
+  }
+  onSeccionSeleccionada(seccionId: string): void {
+    this.selectedSeccion = seccionId;
+    this.selectedDivision = '';
+    this.selectedGrupo = '';
+    this.selectedClase = '';
+  }
+  onGrupoSeleccionado(grupoCodigo: string): void {
+    this.selectedGrupo = grupoCodigo;
+    this.selectedClase = '';
   }
 
   cerrarToastExito() {

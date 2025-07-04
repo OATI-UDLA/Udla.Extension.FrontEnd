@@ -10,7 +10,7 @@ export interface Convocatoria {
   fechaInicio: Date | string | null;
   fechaFin: Date | string | null;  
   duracion: number;
-  modalidadId?: number | null; 
+  modalidad?: number | null; 
   nombremodalidad?: string[];
   objetivos?: number[];
   lineas?: number[];

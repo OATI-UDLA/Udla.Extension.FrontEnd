@@ -39,9 +39,16 @@ export class PermisosService {
         return this.http.get<RolConConteoUsuarios[]>(`${this.apiUrl}/contarUsuariosPorRol`);
     }
     asignarRol(usuariorol: AsignarRolUsuario): Observable<any> {
-    return this.http.post(`${this.apiUrl}/asignarRol`, usuariorol);
-     }
-     ObtenerPermisoRolUsuario(pegeId: number = 1): Observable<PermisoRol[]> {
-    return this.http.get<PermisoRol[]>(`${this.apiUrl1}/roles/${pegeId}`);
-  }
+        return this.http.post(`${this.apiUrl}/asignarRol`, usuariorol);
+    }
+    ObtenerPermisoRolUsuario(pegeId: number = 1): Observable<PermisoRol[]> {
+        return this.http.get<PermisoRol[]>(`${this.apiUrl1}/roles/${pegeId}`);
+    }
+    obtenerUsuariosPorRol(idRol: number): Observable<any[]> {
+        return this.http.get<any[]>(`${this.apiUrl}/usuarios-por-rol/${idRol}`);
+    }
+    desactivarRolUsuario(pegeId: number, idRol: number): Observable<any> {
+        const body = { pegeId, idRol };
+        return this.http.put(`${this.apiUrl}/desactivarUsuarioRol`, body, this.httpOptions);
+    }
 }

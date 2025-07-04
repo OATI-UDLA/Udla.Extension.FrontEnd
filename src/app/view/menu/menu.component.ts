@@ -7,6 +7,7 @@ import { PermisoRol } from 'src/app/model/Rol.model';
 import { PermisosService } from 'src/app/service/Permisos.service';
 import { MenuItem } from 'src/app/model/MenuItem.model';
 import { Permisos } from 'src/app/model/Permisos.model';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 
 @Component({
   selector: 'app-menu',
@@ -81,13 +82,16 @@ export class MenuComponent implements OnInit {
       permisosRequeridos: [4],
     },
   ];
-
+  configuracion = {
+    aplazamientosMaximos: 1
+  };
   constructor(private menuService: MenuService, private usuarioService: UsuarioService,
-    private permisosService: PermisosService
+    private permisosService: PermisosService,
+    private modalService: NgbModal
   ) { }
   login() {
     const credentials: LoginRequest = {
-      correo: 'ro.silva@udla.edu.co',
+      correo: 'edi.ramos@udla.edu.co',
       contraseña: '12334554'
     };
 
@@ -101,11 +105,18 @@ export class MenuComponent implements OnInit {
         this.usuarioDocumento = response.usuario.documento;
         this.estadosDisponibles = response.usuario.estatus.map(e => e.estatus);
         this.estadosSeleccionados = this.estadosDisponibles[0];
+
+        localStorage.setItem('pege_id', this.pegE_ID.toString());
+        localStorage.setItem('documento', this.usuarioDocumento);
+        localStorage.setItem('nombre', this.nombreUsuario);
       },
       error: (error) => {
         console.error('Error al iniciar sesión:', error);
       }
     });
+  }
+  abrirConfiguracion(modalRef: any) {
+    this.modalService.open(modalRef, { centered: true, size: 'sm' });
   }
 
   ngAfterViewInit(): void {
@@ -191,45 +202,48 @@ export class MenuComponent implements OnInit {
       document.body.classList.add('menu-open');
     }
   }
-cargarRolesDelUsuario() {
-  this.permisosService.ObtenerPermisoRolUsuario(this.pegE_ID).subscribe({
-    next: (data) => {
-      this.permisosUsuario = data.flatMap(rol => rol.permisos);
-      this.filtrarMenuPorPermisos();
-    },
-    error: (err) => {
-      console.error('Error al obtener los permisos:', err);
-    }
-  });
-}
-filtrarMenuPorPermisos() {
-  if (!this.permisosUsuario || this.permisosUsuario.length === 0) {
-    this.menuFiltrado = [];
-    return;
-  }
-  const permisosSet = new Set(this.permisosUsuario.map(p => p.idPermiso));
-
-  this.menuFiltrado = this.menuCompleto
-    .map(menu => {
-      const submenusFiltrados = menu.submenus?.filter(sub =>
-        sub.permisosRequeridos.some(permiso => permisosSet.has(permiso))
-      ) || [];
-
-      const tienePermisoMenu = menu.permisosRequeridos.some(permiso => permisosSet.has(permiso));
-
-      if (tienePermisoMenu || submenusFiltrados.length > 0) {
-        return {
-          ...menu,
-          submenus: submenusFiltrados
-        };
+  cargarRolesDelUsuario() {
+    this.permisosService.ObtenerPermisoRolUsuario(this.pegE_ID).subscribe({
+      next: (data) => {
+        this.permisosUsuario = data.flatMap(rol => rol.permisos);
+        this.filtrarMenuPorPermisos();
+      },
+      error: (err) => {
+        console.error('Error al obtener los permisos:', err);
       }
+    });
+  }
+  guardarConfiguracion() {
+    console.log('Configuración guardada:', this.configuracion);
+  }
+  filtrarMenuPorPermisos() {
+    if (!this.permisosUsuario || this.permisosUsuario.length === 0) {
+      this.menuFiltrado = [];
+      return;
+    }
+    const permisosSet = new Set(this.permisosUsuario.map(p => p.idPermiso));
 
-      return null;
-    })
-    .filter(menu => menu !== null) as MenuItem[];
-}
+    this.menuFiltrado = this.menuCompleto
+      .map(menu => {
+        const submenusFiltrados = menu.submenus?.filter(sub =>
+          sub.permisosRequeridos.some(permiso => permisosSet.has(permiso))
+        ) || [];
 
-isAccordionOpen(menuTitulo: string): boolean {
-  return this.acordeonEstado[menuTitulo] === true;
-}
+        const tienePermisoMenu = menu.permisosRequeridos.some(permiso => permisosSet.has(permiso));
+
+        if (tienePermisoMenu || submenusFiltrados.length > 0) {
+          return {
+            ...menu,
+            submenus: submenusFiltrados
+          };
+        }
+
+        return null;
+      })
+      .filter(menu => menu !== null) as MenuItem[];
+  }
+
+  isAccordionOpen(menuTitulo: string): boolean {
+    return this.acordeonEstado[menuTitulo] === true;
+  }
 }

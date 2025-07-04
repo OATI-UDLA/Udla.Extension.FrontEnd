@@ -16,6 +16,7 @@ constructor(private http: HttpClient) { }
   }
   
   obtenerAreasTrabajo(): Observable<AreaTrabajo[]> {
+    console.log('Obteniendo áreas de trabajo desde el servicio');
     return this.http.get<AreaTrabajo[]>(`${this.apiUrl}/ObtenerAreaTrabajo`);
   }
   eliminarAreaTrabajo(id: number): Observable<any> {

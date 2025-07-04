@@ -36,7 +36,7 @@
               <small>{{ rol.permisos.length }} permisos</small>
             </div>
             <span class="usuarios">
-              <i class="fas fa-users"></i> {{ rol.usuarioAsignados || 0 }} 
+              <i class="fas fa-users" (click)="abrirModalUsuariosDelRol(rol)"></i> {{ rol.usuarioAsignados || 0 }}
             </span>
           </li>
         </ul>
@@ -190,12 +190,67 @@
       </form>
     </div>
   </div>
-  <!-- ALERTA GLOBAL -->
   <div *ngIf="alertaVisible && !mostrarModal && !mostrarModalEditar"
     class="alert alert-{{ alertaTipo }} alert-dismissible fade show" role="alert"
     style="position: fixed; top: 20px; right: 20px; z-index: 1050; min-width: 280px;">
     {{ alertaMensaje }}
     <button type="button" class="btn-close" aria-label="Close" (click)="alertaVisible = false"></button>
   </div>
-
+  <div class="modal-overlay" *ngIf="mostrarModalUsuariosRol">
+    <div class="modal-contenido">
+      <div class="modal-header">
+        <h3>Usuarios con el rol "{{ rolSeleccionadoParaUsuarios?.nombreRol }}"</h3>
+        <span class="modal-cerrar" (click)="cerrarModalUsuariosRol()">×</span>
+      </div>
+      <div *ngIf="usuariosDelRol.length > 0; else sinUsuarios">
+        <ul class="lista-usuarios-rol">
+          <li *ngFor="let usuario of usuariosDelRol">
+            {{ usuario.nombreCompleto }} - {{ usuario.documentoIdentidad }}
+            <button class="btn-sm btn-dark" (click)="abrirModalCambiarRol(usuario)">Cambiar Rol</button>
+            <button class="btn btn-outline-danger btn-sm"
+              (click)="abrirModalConfirmarDesactivacion(usuario, rolSeleccionadoParaUsuarios.idRol)">
+              <i class="fas fa-user-slash"></i>
+            </button>
+          </li>
+        </ul>
+      </div>
+      <ng-template #sinUsuarios>
+        <p>No hay usuarios con este rol.</p>
+      </ng-template>
+    </div>
+  </div>
+  <div class="modal-overlay" *ngIf="mostrarModalCambioRol">
+    <div class="modal-contenido">
+      <div class="modal-header">
+        <h3>Cambiar rol de {{ usuarioParaCambio?.nombreCompleto }}</h3>
+        <span class="modal-cerrar" (click)="cerrarModalCambioRol()">×</span>
+      </div>
+      <p>Selecciona un nuevo rol para el usuario:</p>
+      <select class="input-busqueda" [(ngModel)]="nuevoRolSeleccionadoId">
+        <option *ngFor="let rol of roles" [value]="rol.idRol">{{ rol.nombreRol }}</option>
+      </select>
+      <div class="modal-footer">
+        <button class="btn-outline" (click)="cerrarModalCambioRol()">Cancelar</button>
+        <button class="btn-dark" (click)="confirmarCambioRol()">Cambiar Rol</button>
+      </div>
+    </div>
+  </div>
+  <div class="modal fade" id="modalConfirmarDesactivar" tabindex="-1" aria-labelledby="modalConfirmarDesactivarLabel"
+    aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-danger">
+        <div class="modal-header bg-danger text-white">
+          <h5 class="modal-title" id="modalConfirmarDesactivarLabel">Confirmar Desactivación</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          ¿Estás seguro de que deseas desactivar el rol de <strong>{{usuarioDesactivar?.nombreCompleto}}</strong>?
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-danger" (click)="confirmarDesactivacion()">Desactivar</button>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>

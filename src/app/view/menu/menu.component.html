@@ -19,8 +19,8 @@
 <div class="sidebar-overlay" *ngIf="isMobile && isSidebarVisible" (click)="toggleSidebar()"></div>
 <div class="sidebar" *ngIf="isSidebarVisible"
   [ngClass]="{'sidebar-visible': isSidebarVisible, 'sidebar-reduced': isSidebarReduced}">
-  <div class="panelinformacion"(click)="toggleSidebar($event)">
-    <h2 class="encabezado-panel" >
+  <div class="panelinformacion" (click)="toggleSidebar($event)">
+    <h2 class="encabezado-panel">
       <i class="fa-regular fa-user"></i>
       Panel de Información
       <i class="fa-solid fa-chevron-up"></i>
@@ -48,7 +48,36 @@
       </select>
     </div>
   </div>
-  <h1><i class="fa-solid fa-bars"></i> Menú Principal </h1>
+  <h1 class="d-flex align-items-center ">
+    <span><i class="fa-solid fa-bars"></i> Menú Principal</span>
+    <button class="Configurar" (click)="abrirConfiguracion(modalConfiguracion)" title="Configuración">
+      <i class="fa-solid fa-gear"></i>
+    </button>
+  </h1>
+
+  <ng-template #modalConfiguracion let-modal>
+    <div class="modal-header">
+      <h5 class="modal-title">Configuración</h5>
+      <button type="button" class="btn-close" aria-label="Cerrar" (click)="modal.dismiss('cerrado')"></button>
+    </div>
+
+    <div class="modal-body">
+      <div class="mb-3">
+        <label for="maxAplazamientos" class="form-label">
+          ¿Cuántas veces puede ser aplazado un grupo?
+        </label>
+        <input type="number" id="maxAplazamientos" class="form-control" min="0"
+          [(ngModel)]="configuracion.aplazamientosMaximos" />
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-secondary" (click)="modal.dismiss('cerrado')">Cancelar</button>
+      <button class="btn btn-primary" (click)="guardarConfiguracion()">Guardar</button>
+    </div>
+  </ng-template>
+
+
   <div class="btn-group-vertical menu" role="group" aria-label="Vertical button group">
     <button class="acordeon-button" (click)="toggleAccordion('convocatorias')">
       Convocatorias

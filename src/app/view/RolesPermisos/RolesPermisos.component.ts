@@ -19,6 +19,12 @@ export class RolesPermisosComponent implements OnInit {
   colores = ['#f44336', '#2196f3', '#4caf50', '#ffeb3b', '#9c27b0', '#e91e63'];
 
   rolesConUsuarios: RolConConteoUsuarios[] = [];
+  mostrarModalUsuariosRol = false;
+  usuariosDelRol: any[] = [];
+  rolSeleccionadoParaUsuarios: any = null;
+  mostrarModalCambioRol: boolean = false;
+  usuarioParaCambio: any = null;
+  nuevoRolSeleccionadoId: number | null = null;
 
   busquedaUsuario: string = '';
   usuariosEncontrados: any[] = [];
@@ -40,6 +46,12 @@ export class RolesPermisosComponent implements OnInit {
   alertaMensaje: string = '';
   alertaTipo: 'success' | 'danger' | 'warning' = 'success';
 
+  usuarioDesactivar: any = null;
+  idRolDesactivar: number | null = null;
+
+  intervaloConteo: any;
+  itemMasUtilizado: string = '';
+  itemMayorPuntaje: string = '';
   constructor(private menuService: MenuService,
     private usuariosService: UsuarioService,
     private permisosService: PermisosService
@@ -56,8 +68,11 @@ export class RolesPermisosComponent implements OnInit {
       this.actualizarRolesPaginados();
       this.cargarRolesYConteo();
     });
-    this.cargarRolesYConteo();
+    this.intervaloConteo = setInterval(() => {
+      this.cargarRolesYConteo();
+    }, 10000);
     this.obtenerPermisos();
+
   }
 
   obtenerPermisos() {
@@ -209,7 +224,7 @@ export class RolesPermisosComponent implements OnInit {
   totalPages(): number {
     return Math.ceil(this.rolesFiltrados.length / this.rolesPorPagina);
   }
-   
+
   abrirModalEditarRol(rol: any) {
     this.rolEditable = JSON.parse(JSON.stringify(rol));
     this.rolEditable.colorHex = rol.colorHex;
@@ -237,9 +252,9 @@ export class RolesPermisosComponent implements OnInit {
       idRol: this.rolEditable.idRol,
       nombreRol: this.rolEditable.nombreRol,
       colorHex: this.rolEditable.colorHex,
-      permisos: permisosSeleccionados
+      permisos: permisosSeleccionados,
+      cantidadUsuarios: this.rolEditable.cantidadUsuarios || 0
     };
-
     this.permisosService.editarRol(rolData).subscribe({
       next: (res) => {
         this.mostrarAlerta('Rol editado con exito', 'success');
@@ -279,7 +294,7 @@ export class RolesPermisosComponent implements OnInit {
       next: (res: any) => {
         this.mostrarAlerta(res.mensaje, 'success');
         this.cargarRoles();
-        this.cargarRolesYConteo();        
+        this.cargarRolesYConteo();
       },
       error: (err) => {
         const mensajeError =
@@ -298,6 +313,7 @@ export class RolesPermisosComponent implements OnInit {
       rolesConUsuarios.usuarioAsignados = conteo ? conteo.usuarioAsignados : 0;
     });
   }
+
   cargarConteoUsuariosPorRol() {
     this.permisosService.contarUsuariosPorRol().subscribe({
       next: (data) => {
@@ -328,6 +344,7 @@ export class RolesPermisosComponent implements OnInit {
   asignarRol() {
     if (!this.usuarioSeleccionado || !this.selectedRol) {
       this.mostrarAlerta('Debe seleccionar un usuario y un rol.', 'warning');
+      this.cargarRolesYConteo();
       return;
     }
     const dto: AsignarRolUsuario = {
@@ -345,6 +362,129 @@ export class RolesPermisosComponent implements OnInit {
       error: (err) => {
         console.error('Error asignando rol:', err);
         this.mostrarAlerta('Error al asignar el rol.', 'danger');
+      }
+    });
+  }
+  abrirModalUsuariosDelRol(rol: any) {
+    this.rolSeleccionadoParaUsuarios = rol;
+    this.permisosService.obtenerUsuariosPorRol(rol.idRol).subscribe({
+      next: (usuarios) => {
+        this.usuariosDelRol = usuarios;
+        this.mostrarModalUsuariosRol = true;
+      },
+      error: (err) => {
+        console.error('Error al obtener usuarios del rol', err);
+        this.mostrarAlerta('Error al obtener usuarios del rol.', 'danger');
+      }
+    });
+  }
+  cerrarModalUsuariosRol() {
+    this.mostrarModalUsuariosRol = false;
+    this.usuariosDelRol = [];
+    this.rolSeleccionadoParaUsuarios = null;
+  }
+
+  abrirModalCambiarRol(usuario: any) {
+    this.usuarioParaCambio = {
+      pegeId: usuario.pege_id || usuario.pegeId,
+      nombreCompleto: usuario.nommbreCompleto || usuario.nombreCompleto,
+      documentoIdentidad: usuario.documentoIdentidad
+    };
+    this.nuevoRolSeleccionadoId = null;
+    this.mostrarModalCambioRol = true;
+    this.cargarRolesYConteo();
+  }
+
+  cerrarModalCambioRol() {
+    this.usuarioParaCambio = null;
+    this.nuevoRolSeleccionadoId = null;
+    this.mostrarModalCambioRol = false;
+  }
+  confirmarCambioRol() {
+    if (!this.usuarioParaCambio || !this.nuevoRolSeleccionadoId) {
+      this.mostrarAlerta('Debe seleccionar un nuevo rol.', 'warning');
+      this.cargarRolesYConteo();
+      return;
+    }
+
+    const dto: AsignarRolUsuario = {
+      pegeId: this.usuarioParaCambio.pegeId,
+      nombreCompleto: this.usuarioParaCambio.nombreCompleto,
+      documentoIdentidad: this.usuarioParaCambio.documentoIdentidad,
+      idRol: this.nuevoRolSeleccionadoId
+    };
+
+    this.permisosService.asignarRol(dto).subscribe({
+      next: () => {
+        this.mostrarAlerta('Rol actualizado con éxito.', 'success');
+        this.cerrarModalCambioRol();
+        this.cargarRolesYConteo();
+        this.abrirModalUsuariosDelRol(this.rolSeleccionadoParaUsuarios);
+      },
+      error: (err) => {
+        console.error('Error al cambiar rol', err);
+        this.mostrarAlerta('Error al cambiar el rol.', 'danger');
+      }
+    });
+  }
+
+  desactivarRol(usuario: any, idRol: number) {
+    if (confirm(`¿Estás seguro de desactivar el rol para ${usuario.nombreCompleto}?`)) {
+      this.permisosService.desactivarRolUsuario(usuario.documentoIdentidad, idRol).subscribe({
+
+        next: (res) => {
+          this.mostrarAlerta(res.mensaje || 'Rol desactivado correctamente', 'success');
+          setTimeout(() => {
+            this.abrirModalUsuariosDelRol(this.rolSeleccionadoParaUsuarios);
+            this.cargarRolesYConteo();
+          }, 300);
+        },
+        error: (err) => {
+          const mensajeError =
+            err.error?.mensaje ||
+            err.error?.message ||
+            err.error?.error?.message ||
+            err.message ||
+            'No se pudo desactivar el rol';
+          this.mostrarAlerta(mensajeError, 'danger');
+        }
+      });
+    }
+  }
+  abrirModalConfirmarDesactivacion(usuario: any, idRol: number) {
+    this.usuarioDesactivar = usuario;
+    this.idRolDesactivar = idRol;
+
+    const modalElement = document.getElementById('modalConfirmarDesactivar');
+    if (modalElement) {
+      const modal = new (window as any).bootstrap.Modal(modalElement);
+      modal.show();
+    }
+  }
+
+  confirmarDesactivacion() {
+    if (!this.usuarioDesactivar || !this.idRolDesactivar) return;
+
+    this.permisosService.desactivarRolUsuario(this.usuarioDesactivar.documentoIdentidad, this.idRolDesactivar).subscribe({
+      next: (res) => {
+        this.mostrarAlerta(res.mensaje || 'Rol desactivado correctamente', 'success');
+        this.usuarioDesactivar = null;
+        const modal = (window as any).bootstrap.Modal.getInstance(document.getElementById('modalConfirmarDesactivar')!);
+        modal?.hide();
+        modal?.hide();
+        setTimeout(() => {
+          this.abrirModalUsuariosDelRol(this.rolSeleccionadoParaUsuarios);
+          this.cargarRolesYConteo();
+        }, 300);
+      },
+      error: (err) => {
+        const mensajeError =
+          err.error?.mensaje ||
+          err.error?.message ||
+          err.error?.error?.message ||
+          err.message ||
+          'No se pudo desactivar el rol';
+        this.mostrarAlerta(mensajeError, 'danger');
       }
     });
   }

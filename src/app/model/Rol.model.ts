@@ -7,6 +7,7 @@ export interface Rol {
   }
   
   export interface PermisoRol{
+    cantidadUsuarios: any;
     idRol: number;
     nombreRol: string;
     colorHex: string; 

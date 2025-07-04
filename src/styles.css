@@ -5,3 +5,8 @@ html, body {
   margin: 0;
   padding: 0;
 }
+
+tr.fila-seleccionada > td {
+  background-color: #e2e2e2 !important;
+  transition: background-color 0.3s ease;
+}

@@ -27,8 +27,9 @@
       <div class="mb-3 row g-0 align-items-center">
         <label for="titulo" class="col-sm-2 col-form-label">Título Convocatoria: <span class="aste">(*)</span></label>
         <div class="col-sm-10">
-          <input id="titulo" type="text" [(ngModel)]="convocatoria.titulo" (ngModelChange)="convocatoria.titulo = $event.toUpperCase()" class="form-control" name="titulo"
-            class="form-control" required #titulo="ngModel">
+          <input id="titulo" type="text" [(ngModel)]="convocatoria.titulo"
+            (ngModelChange)="convocatoria.titulo = $event ? $event.toUpperCase() : ''" class="form-control"
+            name="titulo" class="form-control" required #titulo="ngModel">
           <div *ngIf="titulo.invalid && titulo.touched" class="text-danger"
             style="font-size: 9px; font-family: 'Arial', sans-serif;">
             * Campo obligatorio.
@@ -131,19 +132,16 @@
           <option [ngValue]="null">Selección</option>
           <option *ngFor="let linea of lineas" [value]="linea.idLinea">{{linea.nombre}}</option>
         </select>
-
-
       </div>
       <div class="bloque-modalidad">
         <div class="select1">
           <label class="col-sm-2 col-form-label">Modalidad:</label>
-          <select class="form-select selectmodalidad" [(ngModel)]="selectedModalidad"
-            [ngModelOptions]="{standalone: true}" required>
-            <option [ngValue]="null">Selección</option>
+          <select [(ngModel)]="selectedModalidad" name="modalidad" class="form-select" required>
             <option *ngFor="let modalidad of Modalidades" [value]="modalidad.idModalidad">
               {{ modalidad.nombre }}
             </option>
           </select>
+
         </div>
       </div>
     </div>
@@ -433,8 +431,6 @@
       </div>
     </div>
   </div>
-
-  <!-- MODAL CONFIRMAR SALIDA -->
   <div class="modal fade" id="modalConfirmarSalida" tabindex="-1" aria-labelledby="modalConfirmarSalidaLabel"
     aria-hidden="true">
     <div class="modal-dialog modal-sm">

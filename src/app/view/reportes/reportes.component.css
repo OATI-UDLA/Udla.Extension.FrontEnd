@@ -2,7 +2,7 @@
   display: flex;
   position: relative;
   flex-direction: column;
-  margin-top: 55px; 
+  margin-top: 55px;
   width: calc(100% - 16.2%);
   min-height: calc(100vh - 60px);
   transition: margin-left 0.3s ease;
@@ -44,12 +44,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 16px; 
-  color: #044BFF;
+  font-size: 16px;
+  color: #044bff;
 }
 .titulo-reportes {
   font-weight: bold;
-  color: #044BFF;
+  color: #044bff;
   font-size: 14px;
   font-family: Arial, sans-serif;
 }
@@ -69,4 +69,35 @@
 }
 .cerrar-btn:hover {
   background-color: #d32f2f;
+}
+.card {
+  border-radius: 16px !important;
+  min-height: 100px;
+  transition: transform 0.2s ease;
+}
+
+.card:hover {
+  transform: scale(1.02);
+  cursor: pointer;
+}
+
+.card .text-white {
+  font-weight: 500;
+}
+
+.dashboard-card {
+  margin-bottom: 1rem;             
+}
+.fas{
+  font-size: 20px;
+  padding: 10px;
+}
+.dashboard-card h6 {
+  font-size: 0.8rem;               
+  margin-bottom: 0.25rem;
+}
+
+.dashboard-card h3 {
+  font-size: 1.25rem;               
+  margin: 0;
 }

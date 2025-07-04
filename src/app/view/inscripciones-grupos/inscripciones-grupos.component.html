@@ -1,163 +1,366 @@
 <div class="main-container" [ngClass]="{'with-sidebar': !isSidebarReduced, 'without-sidebar': isSidebarReduced}">
-    <header class="main-header">
-        <div class="header-convocatorias">
-            <div class="header-left">
-                <div class="icono-convocatoria">
-                    <i class="fas fa-users"></i>
-                </div>
-                <div>
-                    <div class="titulo-convocatorias">Inscripciones Grupos</div>
-                </div>
-            </div>
-            <button class="cerrar-btn" (click)="Salir()">✕</button>
+  <header class="main-header">
+    <div class="header-convocatorias">
+      <div class="header-left">
+        <div class="icono-convocatoria">
+          <i class="fas fa-users"></i>
         </div>
-    </header>
-    <div class="container-fluid mt-4">
-        <div class="row">
-            <div class="col-12">
-                <table class="table table-hover align-middle tabla-estilo">
-                    <thead class="table-light">
-                        <tr>
-                            <th>Grupo</th>
-                            <th>Líder</th>
-                            <th>Fecha de Inscripción</th>
-                            <th>Estado</th>
-                            <th>Acciones</th>
-                        </tr>
+        <div>
+          <div class="titulo-convocatorias">Inscripciones Grupos</div>
+        </div>
+      </div>
+      <button class="cerrar-btn" (click)="Salir()">✕</button>
+    </div>
+  </header>
+  <div class="container-fluid mt-4">
+    <div class="row">
+      <div class="col-12">
+        <table class="table table-hover align-middle tabla-estilo">
+          <thead class="table-light">
+            <tr>
+              <th>
+                Grupo
+                <button class="btn btn-sm ms-2" [ngClass]="{'btn-primary': filtroActivo('grupo'),
+                'btn-light': !filtroActivo('grupo')
+                }" (click)="filtrarPor('grupo')">
+                  <i class="fas fa-filter"></i>
+                </button>
+              </th>
+              <th>
+                Líder
+                <button class="btn btn-sm ms-2" [ngClass]="{'btn-primary': filtroActivo('lider'),
+                'btn-light': !filtroActivo('lider')
+                }" (click)="filtrarPor('lider')">
+                  <i class="fas fa-filter"></i>
+                </button>
+              </th>
+              <th>
+                Fecha de Inscripción
+                <button class="btn btn-sm ms-2" [ngClass]="{'btn-primary': filtroActivo('fecha'),
+                'btn-light': !filtroActivo('fecha')
+                }" (click)="filtrarPor('fecha')">
+                  <i class="fas fa-filter"></i>
+                </button>
+              </th>
+              <th>
+                Estado
+                <button class="btn btn-sm ms-2" [ngClass]="{'btn-primary': filtroActivo('estado'),
+                'btn-light': !filtroActivo('estado')
+                  }" (click)="filtrarPor('estado')">
+                  <i class="fas fa-filter"></i>
+                </button>
+              </th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let grupo of gruposPaginados">
+              <td>
+                <div class="fw-semibold text-dark">{{ grupo.titulo }}</div>
+              </td>
+              <td>
+                <div class="text-dark">{{ grupo.liderNombreCompleto }}</div>
+              </td>
+              <td>{{ grupo.fechaCreacion | date: 'dd/MM/yyyy' }}</td>
+              <td>
+                <span class="badge" [ngClass]="{
+          'estado-inscrito': grupo.estadoActual === 'Inscrito',
+          'estado-editado': grupo.estadoActual === 'Editado'
+        }">
+                  {{ grupo.estadoActual }}
+                </span>
+              </td>
+              <td>
+                <button class="btn btn-outline-primary btn-sm" (click)="seleccionarProyecto(grupo)">
+                  <i class="fas fa-eye"></i> Ver
+                </button>
+              </td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="5" class="text-center">
+                <nav>
+                  <ul class="pagination justify-content-center mt-3">
+                    <li class="page-item" [class.disabled]="currentPage === 1">
+                      <button class="page-link" (click)="cambiarPagina(currentPage - 1)">Anterior</button>
+                    </li>
+                    <li class="page-item" *ngFor="let pagina of [].constructor(totalPages); let i = index"
+                      [class.active]="currentPage === i + 1">
+                      <button class="page-link" (click)="cambiarPagina(i + 1)">{{ i + 1 }}</button>
+                    </li>
+                    <li class="page-item" [class.disabled]="currentPage === totalPages">
+                      <button class="page-link" (click)="cambiarPagina(currentPage + 1)">Siguiente</button>
+                    </li>
+                  </ul>
+                </nav>
+              </td>
+            </tr>
+          </tfoot>
+          <tbody *ngIf="!cargando; else cargandoPlantilla">
+          </tbody>
+          <ng-template #cargandoPlantilla>
+            <tr>
+              <td colspan="5" class="text-center">Cargando grupos...</td>
+            </tr>
+          </ng-template>
+        </table>
+        <div class="row flex-grow-1 mt-3 informacionInscripcion" *ngIf="grupoSeleccionado">
+          <div class="d-flex flex-row shadow-none">
+            <div class="p-3 border-end flex-grow-1 scroll-detalle">
+              <div class="d-flex align-items-center justify-content-between cabezal-detalle">
+                <h5 class="mb-0" style="font-weight: bold;">Detalles del Proyecto</h5>
+                <button class="btn btn-outline-danger btn-sm d-flex align-items-center justify-content-center icono-pdf"
+                  (click)="generarPDF()">
+                  <i class="fas fa-file-pdf"></i>
+                </button>
+              </div>
+              <div class="card-body aaa">
+                <div style="display: flex; justify-content: space-between;">
+                  <p><strong>Nombre del grupo de extensión:</strong> {{ grupoSeleccionado.titulo }}</p>
+                  <p><strong>Área de trabajo:</strong> {{ grupoSeleccionado.areaTrabajo || 'No especificado' }}</p>
+                </div>
+              </div>
+              <div class="card-body a2">
+                <label class="coordi">Coordinador(a):</label>
+                <div class="row">
+                  <div class="col-12 col-md-6 mb-2">
+                    <label style="font-size: 11px;"><strong>Nombre y Apellidos:</strong></label>
+                    <input type="text" class="form-control" [value]="grupoSeleccionado.liderNombreCompleto" disabled />
+                  </div>
+                  <div class="col-12 col-md-6 mb-2">
+                    <label style="font-size: 11px;"><strong>Número de Cédula:</strong></label>
+                    <input type="text" class="form-control" [value]="liderSeleccionado?.documento || 'N/A'" disabled />
+                  </div>
+                  <div class="col-12 col-md-6 mb-2">
+                    <label style="font-size: 11px;"><strong>Teléfono:</strong></label>
+                    <input type="text" class="form-control" [value]="telefonoCoordinador" disabled />
+                  </div>
+                  <div class="col-12 col-md-6 mb-2">
+                    <label style="font-size: 11px;"><strong>Correo:</strong></label>
+                    <input type="text" class="form-control" [value]="correoCoordinador" disabled />
+                  </div>
+                </div>
+              </div>
+              <div class="col-12">
+                <div class="card-body a2 integrantes">
+                  <div class="encabezado-integrantes d-flex align-items-center mb-2 mt-3">
+                    <i class="fas fa-users icono-integrantes me-2"></i>
+                    <h6 class="titulo-integrantes mb-0">Integrantes</h6>
+                  </div>
+                  <table class="table">
+                    <thead class="tabla-encabezado">
+                      <tr>
+                        <th>Nombres</th>
+                        <th>Apellidos</th>
+                        <th>Cédula</th>
+                        <th>Vinculación</th>
+                        <th>Programa</th>
+                        <th>Semestre</th>
+                        <th>EPS</th>
+                      </tr>
                     </thead>
                     <tbody>
-                        <tr *ngFor="let proyecto of proyectos">
-                            <td>
-                                <div class="fw-semibold text-dark">{{ proyecto.nombreGrupo }}</div>
-                            </td>
-                            <td>
-                                <div class="fw-semibold text-dark">{{ proyecto.lider }}</div>
-                            </td>
-                            <td>{{ proyecto.fechaInscripcion | date: 'dd/MM/yyyy' }}</td>
-                            <td>
-                                <span class="badge" [ngClass]="{
-            'bg-success': proyecto.estado === 'Aceptado',
-            'bg-primary': proyecto.estado === 'Aplazado',
-            'bg-danger': proyecto.estado === 'Rechazado'
-          }">
-                                    {{ proyecto.estado }}
-                                </span>
-                            </td>
-                            <td>
-                                <button class="btn btn-outline-primary btn-sm" (click)="seleccionarProyecto(proyecto)">
-                                    <i class="fas fa-eye"></i> Ver
-                                </button>
-                            </td>
-                        </tr>
+                      <tr *ngFor="let miembro of grupoSeleccionado.internos">
+                        <td>{{ miembro.nombres }}</td>
+                        <td>{{ miembro.apellidos }}</td>
+                        <td>{{ miembro.documento }}</td>
+                        <td>{{ miembro.estatus }}</td>
+                        <td>{{ miembro.dependencia }}</td>
+                        <td>
+                          {{ miembro.estatus === 'Estudiante' ? obtenerSemestre(miembro.documento) : '—' }}
+                        </td>
+                        <td>{{miembro.eps}}</td>
+                      </tr>
                     </tbody>
-                </table>
-
-            </div>
-        </div>
-    </div>
-
-    <div class="row flex-grow-1 mt-3 h-100 informacionInscripcion" *ngIf="proyectoSeleccionado">
-        <div class="col-12 h-100">
-            <div class="card h-100 d-flex flex-row">
-                <div class="col-7 p-3 border-end">
-                    <div class="card-header cabezal d-flex justify-content-between align-items-center">
-                        <div class="d-flex align-items-center">
-                            <h5 class="mb-2">Detalles del Proyecto</h5>
-                        </div>
-                        <button class="btn btn-outline-danger">
-                            <i class="fas fa-file-pdf"></i> Descargar Formato
-                        </button>
-                    </div>
-                    <div class="card-body aaa">
-                        <p><strong>Nombre del grupo de extensión:</strong> {{ proyectoSeleccionado.nombreGrupo }}</p>
-                    </div>
-                    <div class="card-body a2">
-                        <label class="coordi">Coordinador:</label>
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label><strong>Nombre y Apellidos:</strong></label>
-                                <input type="text" class="form-control" [value]="proyectoSeleccionado.lider" disabled />
-                            </div>
-                            <div class="form-group">
-                                <label><strong>Num. de Cedula:</strong></label>
-                                <input type="text" class="form-control" [value]="proyectoSeleccionado.numerocedula"
-                                    disabled />
-                            </div>
-                        </div>
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label><strong>Telefono y/o Cedula:</strong></label>
-                                <input type="text" class="form-control" [value]="proyectoSeleccionado.telefono"
-                                    disabled />
-                            </div>
-                            <div class="form-group">
-                                <label><strong>Correo Electrónico:</strong></label>
-                                <input type="text" class="form-control" [value]="proyectoSeleccionado.correo"
-                                    disabled />
-                            </div>
-                        </div>
-                    </div>
-                    <div class="card-body a2 integrantes">
-                        <label class="coordi">Integrantes:</label>
-                        <div class="col-12">
-                            <table class="table">
-                                <thead class="table-dark">
-                                    <tr>
-                                        <th class="cabezales">Nombres</th>
-                                        <th class="cabezales">Apellidos</th>
-                                        <th class="cabezales">N° de cédula</th>
-                                        <th class="cabezales">Vinculación</th>
-                                        <th class="cabezales">Programa</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td>Esteban</td>
-                                        <td>Ramos Trujillo</td>
-                                        <td>1006507972</td>
-                                        <td>Estudiante</td>
-                                        <td>Ingenieria</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                        <div class="mb-3 row d-flex align-items-center">
-                            <div class="col-12 col-md-6 d-flex align-items-center">
-                                <label for="input1" class="col-form-label">Facultad (es):</label>
-                                <input type="text" class="form-control custom-input" id="input1" readonly
-                                    value="Facultad de Ingeniería">
-                            </div>
-                            <div class="col-12 col-md-6 d-flex align-items-center">
-                                <label for="input2" class="col-form-label">Programas:</label>
-                                <input type="text" class="form-control custom-input" id="input2" readonly
-                                    value="Sistemas, Agroecológica">
-                            </div>
-                        </div>
-                        <div class="col-12 col-md-6 d-flex align-items-center areas">
-                            <label for="input3" class="col-form-label">Áreas de Trabajo:</label>
-                            <input type="text" class="form-control custom-input" id="input3" readonly
-                                value="Sistemas, Agroecológica">
-                        </div>
-                    </div>
-                    <div class="mt-auto text-end">
-                        <button class="btn btn-success me-2" (click)="Estado('aceptado')">Aceptar</button>
-                        <button class="btn btn-danger" (click)="Estado('Rechazado')">Rechazar</button>
-                    </div>
+                  </table>
                 </div>
-                <div class="correo-container">
-                    <h5 class="text">📧 Enviar Correo</h5>
-                    <label class="form-label">Correo Usuario:</label>
-                    <input type="email" value="usuario@dominio.edu.co" readonly>
-                    <label class="form-label">Asunto:</label>
-                    <input type="text" value="{{mostrartexto}}" placeholder="Escribe el asunto...">
-                    <label class="form-label">Mensaje:</label>
-                    <textarea class="area" rows="4" placeholder="Escriba su mensaje..."></textarea>
-                    <div class="d-flex justify-content-between mt-2">
-                        <button class="btn btn-success">✅ Enviar</button>
-                        <button class="btn btn-secondary">🗑 Limpiar</button>
-                    </div>
+                <div *ngIf="grupoSeleccionado?.externos?.length">
+                  <div class="encabezado-integrantes d-flex align-items-center mt-4">
+                    <i class="fas fa-user-friends icono-integrantes me-2"></i>
+                    <h6 class="titulo-integrantes mb-0">Integrantes Externos</h6>
+                  </div>
+                  <table class="table">
+                    <thead class="tabla-encabezado">
+                      <tr>
+                        <th>N° Documento</th>
+                        <th>Nombres</th>
+                        <th>Apellidos</th>
+                        <th>Correo</th>
+                        <th>EPS</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr *ngFor="let externo of grupoSeleccionado.externos">
+                        <td>{{ externo.documentoIdentidad }}</td>
+                        <td>{{ externo.nombres }}</td>
+                        <td>{{ externo.apellidos }}</td>
+                        <td>{{ externo.correo }}</td>
+                        <td>{{ externo.eps }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
                 </div>
+                <div class="encabezado-objetivos d-flex align-items-center mt-4">
+                  <i class="fas fa-bullseye icono-objetivos me-2"></i>
+                  <h6 class="titulo-objetivos mb-0">Objetivos del Grupo</h6>
+                </div>
+                <ul class="list-group list-group-flush mt-2" *ngIf="objetivosGrupoSeleccionado.length > 0">
+                  <li class="list-group-item d-flex align-items-start" *ngFor="let obj of objetivosGrupoSeleccionado">
+                    <i class="fas fa-check-circle text-success me-2 mt-1"></i>
+                    <span>{{ obj.descripcion }}</span>
+                  </li>
+                </ul>
+
+                <div class="mb-3 row d-flex align-items-center">
+                  <div class="col-12 col-md-6 d-flex align-items-center">
+                    <label for="facultades" class="col-form-label me-2">Programas:</label>
+                    <div id="facultades" class="form-control custom-input-scroll" style="font-size: 11px;">
+                      {{ getFacultadesUnicas().join(', ') }}
+                    </div>
+                  </div>
+                  <div class="col-12 col-md-6 d-flex align-items-center">
+                    <label for="programas" class="col-form-label me-2">Facultad(es):</label>
+                    <div id="programas" class="form-control custom-input-scroll" style="font-size: 11px;">
+                      {{ getProgramasUnicos().join(', ') }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="text-end mb-4">
+                <button class="btn btn-success me-2" (click)="seleccionarEstado('Aceptado')">Aceptar</button>
+                <button class="btn btn-warning me-2" (click)="seleccionarEstado('Aplazado')">Aplazar</button>
+                <button class="btn btn-danger" (click)="seleccionarEstado('Rechazado')">Rechazar</button>
+
+              </div>
             </div>
+
+            <div class="correo-container">
+              <h5 class="text">📧 Enviar Correo</h5>
+              <label class="form-label">Correo Usuario:</label>
+              <input type="email" value="departamentoextension@uniamazonia.edu.co" readonly>
+              <label class="form-label">Asunto:</label>
+              <input type="text" [(ngModel)]="asuntoCorreo" placeholder="Escribe el asunto..." class="form-control" />
+
+              <label class="form-label">Mensaje:</label>
+              <textarea class="area form-control" rows="4" [(ngModel)]="mensajePredeterminado"
+                placeholder="Escriba su mensaje..."></textarea>
+
+              <div class="d-flex justify-content-between mt-2">
+                <button class="btn btn-success" (click)="enviarCorreoYActualizarEstado()">✅ Enviar</button>
+                <button class="btn btn-secondary">🗑 Limpiar</button>
+              </div>
+            </div>
+          </div>
         </div>
+      </div>
     </div>
+  </div>
+  <div *ngIf="mostrarAnimacionCorreo" class="correo-animacion-container">
+    <div class="correo-animacion">
+      <i class="fas fa-envelope"></i>
+    </div>
+    <div class="texto-animacion">
+      {{ textoAnimacionCorreo }}
+    </div>
+  </div>
+
+</div>
+<div id="contenido-pdf" class="solo-pdf">
+
+  <div style="border: 1px solid #000; margin-left: 30px;">
+    <div style="display: flex; border-bottom: 1px solid #000;">
+      <div style="flex: 1; text-align: center; border-right: 1px solid #000; padding: 5px;">
+        <img src="assets/Imagenes/Universidad-de-la-amazonia.png" style="width: 60px;" />
+      </div>
+      <div style="flex: 4; padding: 5px; text-align: center; font-weight: bold;">
+        FORMATO PARA LA INSCRIPCIÓN DE GRUPOS DE EXTENSIÓN
+      </div>
+    </div>
+    <div style="display: flex; text-align: center;">
+      <div style="flex: 1; border-right: 1px solid #000; padding: 4px;"><strong>CÓDIGO:</strong><br>FO-M-EP-01-04</div>
+      <div style="flex: 1; border-right: 1px solid #000; padding: 4px;"><strong>VERSIÓN:</strong><br>1</div>
+      <div style="flex: 1; border-right: 1px solid #000; padding: 4px;"><strong>FECHA:</strong><br>2016-02-02</div>
+      <div style="flex: 1; padding: 4px;"><strong>PÁGINA:</strong><br>1 de 1</div>
+    </div>
+  </div>
+  <h2
+    style="text-align: center; font-weight: bold; margin-bottom: 20px; text-transform: uppercase; font-size: 13px; padding: 20px;">
+    INSCRIPCIÓN GRUPOS DE EXTENSIÓN
+  </h2>
+  <div style="margin-top: 20px;">
+    <p><strong>Nombre del grupo de extensión:</strong> {{ grupoSeleccionado?.titulo }}</p>
+    <p><strong>Área de trabajo:</strong> {{ grupoSeleccionado?.areaTrabajo || 'No especificado' }}</p>
+  </div>
+  <div style="margin-top: 15px;">
+    <p><strong>Coordinador(a):</strong></p>
+    <p>Nombre y Apellidos: {{ grupoSeleccionado?.liderNombreCompleto }}</p>
+    <p>Número de Cédula: {{ liderSeleccionado?.documento || 'N/A' }}</p>
+    <p>Teléfono: {{ telefonoCoordinador }}</p>
+    <p>Correo: {{ correoCoordinador }}</p>
+  </div>
+  <div style="margin-top: 15px;">
+    <p><strong>Integrantes:</strong></p>
+
+    <div style="text-align: center;">
+      <table style="display: inline-block; border-collapse: collapse; width: 100%; margin-left: 30px;" border="1">
+        <thead>
+          <tr style="background-color: #f0f0f0;">
+            <th>Nombres</th>
+            <th>Apellidos</th>
+            <th>N° de cédula</th>
+            <th>Tipo de Vinculación</th>
+            <th>Programa Académico</th>
+            <th>Semestre</th>
+            <th>EPS</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let miembro of grupoSeleccionado?.internos">
+            <td>{{ miembro.nombres }}</td>
+            <td>{{ miembro.apellidos }}</td>
+            <td>{{ miembro.documento }}</td>
+            <td>{{ miembro.estatus }}</td>
+            <td>{{ miembro.dependencia }}</td>
+            <td>{{ miembro.estatus === 'Estudiante' ? obtenerSemestre(miembro.documento) : '—' }}</td>
+            <td>{{ miembro.eps }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div *ngIf="grupoSeleccionado?.externos?.length" style="margin-top: 20px;">
+    <p><strong>Integrantes Externos:</strong></p>
+    <table style="margin: 0 auto; border-collapse: collapse; min-width: 90%; max-width: 100%;" border="1">
+      <thead>
+        <tr style="background-color: #f0f0f0;">
+          <th>N° Documento</th>
+          <th>Nombres</th>
+          <th>Apellidos</th>
+          <th>Correo</th>
+          <th>EPS</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let externo of grupoSeleccionado?.externos">
+          <td>{{ externo.documentoIdentidad }}</td>
+          <td>{{ externo.nombres }}</td>
+          <td>{{ externo.apellidos }}</td>
+          <td>{{ externo.correo }}</td>
+          <td>{{ externo.eps }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div style="margin-top: 20px;">
+    <p><strong>Objetivos:</strong></p>
+    <ul style="margin-left: 15px;">
+      <li *ngFor="let obj of objetivosGrupoSeleccionado">{{ obj.descripcion }}</li>
+    </ul>
+  </div>
+  <div style="margin-top: 15px;">
+    <p><strong>Facultad(es):</strong> {{ getFacultadesUnicas().join(', ') }}</p>
+    <p><strong>Programa(s):</strong> {{ getProgramasUnicos().join(', ') }}</p>
+  </div>
 </div>

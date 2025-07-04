@@ -22,6 +22,7 @@ const routes: Routes = [
   { path: 'crear-convocatoria', component: CrearConvocatoriaComponent },
   { path: 'ver-convocatorias', component: VerConvocatoriasComponent },
   { path: 'ver-convocatoria', component: VerConvocatoriaComponent },
+  { path: 'inscripcion-grupo/:id', component: InscripcionGrupoComponent },   
   { path: 'inscripcion-grupo', component: InscripcionGrupoComponent },
   { path: 'gestionar-proyecto', component: GestionarProyectoComponent },
   { path: 'inscripciones-grupos', component: InscripcionesGruposComponent },

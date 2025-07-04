@@ -57,7 +57,7 @@ export class CrearConvocatoriaComponent implements OnInit {
     fechaInicio: new Date(),
     fechaFin: new Date(),
     duracion: 0,
-    modalidadId: 0,
+    modalidad: 0,
     objetivos: [],
     lineas: [],
   };
@@ -143,6 +143,7 @@ export class CrearConvocatoriaComponent implements OnInit {
     );
   }
   cargarModalidades(): void {
+    
     this.modalidadService.obtenerModalidades().subscribe({
       next: (data: Modalidad[]) => this.Modalidades = data,
       error: (error) => console.error('Error al cargar las modalidades:', error)
@@ -202,7 +203,7 @@ export class CrearConvocatoriaComponent implements OnInit {
       fechaInicio: fechaInicioFormateada,
       fechaFin: fechaFinFormateada,
       duracion: this.convocatoria.duracion,
-      modalidadId: this.selectedModalidad ? parseInt(this.selectedModalidad) : null,
+      modalidad: this.selectedModalidad ? parseInt(this.selectedModalidad) : null,
       objetivos: this.objetivosSeleccionados.map(obj => obj.idObjetivo),
       lineas: this.selectedOptions
         .map(opt => parseInt(opt.idLineaProfundizacion))
@@ -243,7 +244,7 @@ export class CrearConvocatoriaComponent implements OnInit {
       fechaInicio: new Date(),
       fechaFin: new Date(),
       duracion: 0,
-      modalidadId: 0,
+      modalidad: 0,
       objetivos: [],
       lineas: [],
     };
@@ -438,7 +439,6 @@ export class CrearConvocatoriaComponent implements OnInit {
 
       if (fechaFin >= fechaInicio) {
         const diferenciaDias = (fechaFin.getTime() - fechaInicio.getTime()) / (1000 * 60 * 60 * 24);
-        // Contar de forma inclusiva:
         this.convocatoria.duracion = Math.floor(diferenciaDias) + 1;
       } else {
         this.convocatoria.duracion = 0;
