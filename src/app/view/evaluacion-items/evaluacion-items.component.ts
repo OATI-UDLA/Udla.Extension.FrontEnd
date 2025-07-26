@@ -54,7 +54,6 @@ export class EvaluacionItemsComponent {
     if (modal && (window as any).bootstrap) (window as any).bootstrap.Modal.getInstance(modal)?.hide();
   }
 
-
 calcularPuntajeIntegrantes() {
   const valor = this.cantidadEstudiantes;
   const regla = this.rangoIntegrantes.find(r => valor >= r.min && valor <= r.max);
@@ -119,8 +118,7 @@ guardarTodo() {
     modalCargando.hide(); 
 
     this.itemStorageService.setItems(this.items);
-    this.itemsGuardados.emit(); // 🔔 Notifica al padre que se guardaron los ítems
-
+    this.itemsGuardados.emit(); 
 
     this.mostrarModalGuardado();
 
@@ -169,7 +167,7 @@ get paginatedItems(){
   return this.items.slice(start, end)
 }
 changePage(event: Event, page: number) {
-  event.preventDefault(); // <-- Esto es lo que evita que navegue
+  event.preventDefault(); 
   if (page >= 1 && page <= this.totalPages) {
     this.currentPage = page;
   }

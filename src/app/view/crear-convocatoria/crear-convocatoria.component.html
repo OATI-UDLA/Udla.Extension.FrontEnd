@@ -29,33 +29,31 @@
         <div class="col-sm-10">
           <input id="titulo" type="text" [(ngModel)]="convocatoria.titulo"
             (ngModelChange)="convocatoria.titulo = $event ? $event.toUpperCase() : ''" class="form-control"
-            name="titulo" class="form-control" required #titulo="ngModel">
+            name="titulo" class="form-control" required #titulo="ngModel" (ngModelChange)="actualizarTooltip()">
           <div *ngIf="titulo.invalid && titulo.touched" class="text-danger"
-            style="font-size: 9px; font-family: 'Arial', sans-serif;">
+            style="font-size: 9px; font-family: 'Arial', sans-serif;" (ngModelChange)="actualizarTooltip()">
             * Campo obligatorio.
           </div>
         </div>
       </div>
       <div class="row d-flex align-items-center">
         <div class="col-auto">
-          <label for="urlResolucion" class="col-form-label input1">URL Resolución: <span class="aste">(*)</span></label>
+          <label for="urlResolucion" class="col-form-label input1" >URL Resolución: <span class="aste">(*)</span></label>
         </div>
         <div class="col-sm-7">
           <input type="text" class="form-control custom-input" [(ngModel)]="convocatoria.resolucion" name="resolucion"
-            id="urlResolucion" required #resolucion="ngModel">
+            id="urlResolucion" required #resolucion="ngModel" (ngModelChange)="actualizarTooltip()">
           <div *ngIf="resolucion.invalid && resolucion.touched" class="text-danger"
             style="font-size: 9px; font-family: 'Arial', sans-serif; margin-left: 37px; margin-top: 10px;">
             * Campo obligatorio.
           </div>
         </div>
-
-        <!-- N° Resolución -->
         <div class="col-auto ms-n2">
           <label for="numResolucion" class="col-form-label">N° Resolución: <span class="aste">(*)</span></label>
         </div>
         <div class="col-sm-5">
           <input type="text" class="form-control" id="numResolucion" [(ngModel)]="convocatoria.nResolucion"
-            name="nResolucion" required #numresolucion="ngModel">
+            name="nResolucion" required #numresolucion="ngModel" (ngModelChange)="actualizarTooltip()">
           <div *ngIf="numresolucion.invalid && numresolucion.touched" class="text-danger"
             style="font-size: 9px; font-family: 'Arial', sans-serif; margin-top: 10px;">
             * Campo obligatorio.
@@ -69,21 +67,19 @@
         {{ convocatoria.descripcion.length || 0 }}/250 caracteres
       </div>
       <textarea class="form-control textdescription1" id="descripcion" rows="4" [(ngModel)]="convocatoria.descripcion"
-        name="descripcion" required maxlength="250" #descripcion="ngModel"></textarea>
+        name="descripcion" required maxlength="250" #descripcion="ngModel" (ngModelChange)="actualizarTooltip()"></textarea>
 
       <div *ngIf="descripcion.invalid && descripcion.touched" class="text-danger"
         style="font-size: 9px; font-family: 'Arial', sans-serif; margin-left: 37px; margin-top: 10px;">
         * Campo obligatorio.
       </div>
     </div>
-
     <div class="button-container">
       <button type="button" class="btn btn-success" (click)="openModal('CrearObjetivos')" data-bs-toggle="tooltip"
         title="Aquí podrá crear o visualizar objetivos">
         Crear y Vincular Objetivos
       </button>
     </div>
-
     <div class="container mt-1">
       <div class="d-flex align-items-center pb-1" [ngClass]="{ 'border-bottom': isCollapsed }">
         <button type="button" class="text mb-0 btn btn-link text-decoration-none p-0 border-0 bg-transparent text-start"
@@ -96,7 +92,6 @@
           <span [innerHTML]="isCollapsed ? '▼' : '▲'"></span>
         </button>
       </div>
-
       <div *ngIf="objetivosSeleccionados.length > 0  && isCollapsed"
         class="border rounded mt-2 p-3 table-container expanded">
         <table class="table table-bordered table-hover">
@@ -119,14 +114,12 @@
       </div>
     </div>
     <div class="fila-lineas-modal">
-
       <div class="bloque-lineas">
         <div class="select">
           <label class="lineas">Líneas de Profundización</label>
           <button type="button" class="btn btn-success crear" data-bs-toggle="modal"
             data-bs-target="#modalCrearLinea">Crear Línea</button>
         </div>
-
         <select class="form-select selectlineas" [(ngModel)]="selectedOptionId" (change)="updateBox()"
           [ngModelOptions]="{standalone: true}">
           <option [ngValue]="null">Selección</option>
@@ -136,12 +129,11 @@
       <div class="bloque-modalidad">
         <div class="select1">
           <label class="col-sm-2 col-form-label">Modalidad:</label>
-          <select [(ngModel)]="selectedModalidad" name="modalidad" class="form-select" required>
+          <select [(ngModel)]="selectedModalidad" name="modalidad" class="form-select" style="font-size: 12px;">
             <option *ngFor="let modalidad of Modalidades" [value]="modalidad.idModalidad">
               {{ modalidad.nombre }}
             </option>
           </select>
-
         </div>
       </div>
     </div>
@@ -155,14 +147,12 @@
       <div class="d-flex align-items-center gap-5">
         <div class="input-group">
           <label for="fechaInicio" class="col-form-label">Fecha Inicio: <span class="aste">(*)</span></label>
-          <input type="date" class="form-control" id="fechaInicio"
-            [ngModel]="convocatoria.fechaInicio | date:'yyyy-MM-dd'" disabled="" (change)="calcularDuracion()"
-            name="fechaInicio" required #fechainicio="ngModel">
+          <input type="date" class="form-control" id="fechaInicio" [ngModel]="convocatoria.fechaInicio" [min]="fechaMinima"
+            (change)="calcularDuracion()" name="fechaInicio" required #fechainicio="ngModel">
           <div *ngIf="fechainicio.invalid && fechainicio.touched" class="form-text text-danger">
             La fecha de inicio es obligatoria.
           </div>
         </div>
-
         <div class="input-group">
           <label for="fechaFin" class="col-form-label">Fecha Fin: <span class="aste">(*)</span></label>
           <input type="date" class="form-control" id="fechaFin" [(ngModel)]="convocatoria.fechaFin" name="fechaFin"
@@ -172,7 +162,6 @@
             La fecha de fin es obligatoria y debe ser mayor a la fecha de inicio.
           </div>
         </div>
-
         <div class="input-group">
           <label for="duracion" class="col-form-label">Duración :</label>
           <input type="number" class="form-control" id="duracion" [(ngModel)]="convocatoria.duracion" min="1"
@@ -180,17 +169,17 @@
         </div>
       </div>
     </div>
-
     <div class="botonesfinales">
       <button type="button" class="btn btn-success" (click)="openModal('modalConfirmarSalida')">
         Volver
       </button>
-      <button type="button" class="btn btn-primary" (click)="openModal('modalConfirmarGuardado')"
-        [disabled]="formConvocatoria.invalid">
-        Guardar
-      </button>
+      <div [attr.title]="tooltipMensaje" data-bs-toggle="tooltip" data-bs-placement="top">
+        <button #btnSiguiente type="button" class="btn btn-info" [disabled]="!camposObligatoriosCompletos()"
+          (click)="verificarAsignacionItems()">
+          Siguiente
+        </button>
+      </div>
     </div>
-
     <div class="modal fade" id="modalConfirmarGuardado" tabindex="-1" aria-labelledby="modalConfirmarGuardadoLabel"
       aria-hidden="true">
       <div class="modal-dialog">
@@ -255,7 +244,6 @@
               </li>
             </ul>
           </div>
-          <!-- Pie del Modal -->
           <div class="modal-footer">
             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
             <button type="submit" class="btn btn-primary" data-bs-dismiss="modal">
@@ -266,8 +254,6 @@
       </div>
     </div>
   </form>
-
-  <!-- MODAL CREAR OBJETIVOS -->
   <div class="modal fade" id="CrearObjetivos" tabindex="-1" aria-labelledby="modalCrearLineaLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-scrollable" style="max-height: 70vh;">
       <div class="modal-content">
@@ -371,8 +357,6 @@
       </div>
     </div>
   </div>
-
-  <!-- MODAL DE CONFIRMACIÓN GENÉRICO -->
   <div class="modal fade" id="modalConfirmacionObjetivo" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
@@ -390,9 +374,6 @@
       </div>
     </div>
   </div>
-
-
-  <!-- MODAL CREAR LÍNEA -->
   <div class="modal fade" id="modalCrearLinea" tabindex="-1" aria-labelledby="modalCrearLineaLabel" aria-hidden="true">
     <div class="modal-dialog">
       <div class="modal-content">
@@ -407,7 +388,6 @@
               <button type="button" class="btn-close" (click)="seccion.alerta = ''"></button>
             </div>
           </div>
-
           <form [formGroup]="nuevaLineaForm" (ngSubmit)="crearLinea()">
             <div class="mb-3">
               <label for="nombreLinea" class="form-label">Nombre de la Línea</label>

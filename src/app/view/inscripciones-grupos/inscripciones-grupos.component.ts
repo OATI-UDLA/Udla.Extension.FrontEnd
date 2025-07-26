@@ -21,6 +21,8 @@ export class InscripcionesGruposComponent implements OnInit {
   cargando = true;
   isOpen = false;
   currentPage = 1;
+  grupoSeleccionadoId: number | null = null;
+
   itemsPerPage = 5;
   liderSeleccionado: UsuarioInterno | null = null;
   router: any;
@@ -35,6 +37,9 @@ export class InscripcionesGruposComponent implements OnInit {
   mensajePredeterminado: string = '';
   mostrarAnimacionCorreo = false;
   textoAnimacionCorreo = 'Enviando correo a los integrantes...';
+  mostrar = false;
+  tipo: 'success' | 'error' | 'warning' = 'success';
+  mensaje = '';
 
   constructor(
     private menuService: MenuService,
@@ -124,16 +129,20 @@ export class InscripcionesGruposComponent implements OnInit {
         break;
       case 'Aplazado':
         this.asuntoCorreo = `📌 Grupo aplazado: ${nombreGrupo}`;
+        this.mensajePredeterminado = '';
         break;
       case 'Rechazado':
         this.asuntoCorreo = `📌 Grupo rechazado: ${nombreGrupo}`;
+        this.mensajePredeterminado = '';
         break;
     }
   }
+
   seleccionarProyecto(grupo: GrupoInscrito) {
     this.grupoSeleccionado = grupo;
+    this.grupoSeleccionadoId = grupo.idGrupo;
+    console.log(grupo)
     this.liderSeleccionado = grupo.internos.find(i => i.esLider === true) || null;
-    const estudiantes = grupo.internos.filter(i => i.estatus === 'Estudiante');
 
     this.grupoService.obtenerObjetivosGrupo(grupo.idGrupo.toString()).subscribe({
       next: (data) => {
@@ -160,32 +169,44 @@ export class InscripcionesGruposComponent implements OnInit {
         }
       });
     }
-    estudiantes.forEach(estudiante => {
-      this.infoCoordinadorService.obtenerSemestre(estudiante.documento).subscribe({
+    console.log("casi llego a documetos unicos")
+    const documentosUnicos = new Set<string>();
+
+    this.grupos.forEach(grupo => {
+      grupo.internos.forEach(interno => {
+        documentosUnicos.add(interno.documento.toString());
+        console.log(interno.documento)
+      });
+    });
+
+    documentosUnicos.forEach(doc => {
+      console.log(documentosUnicos)
+
+      this.infoCoordinadorService.obtenerSemestre(doc).subscribe({
         next: (semestres) => {
+          console.log(semestres)
           const semestre = semestres[0];
-          if (semestre && semestre.documento) {
+          if (semestre?.documento) {
             this.semestresPorDocumento[String(semestre.documento)] = semestre.estp_semestreactual;
           }
         },
         error: (err) => {
-          console.warn(`❌ No se encontró semestre para ${estudiante.documento}`, err);
+          console.warn(`❌ No se encontró semestre para ${doc}`, err);
         }
       });
     });
-
   }
   obtenerSemestre(documento: any): number | string {
     return this.semestresPorDocumento[documento?.toString()] ?? 'N/A';
   }
 
   aceptarProyecto(grupo: GrupoInscrito) {
-    alert(`Grupo "${grupo.titulo}" aceptado.`);
+    this.mostrarAlerta('success', `Grupo "${grupo.titulo}" aceptado.`);
     this.grupoSeleccionado = null;
   }
 
   rechazarProyecto(grupo: GrupoInscrito) {
-    alert(`Grupo "${grupo.titulo}" rechazado.`);
+    this.mostrarAlerta('warning', `Grupo "${grupo.titulo}" rechazado.`);
     this.grupoSeleccionado = null;
   }
 
@@ -225,13 +246,13 @@ export class InscripcionesGruposComponent implements OnInit {
   }
   enviarCorreoYActualizarEstado() {
     if (!this.grupoSeleccionado || !this.estadoSeleccionado.trim()) {
-      alert('❌ Debe seleccionar un estado antes de enviar.');
+      this.mostrarAlerta('warning', '❌ Debe seleccionar un estado antes de enviar.');
       return;
     }
     const mensajeTextarea = (document.querySelector('.area') as HTMLTextAreaElement).value;
 
     if (!mensajeTextarea.trim()) {
-      alert('❌ Debe escribir una observación en el mensaje.');
+      this.mostrarAlerta('warning', '❌ Debe escribir una observación en el mensaje.');
       return;
     }
     const estadoGrupo: EstadoGrupo = {
@@ -264,45 +285,65 @@ export class InscripcionesGruposComponent implements OnInit {
   generarPDF() {
     const elemento = document.getElementById('contenido-pdf');
     if (!elemento) return;
+
     elemento.style.display = 'block';
+    window.scrollTo(0, 0);
+
     setTimeout(() => {
       html2canvas(elemento, {
         useCORS: true,
-        scale: 2,
-        scrollY: -window.scrollY
+        scale: 3,
+        scrollY: 0
       }).then(canvas => {
         const imgData = canvas.toDataURL('image/png');
-        const pdf = new jsPDF('p', 'mm', 'a4');
-        const imgWidth = 190;
-        const pageHeight = 250;
+        const pdf = new jsPDF('p', 'mm', 'A4');
+        const imgWidth = 180;
+        const pageHeight = 290;
         const imgHeight = (canvas.height * imgWidth) / canvas.width;
 
         let heightLeft = imgHeight;
         let position = 0;
 
-        pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+        pdf.addImage(imgData, 'PNG', 15, position, imgWidth, imgHeight);
         heightLeft -= pageHeight;
 
         while (heightLeft > 0) {
-          position = heightLeft - imgHeight;
+          position -= pageHeight;
           pdf.addPage();
-          pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+          pdf.addImage(imgData, 'PNG', 15, position, imgWidth, imgHeight);
           heightLeft -= pageHeight;
         }
-
         pdf.save(`Inscripcion_Grupo_${this.grupoSeleccionado?.titulo || 'Grupo'}.pdf`);
         elemento.style.display = 'none';
+
+        setTimeout(() => {
+          const clone = elemento.cloneNode(true) as HTMLElement;
+          elemento.replaceWith(clone);
+        }, 100);
       }).catch(err => {
         console.error("❌ Error al generar PDF:", err);
         elemento.style.display = 'none';
       });
-    }, 100);
+    }, 200);
   }
-
 
   cambiarPagina(pagina: number) {
     if (pagina >= 1 && pagina <= this.totalPages) {
       this.currentPage = pagina;
     }
   }
+  mostrarAlerta(tipo: 'success' | 'error' | 'warning', mensaje: string) {
+    this.tipo = tipo;
+    this.mensaje = mensaje;
+    this.mostrar = true;
+
+    setTimeout(() => {
+      this.mostrar = false;
+    }, 3000);
+  }
+
+  ocultar() {
+    this.mostrar = false;
+  }
+
 }

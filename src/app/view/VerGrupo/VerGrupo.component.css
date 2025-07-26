@@ -16,6 +16,13 @@
 .img {
   width: 25px;
 }
+.vinculacion-verde {
+  font-size: 12PX;
+  font-family: Arial, Helvetica, sans-serif;
+  color: green;
+  font-weight: bold;
+}
+
 .main-container.without-sidebar {
   margin-left: 3%;
   width: calc(100% - 3%);
@@ -455,7 +462,11 @@
   color: #4b0082;            
   border: 1px solid #d8d8ff;
 }
-
+.estado-proyecto{
+  background-color: #f9eeea; 
+  color: #4b0082;            
+  border: 1px solid #d8d8ff;
+}
 .Trazabilidad-Estado {
   max-height: 400px;
   overflow-y: auto;
@@ -604,7 +615,7 @@
 .solo-pdf td {
   padding: 6px;
   text-align: left;
-  border: 1px solid #ddd;
+  border: 1px solid #010101;
 }
 
 .solo-pdf th {

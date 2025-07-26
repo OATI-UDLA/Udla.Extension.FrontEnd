@@ -8,6 +8,9 @@ import { PermisosService } from 'src/app/service/Permisos.service';
 import { MenuItem } from 'src/app/model/MenuItem.model';
 import { Permisos } from 'src/app/model/Permisos.model';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { Router } from '@angular/router';
+import { ConvocatoriaCompleta } from 'src/app/model/ObtenerConvocatoria.models';
+import { ConvocatoriaService } from 'src/app/service/Convocatoria.service';
 
 @Component({
   selector: 'app-menu',
@@ -22,7 +25,6 @@ export class MenuComponent implements OnInit {
   currentYear: number = new Date().getFullYear();
 
   private readonly MOBILE_BREAKPOINT = 768;
-  router: any;
   pegE_ID: number = 0;
   nombreUsuario: string = '';
   usuarioCorreo: string = '';
@@ -33,7 +35,8 @@ export class MenuComponent implements OnInit {
   estadosSeleccionados: string = '';
 
   acordeonEstado: { [key: string]: boolean } = {};
-
+  rolUsuario: string = '';
+  rolesDelUsuario: PermisoRol[] = [];
   permisosUsuario: Permisos[] = [];
   menuFiltrado: MenuItem[] = [];
   menuCompleto: MenuItem[] = [
@@ -47,23 +50,18 @@ export class MenuComponent implements OnInit {
     },
     {
       titulo: 'Grupos',
-      permisosRequeridos: [19, 20, 21, 22],
+      permisosRequeridos: [19, 20],
       submenus: [
         { titulo: 'Inscribir Grupo', ruta: '/inscripcion-grupo', permisosRequeridos: [19] },
         { titulo: 'Ver Grupo', ruta: '/VerGrupo', permisosRequeridos: [20] },
-        { titulo: 'Editar Grupo', ruta: '/editar-grupo', permisosRequeridos: [21] },
-        { titulo: 'Eliminar Grupo', ruta: '/eliminar-grupo', permisosRequeridos: [22] },
       ]
     },
     {
       titulo: 'Proyectos',
-      permisosRequeridos: [18, 27, 28, 29, 30],
+      permisosRequeridos: [38, 30],
       submenus: [
-        { titulo: 'Inscribir Proyecto', ruta: '/inscripciones-grupos', permisosRequeridos: [18] },
-        { titulo: 'Ver Proyecto', ruta: '/ver-proyecto', permisosRequeridos: [27] },
-        { titulo: 'Editar Proyecto', ruta: '/editar-proyecto', permisosRequeridos: [28] },
-        { titulo: 'Evaluación Proyecto', ruta: '/evaluacion-proyecto', permisosRequeridos: [29] },
-        { titulo: 'Seguimiento', ruta: '/seguimiento', permisosRequeridos: [30] },
+        { titulo: 'Inscripciones Grupos', ruta: '/inscripciones-grupos', permisosRequeridos: [30] },
+        { titulo: 'Gestionar Proyecto', ruta: '/gestionar-proyecto', permisosRequeridos: [38] },
       ]
     },
     {
@@ -73,21 +71,32 @@ export class MenuComponent implements OnInit {
     },
     {
       titulo: 'Reportes',
-      ruta: '/',
-      permisosRequeridos: [],
+      ruta: '/reportes',
+      permisosRequeridos: [33],
     },
     {
       titulo: 'Configuración',
       ruta: '/Configuracion',
-      permisosRequeridos: [4],
+      permisosRequeridos: [4, 1],
     },
   ];
   configuracion = {
     aplazamientosMaximos: 1
   };
+  convocatorias: ConvocatoriaCompleta[] = [];
+  convocatoriaSeleccionada: ConvocatoriaCompleta | null = null;
+  fechaInicioEditada: string = '';
+  fechaFinEditada: string = '';
+  archivoJustificacion: File | null = null;
+  opcion: string = 'aplazar';
+  sugerencia: string = '';
+
+
   constructor(private menuService: MenuService, private usuarioService: UsuarioService,
     private permisosService: PermisosService,
-    private modalService: NgbModal
+    private modalService: NgbModal,
+    private router: Router,
+    private convocatoriaService: ConvocatoriaService
   ) { }
   login() {
     const credentials: LoginRequest = {
@@ -98,25 +107,48 @@ export class MenuComponent implements OnInit {
     this.usuarioService.loginUsuario(credentials).subscribe({
       next: (response) => {
         this.pegE_ID = response.usuario.pegE_ID;
-        this.cargarRolesDelUsuario();
-
         this.nombreUsuario = response.usuario.nombre;
         this.usuarioTelefono = response.usuario.telefono;
         this.usuarioDocumento = response.usuario.documento;
-        this.estadosDisponibles = response.usuario.estatus.map(e => e.estatus);
-        this.estadosSeleccionados = this.estadosDisponibles[0];
 
         localStorage.setItem('pege_id', this.pegE_ID.toString());
         localStorage.setItem('documento', this.usuarioDocumento);
         localStorage.setItem('nombre', this.nombreUsuario);
+
+        this.permisosService.ObtenerPermisoRolUsuario(this.pegE_ID).subscribe({
+          next: (data) => {
+            this.rolesDelUsuario = data;
+            this.estadosDisponibles = data.map(r => r.nombreRol);
+            this.estadosSeleccionados = this.estadosDisponibles[0];
+            this.onRolSeleccionado();
+          },
+          error: (err) => {
+            console.error('Error al obtener los permisos:', err);
+          }
+        });
       },
       error: (error) => {
         console.error('Error al iniciar sesión:', error);
       }
     });
   }
-  abrirConfiguracion(modalRef: any) {
-    this.modalService.open(modalRef, { centered: true, size: 'sm' });
+  onRolSeleccionado(): void {
+    const rolSeleccionado = this.rolesDelUsuario.find(r => r.nombreRol === this.estadosSeleccionados);
+    if (rolSeleccionado) {
+      this.rolUsuario = rolSeleccionado.nombreRol;
+      this.permisosUsuario = rolSeleccionado.permisos;
+      this.permisosService.actualizarPermisos(this.permisosUsuario);
+      this.filtrarMenuPorPermisos();
+      this.router.navigate(['/principal']);
+
+    }
+  }
+    abrirConfiguracion(modalRef: any) {
+      this.modalService.open(modalRef, { centered: true, windowClass: 'modal-expandido' });
+    }
+
+  tienePermiso(id: number): boolean {
+    return this.permisosUsuario.some(p => p.idPermiso === id);
   }
 
   ngAfterViewInit(): void {
@@ -137,6 +169,10 @@ export class MenuComponent implements OnInit {
     }
     this.login();
     this.actualizarClasesBody();
+    this.convocatoriaService.obtenerConvocatorias().subscribe({
+      next: (data) => this.convocatorias = data,
+      error: (err) => console.error('Error al cargar convocatorias', err)
+    });
   }
   @HostListener('window:resize')
   onResize() {
@@ -205,7 +241,14 @@ export class MenuComponent implements OnInit {
   cargarRolesDelUsuario() {
     this.permisosService.ObtenerPermisoRolUsuario(this.pegE_ID).subscribe({
       next: (data) => {
-        this.permisosUsuario = data.flatMap(rol => rol.permisos);
+        this.permisosUsuario = data.flatMap(rol => rol.permisos)
+          .filter(p => !!p && p.idPermiso !== null);
+
+        this.permisosService.actualizarPermisos(this.permisosUsuario);
+
+        const primerRol = data[0]?.nombreRol || 'SinRol';
+        this.rolUsuario = primerRol;
+
         this.filtrarMenuPorPermisos();
       },
       error: (err) => {
@@ -219,8 +262,11 @@ export class MenuComponent implements OnInit {
   filtrarMenuPorPermisos() {
     if (!this.permisosUsuario || this.permisosUsuario.length === 0) {
       this.menuFiltrado = [];
+
+      this.router.navigate(['/principal']);
       return;
     }
+
     const permisosSet = new Set(this.permisosUsuario.map(p => p.idPermiso));
 
     this.menuFiltrado = this.menuCompleto
@@ -237,13 +283,47 @@ export class MenuComponent implements OnInit {
             submenus: submenusFiltrados
           };
         }
-
         return null;
       })
       .filter(menu => menu !== null) as MenuItem[];
+
+    if (this.menuFiltrado.length === 0) {
+      this.router.navigate(['/principal']);
+    }
+  }
+  toggleDynamicAccordion(titulo: string) {
+    this.acordeonEstado[titulo] = !this.acordeonEstado[titulo];
+    Object.keys(this.acordeonEstado).forEach(key => {
+      if (key !== titulo) {
+        this.acordeonEstado[key] = false;
+      }
+    });
+  }
+  isAccordionOpen(titulo: string): boolean {
+    return this.acordeonEstado[titulo] === true;
+  }
+  activarEdicion(): void {
+    if (this.convocatoriaSeleccionada) {
+      this.fechaInicioEditada = this.convocatoriaSeleccionada.fechaInicio.split('T')[0];
+      this.fechaFinEditada = this.convocatoriaSeleccionada.fechaFin.split('T')[0];
+    }
+  }
+  cargarArchivoJustificacion(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    this.archivoJustificacion = input?.files?.[0] || null;
+  }
+  guardarCambios(): void {
+    if (!this.convocatoriaSeleccionada || !this.fechaInicioEditada || !this.fechaFinEditada) return;
+
+    const formData = new FormData();
+    formData.append('idConvocatoria', this.convocatoriaSeleccionada.idConvocatoria.toString());
+    formData.append('fechaInicio', this.fechaInicioEditada);
+    formData.append('fechaFin', this.fechaFinEditada);
+    if (this.archivoJustificacion) {
+      formData.append('anexo', this.archivoJustificacion);
+    }
+
+
   }
 
-  isAccordionOpen(menuTitulo: string): boolean {
-    return this.acordeonEstado[menuTitulo] === true;
-  }
 }

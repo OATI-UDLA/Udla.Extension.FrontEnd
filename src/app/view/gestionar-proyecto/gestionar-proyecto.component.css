@@ -74,26 +74,41 @@ h5 {
 
 .accordion-button {
   font-size: 12px;
-  padding: 8px 12px;
-  height: 40px;
-  line-height: 1.2;
 }
 
 .accordion-item {
   border: 1px solid #ddd;
 }
 
-.accordion-body {
-  max-height: 250px;
-  overflow-y: auto;
-  padding: 15px;
-  border: 1px solid #ddd;
-  border-radius: 4px;
+.accordion {
+  max-width: 100% !important;
 }
 
-.accordion {
-  max-width: 99%;
-  margin: 20px;
+.accordion-body {
+  max-height: unset !important;
+  overflow: unset !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+}
+.nav-tabs-full {
+  width: 100%;
+  display: flex;
+}
+.nav-tabs {
+  font-size: var(--tamano-texto-base);
+  font-family: var(--fuente-general);
+}
+.nav-tabs .nav-link.active {
+  background-color: rgb(4, 105, 176) !important;
+  border: none !important;
+  color: white !important;
+  border-top-left-radius: 7px !important;
+}
+.nav-tabs .nav-link.disabled {
+  opacity: 0.5;
+  pointer-events: none;
+  cursor: not-allowed;
 }
 .card-body {
   padding: 10px;
@@ -126,9 +141,21 @@ h5 {
   background: white;
   border: 1px solid #dee2e6;
   border-top: none;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 }
-
+.semana-cuadro {
+  width: 28px;
+  height: 28px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+  background-color: #fff;
+}
+.semana-cuadro.activa {
+  background-color: #8fc3fe;
+  border-color: #4c95fc;
+}
 .label-title {
   font-weight: bold;
 }
@@ -229,4 +256,79 @@ th {
 .celda-crono.activa {
   background-color: #e0f77b;
   border-color: #def86c;
+}
+#listaObjetivos .list-group-item {
+  background-color: #ffffff;
+  border: 1px solid #dee2e6;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+#listaObjetivos .objetivo-item {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+}
+
+#listaObjetivos .objetivo-item .text-secondary {
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+#listaObjetivos .eliminar-btn {
+  border: none;
+  background: none;
+  color: #dc3545;
+  transition: color 0.2s ease;
+}
+
+#listaObjetivos .eliminar-btn:hover {
+  color: #a71d2a;
+  cursor: pointer;
+}
+.semana-cuadro.ocupada {
+  background-color: #f0f0f0;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+.custom-alert {
+  position: fixed;
+  top: 80px;
+  right: 20px;
+  z-index: 1050;
+  max-width: 400px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  animation: fadeInRight 0.5s ease;
+}
+.text-verde {
+  color: rgb(2, 92, 17);
+  font-weight: bold;
+}
+
+.text-rojo {
+  color: red;
+  font-weight: bold;
+}
+
+#listaBibliografia {
+  margin-top: 10px;
+}
+.badge {
+  font-size: 13px;
+  padding: 6px;
+}
+@keyframes fadeInRight {
+  from {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }

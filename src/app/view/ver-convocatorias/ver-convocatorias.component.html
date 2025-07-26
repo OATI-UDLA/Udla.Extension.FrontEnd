@@ -63,7 +63,7 @@
       </p>
     </div>
     <div class="card-links">
-      <a *ngIf="calcularEstado(convocatoria) === 'Activa'" routerLink="/inscripcion-proyecto"
+      <a *ngIf="tienePermiso(18) && calcularEstado(convocatoria) === 'Activa'" routerLink="/gestionar-proyecto"
         routerLinkActive="router-link-active">
         Inscribir Proyecto
       </a>

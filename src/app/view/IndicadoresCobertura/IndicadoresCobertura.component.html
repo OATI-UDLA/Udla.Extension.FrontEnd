@@ -78,3 +78,13 @@
     </div>
   </div>
 </div>
+<div *ngIf="mostrarModalConfirmacion" class="modal-confirmacion-overlay">
+  <div class="modal-confirmacion">
+    <h3>¿Estás seguro?</h3>
+    <p>{{ mensajeConfirmacion }}</p>
+    <div class="modal-confirmacion-botones">
+      <button class="btn-cancelar" (click)="cancelarConfirmacion()">Cancelar</button>
+      <button class="btn-confirmar" (click)="confirmarEliminacion()">Sí, eliminar</button>
+    </div>
+  </div>
+</div>

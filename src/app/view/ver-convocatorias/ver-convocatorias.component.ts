@@ -2,6 +2,8 @@ import { Component, OnInit } from '@angular/core';
 import { MenuService } from 'src/app/service/menu.service';
 import { ConvocatoriaService } from 'src/app/service/Convocatoria.service';
 import { ConvocatoriaCompleta } from 'src/app/model/ObtenerConvocatoria.models';
+import { Permisos } from 'src/app/model/Permisos.model';
+import { PermisosService } from 'src/app/service/Permisos.service';
 
 @Component({
   selector: 'app-ver-convocatorias',
@@ -21,10 +23,13 @@ export class VerConvocatoriasComponent implements OnInit {
   ordenSeleccionado: 'asc' | 'desc' = 'desc';
   convocatoriasMostradas: ConvocatoriaCompleta[] = [];
   totalPages1: number = 0;
+  permisosUsuario: Permisos[] = [];
+  rolUsuario: string = '';
 
   constructor(
     private menuService: MenuService,
-    private convocatoriaService: ConvocatoriaService
+    private convocatoriaService: ConvocatoriaService,
+    private permisosService: PermisosService
   ) { }
 
   ngOnInit() {
@@ -32,13 +37,17 @@ export class VerConvocatoriasComponent implements OnInit {
     this.filtroSeleccionado = (savedFilter === 'todos') ? 'todos' : 'activos';
 
     const savedPage = localStorage.getItem('paginaActual');
-
     this.currentPage = savedPage ? parseInt(savedPage) : 1;
+
+    this.permisosService.permisos$.subscribe(permisos => {
+      this.permisosUsuario = permisos;
+    });
 
     this.menuService.isSidebarReduced$.subscribe((isReduced) => {
       this.isSidebarReduced = isReduced;
-    });
+      this.rolUsuario = localStorage.getItem('rol') || '';
 
+    });
     this.cargarConvocatorias();
     setInterval(() => {
       const fechaActual = new Date();
@@ -50,9 +59,9 @@ export class VerConvocatoriasComponent implements OnInit {
           : 'Inactiva';
       });
       this.actualizarVista();
-      console.log('Convocatorias actualizadas');
     }, 60000);
   }
+
   cargarConvocatorias(): void {
     this.convocatoriaService.obtenerConvocatorias().subscribe(
       (data: ConvocatoriaCompleta[]) => {
@@ -109,8 +118,6 @@ export class VerConvocatoriasComponent implements OnInit {
     this.convocatoriaService.convocatoriaSeleccionada = convocatoria;
     this.router.navigate(['/ver-convocatoria']);
   }
-
-
   formatearFecha(fecha: any): string {
     const date = new Date(fecha);
     return !isNaN(date.getTime()) ? date.toLocaleDateString('es-CO') : 'No disponible';
@@ -195,4 +202,9 @@ export class VerConvocatoriasComponent implements OnInit {
   toggleFiltroOrden() {
     this.mostrarOpcionesOrden = !this.mostrarOpcionesOrden;
   }
+
+  tienePermiso(id: number): boolean {
+    return this.permisosUsuario.some(p => p.idPermiso === id);
+  }
+
 }

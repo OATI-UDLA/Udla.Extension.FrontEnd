@@ -18,4 +18,8 @@ export class ClaeService {
   obtenerClase(): Observable<any[]> {
     return this.http.get<any[]>(`${this.apiUrl}/obtener`);
   }
+  eliminarClase(idClase: number): Observable<any> {
+  return this.http.delete(`${this.apiUrl}/EliminarClase/${idClase}`);
+}
+
 }

@@ -1,4 +1,4 @@
 export interface Linea {
-  idLineLinea: number | string;
+  idLineaProfundizacion: number | string;
   nombre: string;
 }

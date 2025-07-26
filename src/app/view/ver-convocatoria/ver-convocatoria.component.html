@@ -149,9 +149,11 @@
 
       <div class="botonesfinales mt-4">
         <button type="button" class="btn btn-secondary" [routerLink]="['/ver-convocatorias']">Volver</button>
-        <button type="button" class="btn btn-primary" [routerLink]="['/gestionar-proyecto']"
+        <button type="button" *ngIf="tienePermiso(18)" class="btn btn-primary" [routerLink]="['/gestionar-proyecto']"
           [disabled]="!puedeInscribir(convocatoria)">
-          Inscribir Proyecto </button>
+          Inscribir Proyecto
+        </button>
+
       </div>
     </div>
   </div>

@@ -36,7 +36,6 @@ export class InscripcionGrupoComponent implements OnInit {
   usuarioSeleccionado: any = null;
 
   infoUsuarioSeleccionado: any = null;
-  integrantes: InformacionUsuario[] = [];
   fueEdicion: boolean = false;
   esBorrador: boolean = false;
 
@@ -44,6 +43,17 @@ export class InscripcionGrupoComponent implements OnInit {
 
   private busquedaSubject = new Subject<string>();
   enviando: boolean = false;
+
+  vinculacionesPendientes: InformacionUsuario[] = [];
+  documentoPendiente: string = '';
+  mostrarSelectorVinculacion: boolean = false;
+  integrantes: (InformacionUsuario & {
+    vinculaciones?: InformacionUsuario[],
+    vinculacionSeleccionada?: InformacionUsuario
+  })[] = [];
+  alertaVisible: boolean = false;
+  alertaMensaje: string = '';
+  alertaColor: 'success' | 'danger' | 'warning' = 'success';
 
   constructor(private menuService: MenuService,
     private AreaTrabajoService: AreaTrabajoService,
@@ -85,6 +95,7 @@ export class InscripcionGrupoComponent implements OnInit {
 
       if (state?.grupoEditado) {
         this.modoEdicion = true;
+
         const grupo = state.grupoEditado;
 
         this.tituloGrupo = grupo.titulo;
@@ -94,18 +105,28 @@ export class InscripcionGrupoComponent implements OnInit {
         if (area) {
           this.selectedAreaTrabajo = area.idAreaTrabajo;
         }
+        this.integrantes = grupo.internos.map(usuario => {
+          const tipoVinculacion = usuario.tipoVinculacion ?? usuario.estatus ?? 'EXTERNO';
 
-        this.integrantes = grupo.internos.map(usuario => ({
-          pege_id: usuario.pege_id,
-          documento: usuario.documento,
-          nombres: usuario.nombres,
-          apellidos: usuario.apellidos,
-          dependencia: usuario.dependencia ?? 'N/A',
-          eps: usuario.eps ?? 'N/A',
-          estatus: usuario.estatus ?? 'EXTERNO',
-          programa: usuario.programa ?? 'N/A'
-        }));
+          const vinc: InformacionUsuario = {
+            pege_id: usuario.pege_id,
+            documento: usuario.documento,
+            nombres: usuario.nombres,
+            apellidos: usuario.apellidos,
+            dependencia: usuario.dependencia ?? 'N/A',
+            eps: usuario.eps ?? 'N/A',
+            programa: usuario.programa ?? 'N/A',
+            estatus: tipoVinculacion,
+            tipoVinculacion: tipoVinculacion,
+            esLider: usuario.esLider ?? false
+          };
 
+          return {
+            ...vinc,
+            vinculaciones: [vinc],
+            vinculacionSeleccionada: vinc
+          };
+        });
         if (grupo.externos && grupo.externos.length > 0) {
           grupo.externos.forEach((externo: any) => {
             this.agregarIntegranteExterno(externo);
@@ -138,13 +159,14 @@ export class InscripcionGrupoComponent implements OnInit {
       integrante.programa = 'N/A';
     }
 
-    const yaExiste = this.integrantes.some(i => i.documento === integrante.documento);
+    const yaExiste = this.integrantes.some(i => String(i.documento) === String(integrante.documento));
     if (!yaExiste) {
       integrante.pege_id = this.contadorExterno--;
       this.integrantes.push(integrante);
+    } else {
+      console.warn('🚫 Ya existe el documento:', integrante.documento);
     }
   }
-
   openModalVolver() {
     const modalElement = document.getElementById('modalConfirmarSalida');
     if (modalElement) {
@@ -208,15 +230,17 @@ export class InscripcionGrupoComponent implements OnInit {
     }
     const grupo: InscripcionGrupo = {
       titulo: this.tituloGrupo,
-      idAreaTrabajo: this.selectedAreaTrabajo!,
+      idAreaTrabajo: Number(this.selectedAreaTrabajo),
       integrantes: this.integrantes.map(i => ({
         pege_id: i.pege_id ?? -1,
         documento: String(i.documento),
+        tipoVinculacion: i.vinculacionSeleccionada ? i.vinculacionSeleccionada.estatus : i.estatus,
         nombreCompleto: `${i.nombres} ${i.apellidos}`.trim(),
         esLider: i.pege_id == pegeIdLider
       })),
       objetivos: this.objetivosSeleccionados
     };
+
     this.fueEdicion = this.modoEdicion && !!this.idGrupo;
 
     const accionGuardar: Observable<any> = this.fueEdicion
@@ -308,18 +332,82 @@ export class InscripcionGrupoComponent implements OnInit {
 
     this.usuariosService.InformacionUsuario(this.usuarioSeleccionado.documentoIdentidad).subscribe({
       next: (data) => {
-        const info = data[0];
-        const yaExiste = this.integrantes.some(i => i.documento === info.documento);
-        if (!yaExiste) {
-          this.integrantes.push(info);
-          this.usuarioSeleccionado = null;
-          this.busquedaUsuario = '';
+        console.log('📦 Resultado de InformacionUsuario:', data);
+        if (!Array.isArray(data) || data.length === 0) {
+          console.warn('📛 Usuario no encontrado o respuesta no válida:', data);
+          this.mostrarAlerta('❌ No se encontró información para el documento.', 'danger');
+          return;
         }
+
+        data.forEach(d => {
+          if (d.tipoVinculacion && !d.estatus) {
+            d.estatus = d.tipoVinculacion;
+          }
+        });
+        const info = data[0];
+
+        if (!info || !info.documento) {
+          console.warn('❌ Información del usuario incompleta:', info);
+          this.mostrarAlerta('Información del usuario incompleta', 'warning');
+          return;
+        }
+        const yaExiste = this.integrantes.some(i => i.documento === data[0].documento);
+        if (yaExiste) {
+          this.mostrarAlerta('⚠️ El usuario ya fue agregado', 'warning');
+          return;
+        }
+
+        if (data.length > 1) {
+          const noEgresados = data.filter(d => d.estatus !== 'Egresado');
+          const registrosFiltrados = noEgresados.length > 0 ? noEgresados : data;
+
+          const prioridad = ['Docente', 'Administrativo', 'Estudiante', 'Egresado'];
+          const ordenado = registrosFiltrados.sort((a, b) =>
+            prioridad.indexOf(a.estatus) - prioridad.indexOf(b.estatus)
+          );
+
+          this.integrantes.push({
+            ...ordenado[0], 
+            vinculaciones: registrosFiltrados,
+            vinculacionSeleccionada: ordenado[0]
+          });
+        }
+        else {
+          this.integrantes.push({
+            ...data[0],
+            vinculaciones: [data[0]],
+            vinculacionSeleccionada: data[0]
+          });
+        }
+        this.usuarioSeleccionado = null;
+        this.busquedaUsuario = '';
       },
       error: (err) => {
         console.error('Error al consultar información del usuario:', err);
+        this.mostrarAlerta('❌ Error al obtener la información del usuario', 'danger');
       }
     });
+  }
+
+  actualizarVinculacion(integrante: any) {
+    const v = integrante.vinculacionSeleccionada;
+    if (v) {
+      integrante.estatus = v.estatus;
+      integrante.programa = v.programa;
+      integrante.dependencia = v.dependencia;
+      integrante.eps = v.eps;
+    }
+  }
+
+  SalirSinGuardar() {
+    const modals = document.querySelectorAll('.modal.show');
+    modals.forEach((modalEl: any) => {
+      const modalInstance = bootstrap.Modal.getInstance(modalEl);
+      modalInstance?.hide();
+    });
+    const backdrops = document.querySelectorAll('.modal-backdrop');
+    backdrops.forEach((el) => el.remove());
+    this.router.navigate(['/principal']);
   }
 
   guardarComoBorrador() {
@@ -330,10 +418,11 @@ export class InscripcionGrupoComponent implements OnInit {
 
     const grupo: InscripcionGrupo = {
       titulo: this.tituloGrupo || '(sin título)',
-      idAreaTrabajo: this.selectedAreaTrabajo ?? null,
+      idAreaTrabajo: Number(this.selectedAreaTrabajo),
       integrantes: this.integrantes.map(i => ({
         pege_id: i.pege_id ?? -1,
         documento: String(i.documento),
+        tipoVinculacion: i.vinculacionSeleccionada ? i.vinculacionSeleccionada.estatus : i.estatus,
         nombreCompleto: `${i.nombres} ${i.apellidos}`.trim(),
         esLider: false
       })),
@@ -345,6 +434,10 @@ export class InscripcionGrupoComponent implements OnInit {
       next: (res) => {
         if (res.success) {
           this.estadoGuardado = 'exito';
+          this.limpiarCampos();
+          setTimeout(() => {
+            this.router.navigate(['/VerGrupo']);
+          }, 1500);
         } else {
           console.error('Error lógico al guardar borrador:', res.message);
           this.estadoGuardado = 'error';
@@ -361,7 +454,17 @@ export class InscripcionGrupoComponent implements OnInit {
     });
   }
   eliminarIntegrante(documento: string): void {
-    this.integrantes = this.integrantes.filter(i => i.documento !== documento);
+    this.integrantes = this.integrantes.filter(i => String(i.documento) !== String(documento));
+    const modal = bootstrap.Modal.getInstance(document.getElementById('modalIntegranteExterno'));
+    modal?.hide();
   }
-
+  mostrarAlerta(mensaje: string, tipo: 'success' | 'danger' | 'warning' = 'success') {
+    this.alertaMensaje = mensaje;
+    this.alertaColor = tipo;
+    this.alertaVisible = true;
+    setTimeout(() => {
+      this.alertaVisible = false;
+      this.alertaMensaje = '';
+    }, 3000);
+  }
 }

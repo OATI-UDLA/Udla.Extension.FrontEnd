@@ -1,26 +1,33 @@
 <div class="main-container" [ngClass]="{'with-sidebar': !isSidebarReduced,'without-sidebar': isSidebarReduced}">
-
   <ul class="nav nav-tabs">
-    <li class="nav-item">
-      <a class="nav-link active" data-bs-toggle="tab" href="#content1">Inscripción</a>
+    <li class="nav-item" *ngIf="tienePermiso(18)">
+      <a class="nav-link" [class.active]="primeraPestanaActiva === 'content1'"
+        (click)="primeraPestanaActiva = 'content1'">
+        Inscripción
+      </a>
     </li>
-    <li class="nav-item">
-      <a class="nav-link" data-bs-toggle="tab" href="#content2">Proyectos</a>
+    <li class="nav-item" *ngIf="tienePermiso(27)">
+      <a class="nav-link" [class.active]="primeraPestanaActiva === 'content2'"
+        (click)="primeraPestanaActiva = 'content2'">
+        Proyectos
+      </a>
     </li>
-    <li class="nav-item">
-      <a class="nav-link" data-bs-toggle="tab" href="#content3">Evaluación</a>
-    </li>
-    <li class="nav-item">
-      <a class="nav-link" data-bs-toggle="tab" href="#content4">Seguimiento</a>
+    <li class="nav-item" *ngIf="tienePermiso(29)">
+      <a class="nav-link" [class.active]="primeraPestanaActiva === 'content3'"
+        (click)="primeraPestanaActiva = 'content3'">
+        Evaluación
+      </a>
     </li>
   </ul>
   <div class="tab-content">
-    <div class="tab-pane fade show active" id="content1">
+    <div class="tab-pane fade" [class.show]="primeraPestanaActiva === 'content1'"
+      [class.active]="primeraPestanaActiva === 'content1'" *ngIf="tienePermiso(18)">
       <div class="row mb-3 align-items-center p-3">
         <div class="col-md-6 d-flex align-items-center">
           <label for="convocatoria" class="form-label me-2 mb-0" style="min-width: 120px;">Convocatoria:</label>
           <select class="form-select" id="convocatoria" name="convocatoria" [(ngModel)]="convocatoriaSeleccionada">
             <option [ngValue]="null" disabled>Seleccione una Convocatoria</option>
+            <option [ngValue]="null">Sin convocatoria</option>
             <option *ngFor="let convocatoria of convocatorias" [ngValue]="convocatoria.idConvocatoria">
               {{ convocatoria.titulo }}
             </option>
@@ -37,54 +44,54 @@
           </select>
         </div>
       </div>
-      <div class="accordion" id="accordionProyecto" *ngIf="grupoSeleccionado && convocatoriaSeleccionada">
-        <div class="accordion-item">
-          <div class="accordion-header" (click)="toggleAccordion(0)">
-            <h2 class="accordion-header">
-              <button class="accordion-button" type="button" data-bs-toggle="collapse"
-                data-bs-target="#collapseInscripcion"
-                [ngClass]="isCollapsed[0] ? 'acordeon-abierto' : 'acordeon-cerrado'">
-                <img src="https://cdn-icons-png.flaticon.com/512/32/32175.png" class="me-2" />
-                Información general
-              </button>
-            </h2>
-          </div>
-          <div id="collapseInscripcion" *ngIf="isCollapsed[0]" class="accordion-body">
-            <div class="mb-3 d-flex align-items-center">
-              <label for="nombreProyecto" class="form-label me-2">Nombre del proyecto:
-                <span class="text-danger">*</span></label>
-              <input type="text" class="form-control" id="nombreProyecto"
-                placeholder="Digite el nombre de su propuesta" />
-            </div>
-            <div class="d-flex gap-3 mb-3">
-              <div class="d-flex align-items-center flex-grow-1">
-                <label for="grupoExtension" class="form-label me-2 flex-shrink-0" style="white-space: nowrap;">
-                  Nombre del grupo de extensión: <span class="text-danger">*</span>
-                </label>
-                <input type="text" class="form-control" id="grupoExtension" [value]="grupoActual?.titulo || ''"
-                  readonly />
+      <div class="accordion" id="accordionProyecto" *ngIf="grupoSeleccionado">
+        <ul class="nav nav-tabs mt-2"
+          style="background-color: rgb(21, 127, 204); font-size: 10px; font-family: Arial, sans-serif;">
+          <li class="nav-item" *ngFor="let pestana of pestanas">
+            <a class="nav-link text-white" [class.active]="subPestanaActiva === pestana"
+              [class.disabled]="!pestanasHabilitadas[pestana]"
+              (click)="pestanasHabilitadas[pestana] && (subPestanaActiva = pestana)">
+              {{ traducirPestana(pestana) }}
+            </a>
+          </li>
+        </ul>
+        <div class="tab-content p-3 border border-top-0 rounded-bottom">
+          <div class="tab-pane fade" [class.show]="subPestanaActiva === 'infoGeneral'"
+            [class.active]="subPestanaActiva === 'infoGeneral'">
+            <div id="collapseInscripcion" class="accordion-body">
+              <div class="mb-3 d-flex align-items-center">
+                <label for="nombreProyecto" class="form-label me-2">Nombre del proyecto:
+                  <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="nombreProyecto" [(ngModel)]="nombreProyecto"
+                  name="nombreProyecto" placeholder="Digite el nombre de su propuesta" />
               </div>
-
-              <div class="d-flex align-items-center flex-grow-1">
-                <label for="duracionPropuesta" class="form-label me-2 flex-shrink-0"
-                  style="width: 200px; white-space: nowrap;">
-                  Duración estimada: <span class="text-danger">*</span>
-                </label>
-                <div class="flex-grow-1">
-                  <input type="number" class="form-control" id="duracionPropuesta" />
-                  <small class="text-muted d-block">Meses</small>
+              <div class="d-flex gap-3 mb-3">
+                <div class="d-flex align-items-center flex-grow-1">
+                  <label for="grupoExtension" class="form-label me-2 flex-shrink-0" style="white-space: nowrap;">
+                    Nombre del grupo de extensión: <span class="text-danger">*</span>
+                  </label>
+                  <input type="text" class="form-control" id="grupoExtension" [value]="grupoActual?.titulo || ''"
+                    readonly />
+                </div>
+                <div class="d-flex align-items-center flex-grow-1">
+                  <label for="duracionPropuesta" class="form-label me-2 flex-shrink-0"
+                    style="width: 200px; white-space: nowrap;">
+                    Duración estimada: <span class="text-danger">*</span>
+                  </label>
+                  <div class="flex-grow-1">
+                    <input type="number" class="form-control" id="duracionPropuesta" [(ngModel)]="duracion"
+                      name="duracion" (input)="calcularFechaFin()" />
+                  </div>
                 </div>
               </div>
-            </div>
-            <hr />
-            <h5>
-              <img src="https://cdn-icons-png.flaticon.com/128/681/681443.png" class="me-2" />
-              Integrantes
-            </h5>
-            <div class="card">
+              <hr />
+              <h5>
+                <img src="https://cdn-icons-png.flaticon.com/128/681/681443.png" class="me-2" />
+                Integrantes
+              </h5>
               <div class="card-body">
                 <div class="table-responsive">
-                  <table class="table table-bordered">
+                  <table class="table table-bordered" style="font-size: 11px;">
                     <thead class="table-light">
                       <tr>
                         <th>Identificación</th>
@@ -97,28 +104,32 @@
                       <tr *ngFor="let integrante of integrantesGrupo">
                         <td>{{ integrante.documento }}</td>
                         <td>{{ integrante.nombreCompleto }}</td>
-                        <td>{{ integrante.vinculacion }}</td>
+                        <td class="text-verde">{{ integrante.vinculacion }}</td>
                         <td>
                           <ng-container *ngIf="integrante.vinculacion !== 'Externo'; else externo">
-                            {{ obtenerSemestre(integrante.documento) }}
+                            <span>
+                              {{ obtenerSemestre(integrante.documento) }}
+                            </span>
                           </ng-container>
-                          <ng-template #externo> - </ng-template>
+                          <ng-template #externo>
+                            <span class="text-rojo">
+                              N/A
+                            </span>
+                          </ng-template>
                         </td>
                       </tr>
                     </tbody>
                   </table>
                 </div>
               </div>
-            </div>
-            <hr />
-            <h5>
-              <img src="https://cdn-icons-png.flaticon.com/128/5351/5351056.png" width="30" class="me-2" />
-              Facultad, Programa, departamento o unidad de apoyo responsable
-            </h5>
-            <div class="card">
+              <hr />
+              <h5>
+                <img src="https://cdn-icons-png.flaticon.com/128/5351/5351056.png" width="30" class="me-2" />
+                Facultad, Programa, departamento o unidad de apoyo responsable
+              </h5>
               <div class="card-body">
                 <div class="table-responsive">
-                  <table class="table table-bordered">
+                  <table class="table table-bordered" style="font-size: 11px;">
                     <thead class="table-light">
                       <tr>
                         <th>Dependencia</th>
@@ -137,315 +148,310 @@
                   <small class="text-muted">*Docente, Estudiante, Administrativo, Graduado</small>
                 </div>
               </div>
-            </div>
-            <hr />
-            <h5>
-              <img src="https://cdn-icons-png.flaticon.com/128/3564/3564797.png" width="30" class="me-2" />
-              Duración
-            </h5>
-            <div class="card">
-              <div class="card-body">
-                <div class="mb-3 d-flex align-items-center gap-3">
-                  <div class="d-flex align-items-center">
-                    <label for="fechainicio" class="form-label me-2">Fecha Inicio:
-                      <span class="text-danger">*</span></label>
-                    <input type="date" class="form-control" id="fechainicio" />
-                  </div>
-                  <div class="d-flex align-items-center">
-                    <label for="fechafin" class="form-label me-2">Fecha Culminación:
-                      <span class="text-danger">*</span></label>
-                    <input type="date" class="form-control" id="fechafin" />
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <!--Acordeon número 2-->
-        <div class="accordion-item">
-          <div class="accordion-header" (click)="toggleAccordion(1)">
-            <h2 class="accordion-header">
-              <button class="accordion-button collapsed"
-                [ngClass]="isCollapsed[1] ? 'acordeon-abierto' : 'acordeon-cerrado'" type="button"
-                data-bs-toggle="collapse" data-bs-target="#collapseInscripcion2">
-                <img src="https://cdn-icons-png.flaticon.com/128/4288/4288211.png" width="30" class="me-2">
-                Descripción
-              </button>
-            </h2>
-          </div>
-          <div id="collapseInscripcion1" *ngIf="isCollapsed[1]" class="accordion-body">
-            <div class="accordion-body">
-              <div class="mb-3">
-                <label for="planteamiento" class="form-label">Planteamiento del problema (Máximo una cuartilla):</label>
-                <textarea class="form-control" id="planteamiento" rows="3"
-                  placeholder="Describa el problema a tratar"></textarea>
-              </div>
-
-              <div class="mb-3">
-                <label for="justificacion" class="form-label">Justificación (Máximo una cuartilla):</label>
-                <textarea class="form-control" id="justificacion" rows="3"
-                  placeholder="Explique la justificación del proyecto"></textarea>
-              </div>
-
-              <div class="mb-3">
-                <label class="form-label">Objetivos:</label>
-                <div class="mb-2">
-                  <label for="objetivoGeneral" class="form-label">1. General:</label>
-                  <textarea class="form-control" id="objetivoGeneral" rows="2"
-                    placeholder="Objetivo general"></textarea>
-                </div>
-                <div class="mb-3">
-                  <label for="objetivoEspecifico" class="form-label">2. Específicos:</label>
-                  <div class="d-flex">
-                    <input type="text" class="form-control me-2" id="objetivoEspecifico"
-                      placeholder="Ingrese un objetivo específico">
-                    <button class="btn btn-primary" type="button" onclick="agregarObjetivo()">Agregar</button>
-                  </div>
-                </div>
-                <ul class="list-group mt-2" id="listaObjetivos"></ul>
-              </div>
-              <div class="mb-3">
-                <label for="poblacion" class="form-label">Población a la cual va dirigido:</label>
-                <textarea class="form-control" id="poblacion" rows="3"
-                  placeholder="Indique la población objetivo"></textarea>
-              </div>
-              <label for="poblacion" class="form-label"><strong>Indicadores de cobertura</strong></label>
-              <div class="container">
-                <div class="row">
-                  <div class="col-md-6 mb-3">
-                    <table class="table table-bordered table-sm text-center">
-                      <thead>
-                        <tr>
-                          <th colspan="4"><strong>Áreas de trabajo</strong> (Seleccione)</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr *ngFor="let par of dividirEnPares(areasTrabajo)">
-                          <td *ngIf="par[0]">{{ par[0].nombre }}</td>
-                          <td *ngIf="par[0]">
-                            <input type="checkbox" [checked]="areasSeleccionadas.includes(par[0].idAreaTrabajo)"
-                              (change)="toggleSeleccion(par[0].idAreaTrabajo, areasSeleccionadas)" />
-                          </td>
-                          <td *ngIf="par[1]">{{ par[1].nombre }}</td>
-                          <td *ngIf="par[1]">
-                            <input type="checkbox" [checked]="areasSeleccionadas.includes(par[1].idAreaTrabajo)"
-                              (change)="toggleSeleccion(par[1].idAreaTrabajo, areasSeleccionadas)" />
-                          </td>
-                        </tr>
-                      </tbody>
-
-                    </table>
-                  </div>
-                  <div class="col-md-6 mb-3">
-                    <table class="table table-bordered table-sm text-center">
-                      <thead>
-                        <tr>
-                          <th colspan="4"><strong>Población por ciclo vital</strong> (Seleccione)</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr *ngFor="let par of dividirEnPares(ciclosVida)">
-                          <td *ngIf="par[0]">{{ par[0].nombre }}</td>
-                          <td *ngIf="par[0]">
-                            <input type="checkbox" [checked]="ciclosSeleccionados.includes(par[0].idCicloVida)"
-                              (change)="toggleSeleccion(par[0].idCicloVida, ciclosSeleccionados)" />
-                          </td>
-                          <td *ngIf="par[1]">{{ par[1].nombre }}</td>
-                          <td *ngIf="par[1]">
-                            <input type="checkbox" [checked]="ciclosSeleccionados.includes(par[1].idCicloVida)"
-                              (change)="toggleSeleccion(par[1].idCicloVida, ciclosSeleccionados)" />
-                          </td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-                <div class="row">
-                  <div class="col-md-6 mb-3">
-                    <table class="table table-bordered table-sm text-center">
-                      <thead>
-                        <tr>
-                          <th colspan="4"><strong>Población por condición</strong> (Seleccione)</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr *ngFor="let par of dividirEnPares(poblacionCondicion)">
-                          <td *ngIf="par[0]">{{ par[0].nombre }}</td>
-                          <td *ngIf="par[0]">
-                            <input type="checkbox" [checked]="condicionesSeleccionadas.includes(par[0].idPoblacion)"
-                              (change)="toggleSeleccion(par[0].idPoblacion, condicionesSeleccionadas)" />
-                          </td>
-                          <td *ngIf="par[1]">{{ par[1].nombre }}</td>
-                          <td *ngIf="par[1]">
-                            <input type="checkbox" [checked]="condicionesSeleccionadas.includes(par[1].idPoblacion)"
-                              (change)="toggleSeleccion(par[1].idPoblacion, condicionesSeleccionadas)" />
-                          </td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-                  <div class="col-md-6 mb-3">
-                    <table class="table table-bordered table-sm text-center">
-                      <thead>
-                        <tr>
-                          <th colspan="4"><strong>Población por grupos</strong> (Por favor seleccione)</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr *ngFor="let par of dividirEnPares(gruposPoblacionales)">
-                          <td *ngIf="par[0]">{{ par[0].nombre }}</td>
-                          <td *ngIf="par[0]">
-                            <input type="checkbox" [checked]="gruposSeleccionados.includes(par[0].idGrupo)"
-                              (change)="toggleSeleccion(par[0].idGrupo, gruposSeleccionados)" />
-                          </td>
-                          <td *ngIf="par[1]">{{ par[1].nombre }}</td>
-                          <td *ngIf="par[1]">
-                            <input type="checkbox" [checked]="gruposSeleccionados.includes(par[1].idGrupo)"
-                              (change)="toggleSeleccion(par[1].idGrupo, gruposSeleccionados)" />
-                          </td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </div>
-              <div class="mb-3">
-                <label for="metodologia" class="form-label">Metodologia:</label>
-                <textarea class="form-control" id="metodologia" rows="3"></textarea>
-              </div>
-              <div class="mb-3">
-                <label for="componenteinnovador" class="form-label">Componente Innovador:</label>
-                <textarea class="form-control" id="componenteinnovador" rows="3"></textarea>
-              </div>
-              <div class="mb-3">
-                <label for="resultadosesperados" class="form-label">Resultados esperados:</label>
-                <textarea class="form-control" id="resultadosesperados" rows="3"></textarea>
-              </div>
-            </div>
-          </div>
-        </div>
-        <!--Acordeon número 3-->
-        <div class="accordion-item">
-          <div class="accordion-header" (click)="toggleAccordion(2)">
-            <h2 class="accordion-header">
-              <button class="accordion-button collapsed"
-                [ngClass]="isCollapsed[2] ? 'acordeon-abierto' : 'acordeon-cerrado'" type="button"
-                data-bs-toggle="collapse" data-bs-target="#collapseInscripcion3">
-                <img src="https://cdn-icons-png.flaticon.com/128/15865/15865280.png" width="30" class="me-2">
-                Cronograma de actividades
-              </button>
-            </h2>
-          </div>
-
-          <div id="collapseInscripcion2" *ngIf="isCollapsed[2]" class="accordion-body">
-            <form id="cronogramaForm">
-              <div class="mb-3">
-                <label for="objetivoGeneral" class="form-label"><strong>Objetivo General</strong></label>
-                <textarea class="form-control" id="objetivoGeneral" rows="2"
-                  placeholder="Defina el propósito principal de su proyecto"></textarea>
-              </div>
-
-              <div id="objetivosContainer">
-                <!-- Objetivo Específico 1 -->
-                <div class="objetivo-especifico mb-4 border p-3 rounded">
-                  <div class="mb-3">
-                    <label class="form-label"><strong>Objetivo Específico 1</strong></label>
-                    <textarea class="form-control" rows="2"
-                      placeholder="Defina un componente concreto para lograr el objetivo general"></textarea>
-                  </div>
-
-                  <div class="metas-container">
-                    <!-- Meta 1 -->
-                    <div class="meta-container mb-3 border-start border-4 ps-3">
-                      <div class="mb-2">
-                        <label class="form-label"><strong>Meta 1</strong></label>
-                        <textarea class="form-control" rows="2"
-                          placeholder="Defina un resultado medible para este objetivo específico"></textarea>
-                      </div>
-
-                      <div class="actividades-container">
-                        <!-- Actividad 1 -->
-                        <div class="actividad-container mb-2 border-start border-2 ps-3">
-                          <div class="row align-items-center">
-                            <div class="col-md-4">
-                              <label class="form-label">Actividad 1</label>
-                              <textarea class="form-control" rows="2"
-                                placeholder="Defina una tarea concreta para lograr esta meta"></textarea>
-                            </div>
-                            <div class="col-md-8">
-                              <div class="table-responsive mt-2">
-                                <table class="table table-bordered table-sm">
-                                  <thead class="table-light">
-                                    <tr>
-                                      <th colspan="4" class="text-center">Periodo 1</th>
-                                      <th colspan="4" class="text-center">Periodo 2</th>
-                                      <th colspan="4" class="text-center">Periodo 3</th>
-                                      <th colspan="4" class="text-center">Periodo 4</th>
-                                    </tr>
-                                    <tr>
-                                      <th class="week-cell">S1</th>
-                                      <th class="week-cell">S2</th>
-                                      <th class="week-cell">S3</th>
-                                      <th class="week-cell">S4</th>
-                                      <th class="week-cell">S1</th>
-                                      <th class="week-cell">S2</th>
-                                      <th class="week-cell">S3</th>
-                                      <th class="week-cell">S4</th>
-                                      <th class="week-cell">S1</th>
-                                      <th class="week-cell">S2</th>
-                                      <th class="week-cell">S3</th>
-                                      <th class="week-cell">S4</th>
-                                      <th class="week-cell">S1</th>
-                                      <th class="week-cell">S2</th>
-                                      <th class="week-cell">S3</th>
-                                      <th class="week-cell">S4</th>
-                                    </tr>
-                                  </thead>
-                                  <tbody>
-                                    <tr *ngFor="let actividad of actividades; let a = index">
-                                      <td class="align-middle fw-bold">Actividad {{ a + 1 }}</td>
-                                      <td *ngFor="let semana of actividad.semanas; let i = index">
-                                        <div class="celda-crono" [ngClass]="{'activa': actividad.semanas[i]}"
-                                          (click)="toggleSemanasHasta(actividad, i)">
-                                        </div>
-                                      </td>
-                                    </tr>
-
-                                  </tbody>
-
-                                </table>
-                              </div>
-                            </div>
-                          </div>
-                          <button (click)="agregarActividad()" class="btn btn-outline-secondary btn-sm mt-1">+ Agregar
-                            Actividad</button>
-                        </div>
-                      </div>
-                      <button type="button" class="btn btn-outline-primary btn-sm mt-2">+ Agregar Meta</button>
+              <hr />
+              <h5>
+                <img src="https://cdn-icons-png.flaticon.com/128/3564/3564797.png" width="30" class="me-2" />
+                Duración
+              </h5>
+              <div class="card">
+                <div class="card-body">
+                  <div class="mb-3 d-flex align-items-center gap-3">
+                    <div class="d-flex align-items-center">
+                      <label for="fechainicio" class="form-label me-2">Fecha Inicio:
+                        <span class="text-danger">*</span></label>
+                      <input type="date" class="form-control" id="fechainicio" [(ngModel)]="fechaInicio"
+                        name="fechaInicio" [min]="fechaMinima" (change)="calcularFechaFin()" />
+                    </div>
+                    <div class="d-flex align-items-center">
+                      <label for="fechafin" class="form-label me-2">Fecha Culminación:
+                        <span class="text-danger">*</span></label>
+                      <input type="date" class="form-control" id="fechafin" [(ngModel)]="fechaFin" name="fechaFin"
+                        readonly />
                     </div>
                   </div>
-                  <button type="button" class="btn btn-outline-danger btn-sm mt-2">Eliminar Objetivo</button>
                 </div>
               </div>
-              <div class="d-flex gap-2 mt-3">
-                <button type="button" class="btn btn-success" id="agregarObjetivo">+ Agregar Objetivo
-                  Específico</button>
-                <button type="submit" class="btn btn-primary">Guardar Cronograma</button>
-              </div>
-            </form>
-          </div>
-          <div class="accordion-item">
-            <div class="accordion-header" (click)="toggleAccordion(3)">
-              <h2 class="accordion-header">
-                <button class="accordion-button collapsed"
-                  [ngClass]="isCollapsed[3] ? 'acordeon-abierto' : 'acordeon-cerrado'" type="button"
-                  data-bs-toggle="collapse" data-bs-target="#collapseInscripcion4">
-                  <img src="https://cdn-icons-png.flaticon.com/128/781/781760.png" width="30" class="me-2">
-                  Presupuesto
-                </button>
-              </h2>
             </div>
-            <div id="collapseInscripcion4" *ngIf="isCollapsed[3]" class="accordion-body">
+            <div class="text-end mt-3">
+              <button class="btn btn-success btn-sm" style="font-size: 11px; background-color: #004d00;"
+                (click)="validarInfoGeneral()">
+                Siguiente <i class="fas fa-angle-double-right"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Descripción -->
+          <div class="tab-pane fade" [class.show]="subPestanaActiva === 'descripcion'"
+            [class.active]="subPestanaActiva === 'descripcion'">
+            <div id="collapseInscripcion1" class="accordion-body">
+              <div class="accordion-body">
+                <div class="mb-3">
+                  <label for="planteamiento" class="form-label">
+                    Planteamiento del problema (Máximo una cuartilla):
+                  </label>
+                  <textarea class="form-control" id="planteamiento" rows="3" [(ngModel)]="planteamientoProblema"
+                    name="planteamientoProblema" (input)="contarCaracteres('planteamientoProblema')" maxlength="2000"
+                    placeholder="Describa el problema a tratar">
+                  </textarea>
+                  <small class="text-muted">
+                    Caracteres: {{ contadorCaracteres['planteamientoProblema'] }}/2000
+                  </small>
+                </div>
+                <label for="planteamiento" class="form-label">
+                  Justificación:
+                </label>
+                <textarea class="form-control" id="justificacion" rows="3" [(ngModel)]="justificacion"
+                  name="justificacion" (input)="contarCaracteres('justificacion')" maxlength="2000"
+                  placeholder="Explique la justificación del proyecto">
+                </textarea>
+                <small class="text-muted">
+                  Caracteres: {{ contadorCaracteres['justificacion'] }}/2000
+                </small>
+
+                <div class="mb-3">
+                  <label class="form-label">Objetivos:</label>
+                  <div class="mb-2">
+                    <label for="objetivoGeneral" class="form-label">1. General:</label>
+                    <textarea class="form-control" id="objetivoGeneral" rows="2" placeholder="Objetivo general"
+                      [(ngModel)]="cronograma.objetivoGeneral" name="objetivoGeneral"></textarea>
+                  </div>
+                  <div class="mb-3">
+                    <label for="objetivoEspecifico" class="form-label">2. Específicos:</label>
+                    <div class="d-flex">
+                      <input type="text" class="form-control me-2" [(ngModel)]="objetivoEspecificoTexto"
+                        placeholder="Ingrese un objetivo específico" id="objetivoEspecifico" />
+                      <button class="btn btn-primary" type="button" (click)="agregarObjetivo()">Agregar</button>
+                    </div>
+                  </div>
+                  <ul class="list-group mt-2" id="listaObjetivos"></ul>
+                </div>
+                <div class="mb-3">
+                  <label for="poblacion" class="form-label">Población a la cual va dirigido:</label>
+                  <textarea class="form-control" id="poblacion" rows="3" [(ngModel)]="poblacionDirigida"
+                    name="poblacionDirigida"></textarea>
+                </div>
+                <label for="poblacion" class="form-label"><strong>Indicadores de cobertura</strong></label>
+                <div class="container">
+                  <div class="row">
+                    <div class="col-md-6 mb-3">
+                      <table class="table table-bordered table-sm text-center">
+                        <thead>
+                          <tr>
+                            <th colspan="4"><strong>Áreas de trabajo</strong> (Seleccione)</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr *ngFor="let par of dividirEnPares(areasTrabajo)">
+                            <td *ngIf="par[0]">{{ par[0].nombre }}</td>
+                            <td *ngIf="par[0]">
+                              <input type="checkbox" [checked]="areasSeleccionadas.includes(par[0].idAreaTrabajo)"
+                                (change)="toggleSeleccion(par[0].idAreaTrabajo, areasSeleccionadas)" />
+                            </td>
+                            <td *ngIf="par[1]">{{ par[1].nombre }}</td>
+                            <td *ngIf="par[1]">
+                              <input type="checkbox" [checked]="areasSeleccionadas.includes(par[1].idAreaTrabajo)"
+                                (change)="toggleSeleccion(par[1].idAreaTrabajo, areasSeleccionadas)" />
+                            </td>
+                          </tr>
+                        </tbody>
+
+                      </table>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                      <table class="table table-bordered table-sm text-center">
+                        <thead>
+                          <tr>
+                            <th colspan="4"><strong>Población por ciclo vital</strong> (Seleccione)</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr *ngFor="let par of dividirEnPares(ciclosVida)">
+                            <td *ngIf="par[0]">{{ par[0].nombre }}</td>
+                            <td *ngIf="par[0]">
+                              <input type="checkbox" [checked]="ciclosSeleccionados.includes(par[0].idCicloVida)"
+                                (change)="toggleSeleccion(par[0].idCicloVida, ciclosSeleccionados)" />
+                            </td>
+                            <td *ngIf="par[1]">{{ par[1].nombre }}</td>
+                            <td *ngIf="par[1]">
+                              <input type="checkbox" [checked]="ciclosSeleccionados.includes(par[1].idCicloVida)"
+                                (change)="toggleSeleccion(par[1].idCicloVida, ciclosSeleccionados)" />
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="col-md-6 mb-3">
+                      <table class="table table-bordered table-sm text-center">
+                        <thead>
+                          <tr>
+                            <th colspan="4"><strong>Población por condición</strong> (Seleccione)</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr *ngFor="let par of dividirEnPares(poblacionCondicion)">
+                            <td *ngIf="par[0]">{{ par[0].nombre }}</td>
+                            <td *ngIf="par[0]">
+                              <input type="checkbox" [checked]="condicionesSeleccionadas.includes(par[0].idPoblacion)"
+                                (change)="toggleSeleccion(par[0].idPoblacion, condicionesSeleccionadas)" />
+                            </td>
+                            <td *ngIf="par[1]">{{ par[1].nombre }}</td>
+                            <td *ngIf="par[1]">
+                              <input type="checkbox" [checked]="condicionesSeleccionadas.includes(par[1].idPoblacion)"
+                                (change)="toggleSeleccion(par[1].idPoblacion, condicionesSeleccionadas)" />
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                      <table class="table table-bordered table-sm text-center">
+                        <thead>
+                          <tr>
+                            <th colspan="4"><strong>Población por grupos</strong> (Por favor seleccione)</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr *ngFor="let par of dividirEnPares(gruposPoblacionales)">
+                            <td *ngIf="par[0]">{{ par[0].nombre }}</td>
+                            <td *ngIf="par[0]">
+                              <input type="checkbox" [checked]="gruposSeleccionados.includes(par[0].idGrupo)"
+                                (change)="toggleSeleccion(par[0].idGrupo, gruposSeleccionados)" />
+                            </td>
+                            <td *ngIf="par[1]">{{ par[1].nombre }}</td>
+                            <td *ngIf="par[1]">
+                              <input type="checkbox" [checked]="gruposSeleccionados.includes(par[1].idGrupo)"
+                                (change)="toggleSeleccion(par[1].idGrupo, gruposSeleccionados)" />
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+                <div class="mb-3">
+                  <label for="metodologia" class="form-label">Metodología:</label>
+                  <textarea class="form-control" id="metodologia" rows="3" [(ngModel)]="metodologia" name="metodologia"
+                    maxlength="2000" (input)="contarCaracteres('metodologia')"></textarea>
+                  <small class="text-muted">
+                    Caracteres: {{ contadorCaracteres['metodologia'] }}/2000
+                  </small>
+                </div>
+                <div class="mb-3">
+                  <label for="componenteinnovador" class="form-label">Componente Innovador:</label>
+                  <textarea class="form-control" id="componenteinnovador" rows="3" [(ngModel)]="componenteInnovador"
+                    name="componenteInnovador" maxlength="1000"
+                    (input)="contarCaracteres('componenteInnovador')"></textarea>
+                  <small class="text-muted">
+                    Caracteres: {{ contadorCaracteres['componenteInnovador'] }}/1000
+                  </small>
+                </div>
+                <div class="mb-3">
+                  <label for="resultadosesperados" class="form-label">Resultados Esperados:</label>
+                  <textarea class="form-control" id="resultadosesperados" rows="3" [(ngModel)]="resultadoAcciones"
+                    name="resultadoAcciones" maxlength="1000"
+                    (input)="contarCaracteres('resultadoAcciones')"></textarea>
+                  <small class="text-muted">
+                    Caracteres: {{ contadorCaracteres['resultadoAcciones'] }}/1000
+                  </small>
+                </div>
+              </div>
+            </div>
+            <div class="text-end mt-3">
+              <button class="btn btn-success btn-sm" style="font-size: 11px; background-color: #004d00;"
+                (click)="validarDescripcion()">
+                Siguiente <i class="fas fa-angle-double-right"></i>
+              </button>
+            </div>
+          </div>
+          <div class="tab-pane fade" [class.show]="subPestanaActiva === 'cronograma'"
+            [class.active]="subPestanaActiva === 'cronograma'">
+            <div id="collapseInscripcion2" class="accordion-body">
+              <div id="cronogramaContainer" class="mt-3">
+                <form (ngSubmit)="guardarCronograma()">
+                  <div class="mb-3">
+                    <label for="objetivoGeneral" class="form-label"><strong>Objetivo General</strong></label>
+                    <textarea class="form-control" [(ngModel)]="cronograma.objetivoGeneral" name="objetivoGeneral"
+                      rows="2" placeholder="Defina el propósito principal del proyecto"></textarea>
+                  </div>
+
+                  <div *ngFor="let objetivo of cronograma.objetivosEspecificos; let i = index"
+                    class="mb-4 border p-3 rounded">
+                    <div class="mb-3">
+                      <label class="form-label"><strong>Objetivo Específico {{ i + 1 }}</strong></label>
+                      <textarea class="form-control" [(ngModel)]="objetivo.descripcion" name="objetivo{{ i }}"
+                        rows="2"></textarea>
+                    </div>
+
+                    <div *ngFor="let meta of objetivo.metas; let j = index"
+                      class="meta-container mb-3 border-start border-4 ps-3">
+                      <label class="form-label">Meta {{ j + 1 }}</label>
+                      <textarea class="form-control" [(ngModel)]="meta.descripcion" name="meta{{ i }}_{{ j }}"
+                        rows="2"></textarea>
+
+                      <div *ngFor="let actividad of meta.actividades; let k = index" class="actividad-container mb-3">
+                        <div class="row">
+                          <div class="col-md-4">
+                            <label class="form-label">Actividad {{ k + 1 }}</label>
+                            <textarea class="form-control" [(ngModel)]="actividad.descripcion"
+                              name="actividad{{ i }}_{{ j }}_{{ k }}" rows="2"
+                              placeholder="Defina una tarea concreta para lograr esta meta"></textarea>
+                          </div>
+                          <div class="col-md-8 mt-2 mt-md-0">
+                            <table class="table table-bordered table-sm text-center">
+                              <thead class="table-light">
+                                <tr>
+                                  <th colspan="4">Periodo 1</th>
+                                  <th colspan="4">Periodo 2</th>
+                                  <th colspan="4">Periodo 3</th>
+                                  <th colspan="4">Periodo 4</th>
+                                </tr>
+                                <tr>
+                                  <ng-container *ngFor="let s of [1,2,3,4,1,2,3,4,1,2,3,4,1,2,3,4]">
+                                    <th>S{{ s }}</th>
+                                  </ng-container>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                <tr>
+                                  <ng-container *ngFor="let semana of actividad.semanas; let idx = index">
+                                    <td>
+                                      <div class="semana-cuadro" [class.activa]="semana"
+                                        [class.ocupada]="semanasOcupadas.has(idx) && !semana"
+                                        (click)="toggleSemanasHasta(actividad, idx)">
+                                      </div>
+                                    </td>
+                                  </ng-container>
+                                </tr>
+                              </tbody>
+                            </table>
+                          </div>
+                        </div>
+                      </div>
+                      <button type="button" class="btn btn-outline-secondary btn-sm mt-1"
+                        (click)="agregarActividad(meta)">+ Agregar Actividad</button>
+                    </div>
+                    <button type="button" class="btn btn-outline-primary btn-sm mt-2" (click)="agregarMeta(objetivo)">+
+                      Agregar Meta</button>
+                    <button type="button" class="btn btn-outline-danger btn-sm mt-2"
+                      (click)="eliminarObjetivo(i)">Eliminar Objetivo</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+            <div class="text-end mt-3">
+              <button class="btn btn-success btn-sm" style="font-size: 11px; background-color: #004d00;"
+                (click)="validarCronograma()">
+                Siguiente <i class="fas fa-angle-double-right"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Presupuesto -->
+          <div class="tab-pane fade" [class.show]="subPestanaActiva === 'presupuesto'"
+            [class.active]="subPestanaActiva === 'presupuesto'">
+            <div id="collapseInscripcion4" class="accordion-body">
               <div class="accordion-body">
                 <div class="mb-3">
                   <div class="d-flex align-items-center" style="width: 100%;">
@@ -479,44 +485,73 @@
                       <input type="text" class="form-control detalle" [value]="producto.nombre" readonly />
                       <input type="number" class="form-control cantidad" placeholder="Cantidad"
                         [(ngModel)]="producto.cantidad" />
-                      <input type="text" class="form-control unidad" placeholder="Unidad"
-                        [(ngModel)]="producto.unidad" />
+                      <select class="form-select unidad" [(ngModel)]="producto.idUnidadMedida">
+                        <option [ngValue]="null" disabled selected>Selecciona una unidad</option>
+                        <option *ngFor="let unidad of unidadesMedida" [ngValue]="unidad.id">
+                          {{ unidad.display }}
+                        </option>
+                      </select>
                       <input type="number" class="form-control valor-unitario" placeholder="Valor Unitario"
                         [(ngModel)]="producto.valorUnitario" />
                       <input type="text" class="form-control valor-total" placeholder="Total"
                         [value]="producto.cantidad * producto.valorUnitario || 0" readonly />
                       <button class="btn btn-danger" (click)="eliminarProducto(i)">X</button>
                     </div>
+                    <div class="d-flex justify-content-end mt-3 mb-2">
+                      <div class="card border-primary" style="min-width: 100px; font-size: 12px;">
+                        <div class="card-body p-2 text-end">
+                          <div class="text-muted" style="font-size: 11px;">Total general</div>
+                          <div class="text-primary fw-bold" style="font-size: 12px;">
+                            <i class="fas fa-calculator me-1 text-secondary"></i>
+                            {{ valorTotalProductos | currency:'COP':'symbol':'1.0-0' }}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
                   </div>
-                  <table class="table table-bordered">
-                    <thead class="table-light">
-                      <tr>
-                        <th colspan="2">Fuentes de financiamiento de la inversión:</th>
-                      </tr>
-                      <tr>
-                        <th>Entidad o dependencia</th>
-                        <th>Valor</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        <td contenteditable="true"></td>
-                        <td contenteditable="true"></td>
-                      </tr>
-                      <tr>
-                        <td contenteditable="true"></td>
-                        <td contenteditable="true"></td>
-                      </tr>
-                      <tr>
-                        <th>TOTAL</th>
-                        <td contenteditable="true"></td>
-                      </tr>
-                    </tbody>
-                  </table>
+                  <div class="position-relative" (mouseenter)="mostrarBoton = true" (mouseleave)="mostrarBoton = false">
+                    <button *ngIf="mostrarBoton" (click)="agregarFuente()"
+                      class="btn btn-sm btn-success position-absolute top-0 end-0 me-2 mt-2"
+                      title="Agregar fuente de financiación">
+                      <i class="fas fa-plus"></i>
+                    </button>
+                    <table class="table table-bordered table-sm">
+                      <thead class="table-light">
+                        <tr>
+                          <th colspan="3">Fuentes de financiamiento de la inversión:</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr *ngFor="let fuente of fuentes; let i = index">
+                          <td>
+                            <input type="text" class="form-control form-control-sm" [(ngModel)]="fuente.entidad"
+                              placeholder="Entidad o dependencia" />
+                          </td>
+                          <td>
+                            <input type="number" class="form-control form-control-sm" [(ngModel)]="fuente.valor"
+                              placeholder="Valor" />
+                          </td>
+                          <td class="text-center align-middle">
+                            <button class="btn btn-sm btn-outline-danger" (click)="eliminarFuente(i)"
+                              title="Eliminar fila">
+                              <i class="fas fa-minus"></i>
+                            </button>
+                          </td>
+                        </tr>
+                        <tr>
+                          <th class="text-end" colspan="2">TOTAL</th>
+                          <td class="fw-bold text-primary">
+                            {{ calcularTotalFuentes() | currency:'COP':'symbol':'1.0-0' }}
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
                   <div class="mb-3">
                     <label for="bibliografia" class="form-label">Bibliografía:</label>
                     <textarea id="bibliografia" class="form-control" rows="5"
-                      placeholder="Ingrese las referencias aquí..."></textarea>
+                      placeholder="Ejemplo: Autor1, Autor2, Título del libro, Año..."></textarea>
+                    <div class="form-text">Separe cada referencia bibliográfica con una coma (,)</div>
                   </div>
                   <div class="mb-3">
                     <label for="archivoAnexos" class="form-label">Subir anexos:</label>
@@ -527,26 +562,53 @@
                     <textarea class="form-control" id="textoanexo" rows="5"
                       placeholder="Escribe aquí los anexos..."></textarea>
                   </div>
+                  <div class="text-end mt-3">
+                    <button class="btn btn-success me-2" (click)="guardarProyecto()">
+                      Guardar Proyecto
+                    </button>
+                    <button class="btn btn-outline-primary" (click)="generarPrevisualizacionPDF()">
+                      Previsualizar
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-
         </div>
       </div>
-
     </div>
     <!-- Proyectos  -->
-    <div class="tab-pane fade " style="z-index: 1;" id="content2">
+    <div class="tab-pane fade" [class.show]="primeraPestanaActiva === 'content2'"
+      [class.active]="primeraPestanaActiva === 'content2'" *ngIf="tienePermiso(27)">
       <app-proyectos></app-proyectos>
     </div>
-    <!-- Evaluación  -->
-    <div class="tab-pane fade" id="content3">
 
+    <div class="tab-pane fade" [class.show]="primeraPestanaActiva === 'content3'"
+      [class.active]="primeraPestanaActiva === 'content3'" *ngIf="tienePermiso(29)">
+      <app-evaluacion></app-evaluacion>
     </div>
-    <!-- Seguimiento -->
-    <div class="tab-pane fade" id="content4">
-
+  </div>
+</div>
+<div *ngIf="alerta.visible" class="alert alert-{{ alerta.tipo }} alert-dismissible fade show custom-alert" role="alert">
+  <i class="fas fa-info-circle me-2" *ngIf="alerta.tipo === 'info'"></i>
+  <i class="fas fa-check-circle me-2" *ngIf="alerta.tipo === 'success'"></i>
+  <i class="fas fa-exclamation-triangle me-2" *ngIf="alerta.tipo === 'warning'"></i>
+  <i class="fas fa-times-circle me-2" *ngIf="alerta.tipo === 'danger'"></i>
+  {{ alerta.mensaje }}
+  <button type="button" class="btn-close" aria-label="Close" (click)="cerrarAlerta()"></button>
+</div>
+<!-- Modal de Previsualización -->
+<div class="modal fade" id="modalPrevisualizacion" tabindex="-1" aria-labelledby="modalPrevisualizacionLabel"
+  aria-hidden="true" [ngClass]="{ 'show d-block': mostrarPrevisualizacion }" style="background-color: rgba(0,0,0,0.5);">
+  <div class="modal-dialog modal-xl modal-dialog-centered" style="max-width: 90%;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="modalPrevisualizacionLabel">Previsualización del Proyecto</h5>
+        <button type="button" class="btn-close" (click)="cerrarModal()" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-0" style="height: 85vh;">
+        <iframe *ngIf="pdfSrc" [src]="pdfSrc" width="100%" height="100%" frameborder="0"></iframe>
+      </div>
     </div>
   </div>
 </div>

@@ -52,6 +52,14 @@ export class RolesPermisosComponent implements OnInit {
   intervaloConteo: any;
   itemMasUtilizado: string = '';
   itemMayorPuntaje: string = '';
+  puedeVerRoles: boolean = false;
+  puedeCrearRol: boolean = false;
+  puedeEditarRol: boolean = false;
+  puedeEliminarRol: boolean = false;
+  puedeAsignarRol: boolean = false;
+  puedeCambiarRol: boolean = false;
+  puedeDesactivarRol: boolean = false;
+
   constructor(private menuService: MenuService,
     private usuariosService: UsuarioService,
     private permisosService: PermisosService
@@ -62,19 +70,36 @@ export class RolesPermisosComponent implements OnInit {
       this.isSidebarReduced = isReduced;
     });
 
+    const permisosLocales = localStorage.getItem('permisos');
+    if (permisosLocales) {
+      this.permisosService.actualizarPermisos(JSON.parse(permisosLocales));
+    }
+
+    this.permisosService.permisos$.subscribe((permisos) => {
+      const ids = permisos.map(p => p.idPermiso);
+      this.puedeVerRoles = ids.includes(4);
+      this.puedeCrearRol = ids.includes(5);
+      this.puedeEditarRol = ids.includes(7);
+      this.puedeEliminarRol = ids.includes(8);
+      this.puedeAsignarRol = ids.includes(6);
+      this.puedeCambiarRol = ids.includes(36);
+      this.puedeDesactivarRol = ids.includes(37);
+
+    });
+
     this.permisosService.ObtenerPermisoRol().subscribe((data) => {
       this.roles = data;
       this.rolesFiltrados = this.roles;
       this.actualizarRolesPaginados();
       this.cargarRolesYConteo();
     });
+
     this.intervaloConteo = setInterval(() => {
       this.cargarRolesYConteo();
     }, 10000);
+
     this.obtenerPermisos();
-
   }
-
   obtenerPermisos() {
     this.permisosService.ObtenerPermisos().subscribe(
       (permisos) => {

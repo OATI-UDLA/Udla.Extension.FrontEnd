@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { BehaviorSubject, Observable } from 'rxjs';
 import { environment } from 'src/environment/environment.development';
 import { Permisos } from '../model/Permisos.model';
 import { PermisoRol, Rol } from '../model/Rol.model';
@@ -13,7 +13,8 @@ import { AsignarRolUsuario } from '../model/AsignarUsuarioRol.model';
 export class PermisosService {
     private apiUrl = `${environment.apiUrl}/RolesPermiso`;
     private apiUrl1 = `${environment.apiUrl}/Usuario`;
-
+    private permisosSubject = new BehaviorSubject<Permisos[]>([]);
+    permisos$ = this.permisosSubject.asObservable();
     private httpOptions = {
         headers: new HttpHeaders({ 'Content-Type': 'application/json' })
     };
@@ -50,5 +51,8 @@ export class PermisosService {
     desactivarRolUsuario(pegeId: number, idRol: number): Observable<any> {
         const body = { pegeId, idRol };
         return this.http.put(`${this.apiUrl}/desactivarUsuarioRol`, body, this.httpOptions);
+    }
+    actualizarPermisos(permisos: Permisos[]) {
+        this.permisosSubject.next(permisos);
     }
 }

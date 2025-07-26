@@ -1,0 +1,43 @@
+<div class="contenedor-asignacion">
+    <div class="encabezado-asignacion">
+        <h2>Asignar Evaluadores</h2>
+        <p><strong>Grupo:</strong> {{ proyecto.grupo }} </p>
+    </div>
+    <div class="paneles">
+        <div class="panel panel-busqueda">
+            <h3>Buscar Docentes Evaluadores</h3>
+            <input type="text" class="input-busqueda" placeholder="Buscar por nombre, especialidad o email"
+                [(ngModel)]="termino" (input)="buscar()" />
+            <div class="contenedor-docentes-scroll">
+                <div class="docente" *ngFor="let docente of docentes">
+                    <div class="info-docente">
+                        <strong>{{ docente.nombreCompleto }}</strong>
+                        <p>{{ docente.dependencia }}</p>
+                    </div>
+                    <button class="btn-asignar" (click)="asignar(docente)">👥 Asignar</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel panel-asignados">
+            <h3>👤 Evaluadores Asignados <span class="contador-asignados">{{ evaluadoresAsignados.length }}</span>
+            </h3>
+
+            <div *ngIf="evaluadoresAsignados.length === 0" class="vacio">
+                <p>No hay evaluadores asignados</p>
+            </div>
+
+            <ul *ngIf="evaluadoresAsignados.length > 0">
+                <li *ngFor="let e of evaluadoresAsignados">{{ e.nombreCompleto }}</li>
+            </ul>
+
+            <button class="btn-guardar" [disabled]="evaluadoresAsignados.length === 0" (click)="guardar()">✅ Guardar
+                Asignación</button>
+            <button class="btn-cancelar" (click)="cancelar()">Cancelar</button>
+
+            <div *ngIf="evaluadoresAsignados.length === 0" class="alerta">
+                ⚠️ Selecciona al menos un evaluador para continuar
+            </div>
+        </div>
+    </div>
+</div>

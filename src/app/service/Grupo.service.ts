@@ -18,4 +18,7 @@ export class GrupoService {
   obtenerGrupo(): Observable<any[]> {
     return this.http.get<any[]>(`${this.apiUrl}/obtener`);
   }
+  eliminarGrupo(id: number): Observable<any> {
+    return this.http.delete(`${this.apiUrl}/EliminarGrupo/${id}`);
+  }
 }

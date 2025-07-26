@@ -63,11 +63,9 @@
         <input type="text" class="form-control form-control-sm input-busqueda"
           placeholder="Buscar usuario por documento..." [(ngModel)]="busquedaUsuario" (input)="buscarUsuario()"
           name="busquedaUsuario" />
-
         <button type="button" class="btn btn-success btn-sm boton-busqueda" (click)="agregarUsuarioSeleccionado()">
           <i class="fas fa-user-plus"></i> Agregar
         </button>
-
         <button type="button" class="btn btn-primary btn-sm boton-busqueda" (click)="abrirModalIntegranteExterno()">
           <img src="https://img.icons8.com/stickers/100/user-group-woman-woman.png" /> Integrante Externo
         </button>
@@ -82,6 +80,15 @@
     </div>
   </div>
   <div class="container">
+    <div *ngIf="alertaVisible" class="toast-custom position-fixed end-0 bottom-0 m-4" [ngClass]="{
+       'bg-danger': alertaColor === 'danger',
+       'bg-warning': alertaColor === 'warning',
+       'bg-success': alertaColor === 'success'
+     }">
+      <div class="toast-body text-white small">
+        {{ alertaMensaje }}
+      </div>
+    </div>
     <table class="tabla-integrantes">
       <thead>
         <tr>
@@ -103,7 +110,22 @@
           <td [ngClass]="{'danger': !integrante.eps, 'success': integrante.eps}">
             {{ integrante.eps ? (integrante.eps | uppercase) : 'N/A' }}
           </td>
-          <td class="success">{{ integrante.estatus | uppercase }}</td>
+          <td>
+            <ng-container
+              *ngIf="integrante.vinculaciones && integrante.vinculaciones.length > 1; else vinculacionTexto">
+              <select class="form-select form-select-sm" [(ngModel)]="integrante.vinculacionSeleccionada"
+                (ngModelChange)="actualizarVinculacion(integrante)">
+                <option *ngFor="let vinc of integrante.vinculaciones" [ngValue]="vinc">
+                  {{ vinc.estatus }}
+                </option>
+              </select>
+            </ng-container>
+            <ng-template #vinculacionTexto>
+              <span class="success">
+                {{ integrante.vinculacionSeleccionada?.estatus || integrante.estatus || 'EXTERNO' }}
+              </span>
+            </ng-template>
+          </td>
           <td>{{ integrante.programa }}</td>
           <td>{{ integrante.dependencia }}</td>
           <td>
@@ -182,8 +204,8 @@
           <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">
             Cancelar
           </button>
-          <button type="button" class="btn btn-secondary btn-sm" (click)="guardarCambios()"
-            style="background-color: #198754">
+          <button type="button" class="btn btn-secondary btn-sm" (click)="SalirSinGuardar()"
+            style="background-color: #2d65f5">
             Acepto
           </button>
         </div>
@@ -229,8 +251,9 @@
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
         </div>
         <div class="modal-body">
-          <app-fomulario-usuario-externo
-            (enviarIntegrante)="agregarIntegranteExterno($event)"></app-fomulario-usuario-externo>
+          <app-fomulario-usuario-externo [integrantesActuales]="integrantes"
+            (enviarIntegrante)="agregarIntegranteExterno($event)">
+          </app-fomulario-usuario-externo>
         </div>
       </div>
     </div>

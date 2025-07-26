@@ -23,6 +23,10 @@ import { ReportesComponent } from './view/reportes/reportes.component';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
+import { AsignarEvaluadoresComponent } from './view/asignar-evaluadores/asignar-evaluadores.component';
+import { DetalleProyectoComponent } from './view/detalle-proyecto/detalle-proyecto.component';
+import { EvaluacionComponent } from './view/evaluacion/evaluacion.component';
+import { CalificacionComponent } from './view/calificacion/calificacion.component';
 
 @NgModule({
   declarations: [
@@ -43,6 +47,10 @@ import { CommonModule } from '@angular/common';
     FomularioUsuarioExternoComponent,
     ProyectosComponent,
     ReportesComponent,
+    AsignarEvaluadoresComponent,
+    DetalleProyectoComponent,
+    EvaluacionComponent,
+    CalificacionComponent
   ],
   imports: [
     BrowserModule,

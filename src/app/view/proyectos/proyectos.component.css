@@ -1,64 +1,270 @@
+.contenedor-listado {
+  max-width: 1000px;
+  margin: 20px;
+  padding: 10px;
+  font-family: Arial, Helvetica, sans-serif;
+}
 
-      h1 {
-        text-align: center;
-        padding: 10px;
-        margin: 0;
-        font-size: 18px;
-      }
+.filtros-contenido {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.8rem;
+  padding: 10px;
+}
 
-      .tabla-container {
-        height: calc(100vh - 50px);
-        overflow: auto;
-        padding: 10px;
-      }
+.filtros-header {
+  font-weight: bold;
+  margin-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+}
+.filtros-contenido {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
 
-      table {
-        width: 100%;
-        border-collapse: collapse;
-        background-color: white;
-        table-layout: fixed;
-        border-radius: 8px;
-        overflow: hidden;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-      }
+.buscador {
+  flex: 1;
+  padding: 0.5rem;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  font-size: 11px;
+  font-family: Arial, Helvetica, sans-serif;
+}
+.select-estado {
+  padding: 0.5rem;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  font-size: 11px;
+  font-family: Arial, Helvetica, sans-serif;
+}
+.contador {
+  font-size: 0.9rem;
+  color: #555;
+  font-size: 11px;
+  font-family: Arial, Helvetica, sans-serif;
+}
 
-      th, td {
-        padding: 8px 10px;
-        border: 1px solid #ddd;
-        text-align: left;
-        vertical-align: top;
-        word-wrap: break-word;
-      }
+.tarjeta-proyecto {
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+  background-color: #fff;
+  box-shadow: 0 0 5px rgba(0, 0, 0, 0.05);
+  font-size: 11px;
+  font-family: Arial, Helvetica, sans-serif;
+}
 
-      thead th {
-        background-color: #99bcdf;
-        color: #000;
-        position: sticky;
-        top: 0;
-        z-index: 1;
-      }
+.tarjeta-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  font-family: Arial, Helvetica, sans-serif;
+}
 
-      tbody tr:hover {
-        background-color: #f9f9f9;
-      }
+.info-extra span {
+  margin-right: 1rem;
+  font-size: 0.85rem;
+  color: #777;
+}
 
-      .actions a {
-        display: inline-block;
-        margin: 2px 4px;
-        padding: 4px 8px;
-        background-color: #3498db;
-        color: white;
-        text-decoration: none;
-        border-radius: 4px;
-        font-size: 11px;
-      }
+.estado-acciones {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 9px;
+  font-family: Arial, Helvetica, sans-serif;
+}
 
-      .actions a:hover {
-        background-color: #2980b9;
-      }
+.badge {
+  padding: 0.3rem 0.7rem;
+  border-radius: 12px;
+  font-size: 0.75rem;
+}
 
-      td:nth-child(1), th:nth-child(1) { width: 60%; }
-      td:nth-child(2), th:nth-child(2) { width: 10%; }
-      td:nth-child(3), th:nth-child(3) { width: 10%; }
-      td:nth-child(4), th:nth-child(4) { width: 10%; }
-      td:nth-child(5), th:nth-child(5) { width: 10%; }
+.estado-inscrito {
+  background-color: #eef2ff;
+  color: #3b82f6;
+  font-size: 9px;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.estado-evaluacion {
+  background-color: #fff7ed;
+  color: #f97316;
+  font-size: 9px;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.btn-archivo {
+  background: transparent;
+  border: none;
+  font-size: 0.85rem;
+  cursor: pointer;
+  font-size: 9px;
+  font-family: Arial, Helvetica, sans-serif;
+}
+.btn-archivo:hover{
+  cursor: pointer;
+  background-color: #5083f2;
+  color: white;
+  border-radius: 5px;
+}
+.descripcion {
+  margin: 0.5rem 0 1rem 0;
+  color: #444;
+}
+
+.evaluadores {
+  font-size: 10px;
+  margin-bottom: 1rem;
+}
+
+.badge-evaluador {
+  background-color: #f1f5f9;
+  padding: 0.2rem 0.6rem;
+  border-radius: 10px;
+  margin-right: 0.5rem;
+  font-size: 11px;
+}
+
+.sin-evaluadores {
+  color: #888;
+}
+
+.acciones {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0,0,0,0.4);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.modal-contenido {
+  background-color: white;
+  border-radius: 10px;
+  width: 90%;
+  max-width: 900px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 0 10px rgba(0,0,0,0.2);
+  padding: 1rem;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #ddd;
+}
+
+.cerrar {
+  background: none;
+  border: none;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+.btn {
+  padding: 0.4rem 1rem;
+  border: none;
+  border-radius: 6px;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.btn-azul {
+  background-color: #2563eb;
+  color: white;
+}
+
+.btn-verde {
+  background-color: #22c55e;
+  color: white;
+}
+
+.btn-transparente {
+  background: none;
+  border: 1px solid #ccc;
+  color: #333;
+}
+.contenedor-listado {
+  max-width: 100%;
+  padding: 0.9rem;
+  margin: 0 auto;
+}
+
+.filtros-contenido {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+}
+
+.buscador,
+.select-estado {
+  flex: 1 1 200px;
+  min-width: 180px;
+}
+
+.tarjeta-proyecto {
+  padding: 1rem;
+  margin-bottom: 1rem;
+  border-radius: 10px;
+  border: 1px solid #ddd;
+  background-color: #fff;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+@media (max-width: 768px) {
+  .filtros-contenido {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .tarjeta-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .estado-acciones {
+    align-self: flex-end;
+  }
+
+  .acciones {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .badge-evaluador {
+    display: block;
+    margin-bottom: 0.3rem;
+  }
+
+  .estado-acciones {
+    flex-direction: row;
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .btn {
+    width: 100%;
+  }
+}

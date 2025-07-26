@@ -25,6 +25,10 @@ export class IndicadoresCoberturaComponent implements OnInit {
   isModalOpen: boolean = false;
   alerta: string | null = null;
   editando: { [seccionKey: string]: { [id: string]: any } } = {};
+  mostrarModalConfirmacion = false;
+  mensajeConfirmacion = '';
+  elementoAEliminar: any = null;
+  seccionAEliminar: string = '';
 
   constructor(private menuService: MenuService,
     private lineaService: LineaService,
@@ -227,7 +231,7 @@ export class IndicadoresCoberturaComponent implements OnInit {
       case 'lineas':
         if (!seccion.nuevo) return;
         const nuevaLinea: Linea = {
-          idLineLinea: '',
+          idLineaProfundizacion: '',
           nombre: seccion.nuevo
         };
         this.lineaService.crearLinea(nuevaLinea).subscribe({
@@ -349,14 +353,19 @@ export class IndicadoresCoberturaComponent implements OnInit {
     switch (seccionKey) {
       case 'lineas':
         const lineaActualizada: Linea = {
-          idLineLinea: itemEditado.id,
+          idLineaProfundizacion: itemEditado.id,
           nombre: itemEditado.nombre
         };
-
         this.lineaService.actualizarLinea(lineaActualizada).subscribe({
           next: () => {
             this.recargarSeccion(seccionKey);
             this.cancelarEdicion(seccionKey, id);
+            const seccion = this.obtenerSeccion(seccionKey);
+            if (seccion) {
+              seccion.alerta = '✅ ¡Línea editada con éxito!';
+              setTimeout(() => seccion.alerta = '', 3000);
+            }
+
           },
           error: err => console.error('Error al editar línea:', err)
         });
@@ -371,6 +380,11 @@ export class IndicadoresCoberturaComponent implements OnInit {
           next: () => {
             this.recargarSeccion(seccionKey);
             this.cancelarEdicion(seccionKey, id);
+            const seccion = this.obtenerSeccion(seccionKey);
+            if (seccion) {
+              seccion.alerta = '✅ Modalidad editada con éxito!';
+              setTimeout(() => seccion.alerta = '', 3000);
+            }
           },
           error: err => console.error('Error al editar modalidad:', err)
         });
@@ -385,6 +399,11 @@ export class IndicadoresCoberturaComponent implements OnInit {
           next: () => {
             this.recargarSeccion(seccionKey);
             this.cancelarEdicion(seccionKey, id);
+            const seccion = this.obtenerSeccion(seccionKey);
+            if (seccion) {
+              seccion.alerta = '✅ ¡Area de Trabajo editada con éxito!';
+              setTimeout(() => seccion.alerta = '', 3000);
+            }
           },
           error: err => console.error('Error al editar área de trabajo:', err)
         });
@@ -400,6 +419,11 @@ export class IndicadoresCoberturaComponent implements OnInit {
           next: () => {
             this.recargarSeccion(seccionKey);
             this.cancelarEdicion(seccionKey, id);
+            const seccion = this.obtenerSeccion(seccionKey);
+            if (seccion) {
+              seccion.alerta = '✅ ¡Ciclo de vida editada con éxito!';
+              setTimeout(() => seccion.alerta = '', 3000);
+            }
           },
           error: err => console.error('Error al editar ciclo de vida:', err)
         });
@@ -415,6 +439,11 @@ export class IndicadoresCoberturaComponent implements OnInit {
           next: () => {
             this.recargarSeccion(seccionKey);
             this.cancelarEdicion(seccionKey, id);
+            const seccion = this.obtenerSeccion(seccionKey);
+            if (seccion) {
+              seccion.alerta = '✅ ¡Población editada con éxito!';
+              setTimeout(() => seccion.alerta = '', 3000);
+            }
           },
           error: err => console.error('Error al editar condición:', err)
         });
@@ -429,6 +458,11 @@ export class IndicadoresCoberturaComponent implements OnInit {
           next: () => {
             this.recargarSeccion(seccionKey);
             this.cancelarEdicion(seccionKey, id);
+            const seccion = this.obtenerSeccion(seccionKey);
+            if (seccion) {
+              seccion.alerta = '✅ ¡Grupo Poblacional editada con éxito!';
+              setTimeout(() => seccion.alerta = '', 3000);
+            }
           },
           error: err => console.error('Error al editar grupo:', err)
         });
@@ -437,20 +471,51 @@ export class IndicadoresCoberturaComponent implements OnInit {
         console.warn(`No hay lógica de edición para la sección: ${seccionKey}`);
     }
   }
+  cancelarConfirmacion() {
+    this.mostrarModalConfirmacion = false;
+    this.elementoAEliminar = null;
+    this.seccionAEliminar = '';
+  }
   eliminar(seccionKey: string, item: any): void {
-    if (!confirm(`¿Seguro que deseas eliminar este elemento?`)) return;
+    this.mensajeConfirmacion = 'Esta acción no se puede deshacer.';
+    this.seccionAEliminar = seccionKey;
+    this.elementoAEliminar = item;
+    this.mostrarModalConfirmacion = true;
+  }
+
+  confirmarEliminacion() {
+    const item = this.elementoAEliminar;
+    const seccionKey = this.seccionAEliminar;
+
+    if (!item || !seccionKey) return;
+    this.mostrarModalConfirmacion = false;
+
 
     switch (seccionKey) {
       case 'lineas':
         this.lineaService.eliminarLinea(item.id).subscribe({
-          next: () => this.recargarSeccion(seccionKey),
+          next: () => {
+            this.recargarSeccion(seccionKey);
+            const seccion = this.obtenerSeccion(seccionKey);
+            if (seccion) {
+              seccion.alerta = '❌ ¡Línea eliminada con éxito!';
+              setTimeout(() => seccion.alerta = '', 3000);
+            }
+          },
           error: err => console.error('Error al eliminar línea:', err)
         });
         break;
 
       case 'modalidades':
         this.ModalidadService.eliminarModalidad(item.id).subscribe({
-          next: () => this.recargarSeccion(seccionKey),
+          next: () => {
+            this.recargarSeccion(seccionKey);
+            const seccion = this.obtenerSeccion(seccionKey);
+            if (seccion) {
+              seccion.alerta = '❌ ¡Modalidad eliminada con éxito!';
+              setTimeout(() => seccion.alerta = '', 3000);
+            }
+          },
           error: err => console.error('Error al eliminar modalidad:', err)
         });
         break;
@@ -461,7 +526,14 @@ export class IndicadoresCoberturaComponent implements OnInit {
         }
 
         this.AreaTrabajo.eliminarAreaTrabajo(item.id).subscribe({
-          next: () => this.recargarSeccion(seccionKey),
+          next: () => {
+            this.recargarSeccion(seccionKey);
+            const seccion = this.obtenerSeccion(seccionKey);
+            if (seccion) {
+              seccion.alerta = '❌ ¡Area de Trabajo eliminado con éxito!';
+              setTimeout(() => seccion.alerta = '', 3000);
+            }
+          },
           error: err => console.error('Error al eliminar área de trabajo:', err)
         });
         break;
@@ -471,7 +543,14 @@ export class IndicadoresCoberturaComponent implements OnInit {
           return;
         }
         this.CicloVidaService.eliminarCicloVida(item.id).subscribe({
-          next: () => this.recargarSeccion(seccionKey),
+          next: () => {
+            this.recargarSeccion(seccionKey);
+            const seccion = this.obtenerSeccion(seccionKey);
+            if (seccion) {
+              seccion.alerta = '❌ ¡Ciclo de vida eliminado con éxito!';
+              setTimeout(() => seccion.alerta = '', 3000);
+            }
+          },
           error: err => console.error('Error al eliminar ciclo de vida:', err)
         });
         break;
@@ -481,7 +560,14 @@ export class IndicadoresCoberturaComponent implements OnInit {
           return;
         }
         this.PoblacionServices.eliminarPoblacion(item.id).subscribe({
-          next: () => this.recargarSeccion(seccionKey),
+          next: () => {
+            this.recargarSeccion(seccionKey);
+            const seccion = this.obtenerSeccion(seccionKey);
+            if (seccion) {
+              seccion.alerta = '❌ ¡Población eliminada con éxito!';
+              setTimeout(() => seccion.alerta = '', 3000);
+            }
+          },
           error: err => console.error('Error al eliminar condición:', err)
         });
         break;
@@ -491,7 +577,14 @@ export class IndicadoresCoberturaComponent implements OnInit {
           return;
         }
         this.poblacionGrupoService.eliminarPoblacionGrupo(item.id).subscribe({
-          next: () => this.recargarSeccion(seccionKey),
+          next: () => {
+            this.recargarSeccion(seccionKey);
+            const seccion = this.obtenerSeccion(seccionKey);
+            if (seccion) {
+              seccion.alerta = '❌ ¡Grupo eliminada con éxito!';
+              setTimeout(() => seccion.alerta = '', 3000);
+            }
+          },
           error: err => console.error('Error al eliminar grupo:', err)
         });
         break;
@@ -529,4 +622,11 @@ export class IndicadoresCoberturaComponent implements OnInit {
   Salir() {
     this.router.navigate(['/principal']);
   }
+  obtenerClaseAlerta(alerta: string): string {
+    if (alerta.startsWith('✅')) return 'alerta-success';
+    if (alerta.startsWith('❌')) return 'alerta-error';
+    if (alerta.startsWith('⚠️')) return 'alerta-warning';
+    return 'alerta-info';
+  }
+
 }

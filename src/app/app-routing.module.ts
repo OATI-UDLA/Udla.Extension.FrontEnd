@@ -16,13 +16,17 @@ import { EvaluacionItemsComponent } from './view/evaluacion-items/evaluacion-ite
 import { ProyectosComponent } from './view/proyectos/proyectos.component';
 import { FomularioUsuarioExternoComponent } from './view/fomulario-usuario-externo/fomulario-usuario-externo.component';
 import { ReportesComponent } from './view/reportes/reportes.component';
+import { AsignarEvaluadoresComponent } from './view/asignar-evaluadores/asignar-evaluadores.component';
+import { DetalleProyectoComponent } from './view/detalle-proyecto/detalle-proyecto.component';
+import { EvaluacionComponent } from './view/evaluacion/evaluacion.component';
+import { CalificacionComponent } from './view/calificacion/calificacion.component';
 
 const routes: Routes = [
   { path: '', redirectTo: '/principal', pathMatch: 'full' },
   { path: 'crear-convocatoria', component: CrearConvocatoriaComponent },
   { path: 'ver-convocatorias', component: VerConvocatoriasComponent },
   { path: 'ver-convocatoria', component: VerConvocatoriaComponent },
-  { path: 'inscripcion-grupo/:id', component: InscripcionGrupoComponent },   
+  { path: 'inscripcion-grupo/:id', component: InscripcionGrupoComponent },
   { path: 'inscripcion-grupo', component: InscripcionGrupoComponent },
   { path: 'gestionar-proyecto', component: GestionarProyectoComponent },
   { path: 'inscripciones-grupos', component: InscripcionesGruposComponent },
@@ -33,8 +37,12 @@ const routes: Routes = [
   { path: 'evaluacion-items', component: EvaluacionItemsComponent },
   { path: 'fomulario-usuario-externo', component: FomularioUsuarioExternoComponent },
   { path: 'proyectos', component: ProyectosComponent },
-  { path: 'reportes', component: ReportesComponent}, 
+  { path: 'reportes', component: ReportesComponent },
   { path: 'principal', component: PrincipalComponent },
+  { path: 'asignar-evaluadores', component: AsignarEvaluadoresComponent },
+  { path: 'detalle-proyecto/:id', component: DetalleProyectoComponent },
+  { path: 'evaluacion', component: EvaluacionComponent },
+  { path: 'calificacion', component: CalificacionComponent },
   { path: '**', component: NotFoundComponent }
 
 ];

@@ -16,6 +16,12 @@
 .img {
   width: 25px;
 }
+.fila-seleccionada {
+  background-color: #d8ecff !important;
+  border-left: 4px solid #81beff;
+  font-weight: bold;
+}
+
 .main-container.without-sidebar {
   margin-left: 3%;
   width: calc(100% - 3%);
@@ -279,11 +285,9 @@
   justify-content: space-between;
   margin-bottom: 10px;
 }
-
 .form-group {
   width: 48%;
 }
-
 .form-control {
   width: 100%;
   border: 1px solid #dfdddd;
@@ -337,7 +341,6 @@
   overflow: hidden;
   display: flex;
 }
-
 .encabezado-integrantes {
   background-color: #f4f4f4;
   padding: 7px;
@@ -345,13 +348,11 @@
   border-radius: 6px;
   border-left: 4px solid #f8f8f8;
 }
-
 .icono-integrantes {
   font-size: 14px;
   color: #044bff;
   padding: 5px;
 }
-
 .titulo-integrantes {
   font-size: 11px;
   font-weight: bold;
@@ -364,22 +365,20 @@
   padding: 5px;
   border-radius: 7px;
 }
-
 .icono-objetivos {
   color: #0d6efd;
 }
-
 .estado-editado {
   background-color: #928dfd;
   color: #0f026f;
   border: 1px solid #ffeeba;
-  font-size: 11px;
+  font-size: 8px;
 }
 .estado-inscrito {
   background-color: #d1ecf1;
   color: #0c5460;
   border: 1px solid #bee5eb;
-  font-size: 11px;
+  font-size: 8px;
 }
 .titulo-objetivos {
   font-size: 11px;
@@ -403,6 +402,63 @@
   font-size: 48px;
   color: #007bff;
   animation: volarCorreo 2s ease-in-out infinite;
+}
+.alerta-vineta {
+  position: fixed;
+  top: 70px;
+  right: 25px;
+  z-index: 9999;
+  background: #fff;
+  padding: 8px 12px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  min-width: 220px;
+  max-width: 300px;
+  border-left: 4px solid;
+  animation: slideIn 0.3s ease;
+}
+
+.alerta-vineta.success {
+  border-color: #28a745;
+  color: #28a745;
+}
+.alerta-vineta.error {
+  border-color: #dc3545;
+  color: #dc3545;
+}
+.alerta-vineta.warning {
+  border-color: #ffc107;
+  color: #856404;
+}
+
+.alerta-vineta .icono {
+  margin-right: 8px;
+  font-size: 16px;
+}
+.alerta-vineta .mensaje {
+  flex: 1;
+}
+.alerta-vineta .cerrar {
+  background: transparent;
+  border: none;
+  font-size: 14px;
+  cursor: pointer;
+  color: inherit;
+  margin-left: 8px;
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateY(-10px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
 }
 
 .texto-animacion {
@@ -431,12 +487,43 @@
   line-height: 1.6;
   color: #000;
   font-family: Arial, sans-serif;
-  max-width: 800px;
-  margin: auto;
+  width: 800px;
+  margin: 0 auto;
+  padding: 20px;
+  box-sizing: border-box;
   display: none;
-  padding: 50px;
-  flex-direction: column;
+  background-color: white;
 }
+
+.solo-pdf.pdf-rendering {
+  display: block !important;
+  position: absolute !important;
+  left: -10000px !important;
+  top: 0 !important;
+  z-index: 10000 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+.solo-pdf table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 10px 0;
+  font-size: 12px;
+}
+
+.solo-pdf th,
+.solo-pdf td {
+  padding: 6px;
+  text-align: left;
+  border: 1px solid #010101;
+}
+
+.solo-pdf th {
+  background-color: #f2f2f2;
+  font-weight: bold;
+}
+
 @media print {
   .solo-pdf {
     display: block;

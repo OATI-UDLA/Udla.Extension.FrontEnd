@@ -1,66 +1,63 @@
-<h1>Historial de Proyectos</h1>
-    <div class="tabla-container">
-      <table>
-        <thead>
-          <tr>
-            <th>Nombre</th>
-            <th>Líder</th>
-            <th>Fecha</th>
-            <th>Estado</th>
-            <th>Acciones</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>GESTIÓN DE PROYECTOS DE EXTENSIÓN Y PROYECCIÓN SOCIAL MEDIANTE LAS TECNOLOGÍAS DE LA INFORMACIÓN EN LA UNIVERSIDAD DE LA AMAZONIA</td>
-            <td>Ana</td>
-            <td>2025-02-10</td>
-            <td>En progreso</td>
-            <td class="actions">
-              <a href="#">Ver</a>
-              <a href="#">Editar</a>
-            </td>
-          </tr>
-          <tr>
-            <td>GESTIÓN DE PROYECTOS DE EXTENSIÓN Y PROYECCIÓN SOCIAL MEDIANTE LAS TECNOLOGÍAS DE LA INFORMACIÓN EN LA UNIVERSIDAD DE LA AMAZONIA</td>
-            <td>Ana</td>
-            <td>2025-02-10</td>
-            <td>En progreso</td>
-            <td class="actions">
-              <a href="#">Ver</a>
-              <a href="#">Editar</a>
-            </td>
-          </tr>
-          <tr>
-            <td>GESTIÓN DE PROYECTOS DE EXTENSIÓN Y PROYECCIÓN SOCIAL MEDIANTE LAS TECNOLOGÍAS DE LA INFORMACIÓN EN LA UNIVERSIDAD DE LA AMAZONIA</td>
-            <td>Ana</td>
-            <td>2025-02-10</td>
-            <td>En progreso</td>
-            <td class="actions">
-              <a href="#">Ver</a>
-              <a href="#">Editar</a>
-            </td>
-          </tr>
-          <tr>
-            <td>GESTIÓN DE PROYECTOS DE EXTENSIÓN Y PROYECCIÓN SOCIAL MEDIANTE LAS TECNOLOGÍAS DE LA INFORMACIÓN EN LA UNIVERSIDAD DE LA AMAZONIA</td>
-            <td>Ana</td>
-            <td>2025-02-10</td>
-            <td>En progreso</td>
-            <td class="actions">
-              <a href="#">Ver</a>
-              <a href="#">Editar</a>
-            </td>
-          </tr>
-          <tr>
-            <td>GESTIÓN DE PROYECTOS DE EXTENSIÓN Y PROYECCIÓN SOCIAL MEDIANTE LAS TECNOLOGÍAS DE LA INFORMACIÓN EN LA UNIVERSIDAD DE LA AMAZONIA</td>
-            <td>Ana</td>
-            <td>2025-02-10</td>
-            <td>En progreso</td>
-            <td class="actions">
-              <a href="#">Ver</a>
-              <a href="#">Editar</a>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+<div class="contenedor-listado">
+  <div class="filtros">
+    <div class="filtros-header">
+      <span class="filtro-titulo">Filtros y Búsqueda</span>
     </div>
+    <div class="filtros-contenido">
+      <input type="text" class="buscador" placeholder="Buscar por título o grupo..." [(ngModel)]="busqueda"
+        (input)="filtrarProyectos()" />
+      <select class="select-estado">
+        <option value="">Todos los estados</option>
+        <option *ngFor="let estado of estadosDisponibles" [value]="estado">{{ estado }}</option>
+      </select>
+      <span class="contador">{{ proyectos.length }} proyectos encontrados</span>
+    </div>
+  </div>
+  <div class="tarjeta-proyecto" *ngFor="let proyecto of proyectos">
+    <div class="tarjeta-header">
+      <div>
+        <h3 style="font-size: 14px;">{{ proyecto.titulo }}</h3>
+        <div class="info-extra">
+          <span>Nombre Grupo: 👥 {{ proyecto.grupo }}</span><br />
+          <span *ngIf="proyecto.lider !== 'Sin líder asignado'">Líder: 👤 {{ proyecto.lider }}</span>
+          <span>Fecha Inicio: 📅 {{ proyecto.fecha }}</span>
+        </div>
+
+      </div>
+      <div class="estado-acciones">
+        <span class="badge" [ngClass]="proyecto.estado === 'Inscrito' ? 'estado-inscrito' : 'estado-evaluacion'">
+          {{ proyecto.estado }}
+        </span>
+        <button class="btn-archivo">📥 Archivo</button>
+      </div>
+    </div>
+    <p class="evaluadores">
+      <strong>Evaluadores Asignados:</strong>
+      <ng-container *ngIf="proyecto.evaluadores.length > 0; else sinEvaluadores">
+        <span class="badge-evaluador" *ngFor="let e of proyecto.evaluadores">{{ e }}</span>
+      </ng-container>
+      <ng-template #sinEvaluadores>
+        <em class="sin-evaluadores">No hay evaluadores asignados</em>
+      </ng-template>
+    </p>
+
+    <div class="acciones">
+      <button class="btn btn-azul" (click)="abrirModal(proyecto)">Asignar Evaluadores</button>
+      <button *ngIf="proyecto.estado === 'En Evaluación'" class="btn btn-verde">Ver Evaluación</button>
+      <button class="btn btn-transparente" [routerLink]="['/detalle-proyecto', proyecto.idProyecto]">
+        Ver Detalles
+      </button>
+    </div>
+  </div>
+  <div class="modal-backdrop" *ngIf="mostrarModal">
+    <div class="modal-contenido">
+      <div class="modal-header">
+        <h5>Asignar Evaluadores</h5>
+        <button class="cerrar" (click)="cerrarModal()">✖</button>
+      </div>
+      <div class="modal-body">
+        <app-asignar-evaluadores [proyecto]="proyectoSeleccionado"></app-asignar-evaluadores>
+      </div>
+    </div>
+  </div>
+</div>

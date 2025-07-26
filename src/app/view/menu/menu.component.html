@@ -41,7 +41,7 @@
     </div>
     <div class="info-item" *ngIf="estadosDisponibles.length > 0">
       <label class="info-label">Estado:</label>
-      <select class="custom-select" [(ngModel)]="estadosSeleccionados">
+      <select class="custom-select" [(ngModel)]="estadosSeleccionados" (change)="onRolSeleccionado()">
         <option *ngFor="let estado of estadosDisponibles" [value]="estado">
           {{ estado }}
         </option>
@@ -50,68 +50,81 @@
   </div>
   <h1 class="d-flex align-items-center ">
     <span><i class="fa-solid fa-bars"></i> Menú Principal</span>
-    <button class="Configurar" (click)="abrirConfiguracion(modalConfiguracion)" title="Configuración">
+    <button class="Configurar" *ngIf="tienePermiso(35)" (click)="abrirConfiguracion(modalConfiguracion)"
+      title="Configuración">
       <i class="fa-solid fa-gear"></i>
     </button>
   </h1>
-
   <ng-template #modalConfiguracion let-modal>
-    <div class="modal-header">
-      <h5 class="modal-title">Configuración</h5>
-      <button type="button" class="btn-close" aria-label="Cerrar" (click)="modal.dismiss('cerrado')"></button>
-    </div>
-
-    <div class="modal-body">
-      <div class="mb-3">
-        <label for="maxAplazamientos" class="form-label">
-          ¿Cuántas veces puede ser aplazado un grupo?
-        </label>
-        <input type="number" id="maxAplazamientos" class="form-control" min="0"
-          [(ngModel)]="configuracion.aplazamientosMaximos" />
+    <div class="modal-content">
+      <div class="modal-header">
+        <p class="modal-descripcion">
+          Este módulo permite aplazar una convocatoria adjuntando un documento justificativo,
+          y aceptar sugerencias de cambio de líder de grupo, siempre que exista un archivo firmado
+          por ambas partes como respaldo.
+        </p>
+        <button type="button" class="btn-close" (click)="modal.dismiss()"></button>
       </div>
-    </div>
+      <ul class="nav-tabs-menu">
+        <li [class.activo]="opcion === 'aplazar'" (click)="opcion = 'aplazar'">
+          <i class="fa fa-calendar-alt"></i> Aplazar Convocatoria
+        </li>
+        <li [class.activo]="opcion === 'sugerencia'" (click)="opcion = 'sugerencia'">
+          <i class="fa fa-comment-dots"></i> Cambio de Líder
+        </li>
+      </ul>
+      <div class="modal-body">
+        <div *ngIf="opcion === 'aplazar'">
+          <label>Seleccionar convocatoria</label>
+          <select class="form-select mb-3" [(ngModel)]="convocatoriaSeleccionada">
+            <option [ngValue]="null">-- Selecciona una --</option>
+            <option *ngFor="let c of convocatorias" [ngValue]="c">{{ c.titulo }}</option>
+          </select>
+          <div *ngIf="convocatoriaSeleccionada">
+            <div class="row">
+              <div class="col-md-6">
+                <label>Fecha inicio</label>
+                <input type="date" class="form-control mb-3" [(ngModel)]="fechaInicioEditada" />
+              </div>
+              <div class="col-md-6">
+                <label>Fecha cierre</label>
+                <input type="date" class="form-control mb-3" [(ngModel)]="fechaFinEditada" [min]="fechaInicioEditada" />
+              </div>
+            </div>
+            <label>Justificación (PDF)</label>
+            <input type="file" class="form-control" (change)="cargarArchivoJustificacion($event)">
+          </div>
+        </div>
 
-    <div class="modal-footer">
-      <button class="btn btn-secondary" (click)="modal.dismiss('cerrado')">Cancelar</button>
-      <button class="btn btn-primary" (click)="guardarConfiguracion()">Guardar</button>
+        <div *ngIf="opcion === 'sugerencia'">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" (click)="modal.dismiss()">Cancelar</button>
+        <button class="btn btn-primary" (click)="guardarCambios()">Guardar</button>
+      </div>
     </div>
   </ng-template>
 
-
   <div class="btn-group-vertical menu" role="group" aria-label="Vertical button group">
-    <button class="acordeon-button" (click)="toggleAccordion('convocatorias')">
-      Convocatorias
-      <span class="flecha" [class.abierta]="isConvocatoriasOpen">▼</span>
-    </button>
-    <div *ngIf="isConvocatoriasOpen" class="acordeon-contenido">
-      <a routerLink="/crear-convocatoria">Crear Convocatoria</a>
-      <a routerLink="/ver-convocatorias">Ver Convocatorias</a>
-    </div>
-    <button class="acordeon-button" (click)="toggleAccordion('grupos')">
-      Grupos
-      <span class="flecha" [class.abierta]="isGrupoOpen">▼</span>
-    </button>
-    <div *ngIf="isGrupoOpen" class="acordeon-contenido">
-      <a routerLink="/inscripcion-grupo">Inscribir Grupo</a>
-      <a routerLink="/VerGrupo">Ver Grupos</a>
-    </div>
-    <button class="acordeon-button" (click)="toggleAccordion('proyectos')">
-      Proyectos
-      <span class="flecha" [class.abierta]="isProyectosOpen">▼</span>
-    </button>
-    <div *ngIf="isProyectosOpen" class="acordeon-contenido">
-      <a routerLink="/inscripciones-grupos">Inscripciones Grupos</a>
-      <a routerLink="/gestionar-proyecto">Gestionar Proyecto</a>
-    </div>
-    <button class="boton-simple" routerLink="/IndicadoresCobertura">
-      Indicadores de Cobertura
-    </button>
-    <button class="boton-simple" routerLink="/reportes">
-      Reportes
-    </button>
-    <button class="boton-simple" routerLink="/Configuracion">
-      Configuracion
-    </button>
+    <ng-container *ngFor="let item of menuFiltrado">
+      <ng-container *ngIf="item.submenus && item.submenus.length > 0; else botonSimple">
+        <button class="acordeon-button" (click)="toggleDynamicAccordion(item.titulo)">
+          {{ item.titulo }}
+          <span class="flecha" [class.abierta]="isAccordionOpen(item.titulo)">▼</span>
+        </button>
+        <div *ngIf="isAccordionOpen(item.titulo)" class="acordeon-contenido">
+          <a *ngFor="let sub of item.submenus" [routerLink]="sub.ruta">
+            {{ sub.titulo }}
+          </a>
+        </div>
+      </ng-container>
+      <ng-template #botonSimple>
+        <button class="boton-simple" [routerLink]="item.ruta">
+          {{ item.titulo }}
+        </button>
+      </ng-template>
+    </ng-container>
   </div>
   <div id="informacionUniversidad">
     <span>© {{ currentYear }} <a href="https://www.uniamazonia.edu.co/inicgit initio/index.php/es/">Universidad de la

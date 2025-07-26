@@ -8,6 +8,10 @@ import { Router, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs/operators';
 import { ClaeService } from 'src/app/service/Clase.service';
 import { ProductoService } from 'src/app/service/Producto.service';
+import { UnidadMedidaService } from 'src/app/service/UnidadMedida.service';
+import { PermisosService } from 'src/app/service/Permisos.service';
+declare var bootstrap: any;
+
 @Component({
   selector: 'app-Configuracion',
   templateUrl: './Configuracion.component.html',
@@ -46,7 +50,7 @@ export class ConfiguracionComponent implements OnInit {
 
   historialAgrupado: any[] = [];
   historialPaginaActual: number = 1;
-  historialItemsPorPagina: number = 8;
+  historialItemsPorPagina: number = 10;
 
   mensajeToast: string = '';
   mostrarToastExito: boolean = false;
@@ -55,73 +59,112 @@ export class ConfiguracionComponent implements OnInit {
   nombreUnidad: string = '';
   descripcionUnidad: string = '';
 
+  permisosUsuario: number[] = [];
+
+  puedeVisualizarCodigosDane: boolean = false;
+  puedeCrearCodigosDane: boolean = false;
+  puedeEliminarCodigosDane: boolean = false;
+  tabActivo: 'dane' | 'roles' = 'roles';
+  mostrarModalConfirmacion: boolean = false;
+  elementoAEliminar: any = null;
   constructor(private menuService: MenuService,
     private sesionService: SesionService,
     private divisionService: DivisionService,
     private router: Router,
     private claeService: ClaeService,
     private grupoService: GrupoService,
-    private productoService: ProductoService
+    private productoService: ProductoService,
+    private unidadMedidaService: UnidadMedidaService,
+    private permisosService: PermisosService
+
   ) {
+    const permisosGuardados = localStorage.getItem('permisos');
+    if (permisosGuardados) {
+      const permisos = JSON.parse(permisosGuardados);
+      this.permisosUsuario = permisos.map((p: any) => p.idPermiso);
+
+      this.puedeVisualizarCodigosDane = this.permisosUsuario.includes(1);
+      this.puedeCrearCodigosDane = this.permisosUsuario.includes(2);
+      this.puedeEliminarCodigosDane = this.permisosUsuario.includes(3);
+    }
     this.router.events.pipe(
       filter(event => event instanceof NavigationEnd)
     ).subscribe(() => {
-      this.cargarDivisiones(() => {
-        this.cargarGrupos(() => {
-          this.cargarClases(() => {
-            this.cargarProductos();
+      const permisosGuardados = localStorage.getItem('permisos');
+      if (permisosGuardados) {
+        const permisos = JSON.parse(permisosGuardados);
+        this.permisosUsuario = permisos.map((p: any) => p.idPermiso);
+
+        this.puedeVisualizarCodigosDane = this.permisosUsuario.includes(1);
+        this.puedeCrearCodigosDane = this.permisosUsuario.includes(2);
+        this.puedeEliminarCodigosDane = this.permisosUsuario.includes(3);
+      }
+      this.sesionService.obtenerSesiones().subscribe({
+        next: (sesiones) => {
+          this.secciones = sesiones.map(s => ({
+            idSesion: s.idSesion,
+            codigo: String(s.codigo),
+            descripcion: s.nombre
+          }));
+          this.historial = [
+            ...this.historial.filter(h => h.tipo !== 'seccion'),
+            ...sesiones.map(s => ({
+              tipo: 'seccion',
+              idSesion: s.idSesion,
+              codigo: String(s.codigo),
+              descripcion: s.nombre,
+              seccion: '',
+              division: '',
+              grupo: '',
+              clase: '',
+              unidad: ''
+            }))
+          ];
+          this.selectedSeccion = this.secciones.length > 0 ? this.secciones[0].idSesion : '';
+          this.organizarHistorial();
+          this.cargarDivisiones(() => {
+            this.cargarGrupos(() => {
+              this.cargarClases(() => {
+                this.cargarProductos();
+              });
+            });
           });
-        });
+        },
+        error: (error) => {
+          console.error('Error al cargar secciones', error);
+          this.mostrarToast('Error al cargar secciones');
+        }
       });
     });
+
   }
   ngOnInit() {
     this.menuService.isSidebarReduced$.subscribe((isReduced) => {
       this.isSidebarReduced = isReduced;
     });
-    this.sesionService.obtenerSesiones().subscribe({
-      next: (sesiones) => {
-        this.cargarDivisiones(() => {
-          this.cargarGrupos(() => {
-            this.cargarClases(() => {
-              this.cargarProductos();
-            });
-          });
-        });
-        this.secciones = sesiones.map(s => ({
-          idSesion: s.idSesion,
-          codigo: String(s.codigo),
-          descripcion: s.nombre
-        }));
 
-        this.historial = sesiones.map(s => ({
-          tipo: 'seccion',
-          idSesion: s.idSesion,
-          codigo: String(s.codigo),
-          descripcion: s.nombre,
-          seccion: '',
-          division: '',
-          grupo: '',
-          clase: '',
-          unidad: ''
-        }));
-
-        this.selectedSeccion = this.secciones.length > 0 ? this.secciones[0].idSesion : '';
-        this.cargarDivisiones(() => {
-          this.cargarGrupos();
-          this.cargarClases();
-        });
-        this.divisiones = this.historial.filter(h => h.tipo === 'division');
-        this.grupos = this.historial.filter(h => h.tipo === 'grupo');
-        this.clases = this.historial.filter(h => h.tipo === 'clase');
-        this.subclases = this.historial.filter(h => h.tipo === 'subclase');
-        this.unidadesMedida = this.historial.filter(h => h.tipo === 'unidad');
-      },
-      error: (error) => {
-        console.error('Error al cargar secciones', error);
-        this.mostrarToast('Error al cargar secciones');
-      }
+    this.permisosService.permisos$.subscribe((nuevosPermisos) => {
+      this.permisosUsuario = nuevosPermisos.map(p => p.idPermiso);
+      this.puedeVisualizarCodigosDane = this.permisosUsuario.includes(1);
+      this.puedeCrearCodigosDane = this.permisosUsuario.includes(2);
+      this.puedeEliminarCodigosDane = this.permisosUsuario.includes(3);
     });
+
+    const permisosGuardados = localStorage.getItem('permisos');
+    if (permisosGuardados) {
+      const permisos = JSON.parse(permisosGuardados);
+      this.permisosUsuario = permisos.map((p: any) => p.idPermiso);
+      this.puedeVisualizarCodigosDane = this.permisosUsuario.includes(1);
+      this.puedeCrearCodigosDane = this.permisosUsuario.includes(2);
+      this.puedeEliminarCodigosDane = this.permisosUsuario.includes(3);
+    }
+    this.cargarTodoHistorial();
+
+    if (this.tienePermiso(1)) {
+      this.tabActivo = 'dane';
+    } else if (this.tienePermiso(4)) {
+      this.tabActivo = 'roles'
+    }
   }
   obtenerTitulo(tipo: string): string {
     switch (tipo) {
@@ -157,6 +200,7 @@ export class ConfiguracionComponent implements OnInit {
         };
 
         this.sesionService.crearSesion(dtoCrear).pipe(
+
           switchMap(() => this.sesionService.obtenerSesiones())
         ).subscribe({
           next: (sesiones) => {
@@ -177,7 +221,7 @@ export class ConfiguracionComponent implements OnInit {
               unidad: ''
             }));
             this.organizarHistorial();
-            this.cargarDivisiones();
+            this.cargarTodoHistorial();
             this.codigoInput = '';
             this.descripcionInput = '';
             this.tipoSeleccionado = '';
@@ -215,7 +259,7 @@ export class ConfiguracionComponent implements OnInit {
 
         this.divisionService.crearDivision(dtoDivision).subscribe({
           next: (response) => {
-            this.cargarDivisiones();
+            this.cargarTodoHistorial();
             this.codigoInput = '';
             this.descripcionInput = '';
             this.tipoSeleccionado = '';
@@ -253,7 +297,7 @@ export class ConfiguracionComponent implements OnInit {
 
         this.grupoService.crearGrupo(dtoGrupo).subscribe({
           next: (response) => {
-            this.cargarGrupos();
+            this.cargarTodoHistorial();
             this.codigoInput = '';
             this.descripcionInput = '';
             this.tipoSeleccionado = '';
@@ -286,7 +330,7 @@ export class ConfiguracionComponent implements OnInit {
 
         this.claeService.crearClase(dtoClase).subscribe({
           next: () => {
-            this.cargarClases();
+            this.cargarTodoHistorial();
             this.codigoInput = '';
             this.descripcionInput = '';
             this.tipoSeleccionado = '';
@@ -325,7 +369,7 @@ export class ConfiguracionComponent implements OnInit {
 
         this.productoService.crearProducto(dtoProducto).subscribe({
           next: () => {
-            this.cargarProductos();
+            this.cargarTodoHistorial();
             this.codigoInput = '';
             this.descripcionInput = '';
             this.tipoSeleccionado = '';
@@ -342,11 +386,65 @@ export class ConfiguracionComponent implements OnInit {
         return;
 
       case 'unidad':
-        codigoFinal = typeof this.codigoInput === 'string' ? this.codigoInput.trim() : String(this.codigoInput);
-        break;
-    }
+        if (!this.nombreUnidad || !this.descripcionUnidad) {
+          this.mostrarToast('Debe ingresar nombre y descripción para la unidad de medida');
+          return;
+        }
 
+        const dtoUnidad = {
+          nombre: this.nombreUnidad.trim(),
+          descripcion: this.descripcionUnidad.trim()
+        };
+
+        this.unidadMedidaService.crearUnidadMedida(dtoUnidad).subscribe({
+          next: () => {
+            this.nombreUnidad = '';
+            this.descripcionUnidad = '';
+            this.tipoSeleccionado = '';
+            this.mostrarToastCreado('¡Unidad de medida creada exitosamente!');
+            this.cargarTodoHistorial();
+            this.unidadMedidaService.obtenerUnidadMedida().subscribe({
+              next: (unidades) => {
+                this.unidadesMedida = unidades.map(u => ({
+                  tipo: 'unidad',
+                  codigo: '',
+                  descripcion: u.nombre + ' - ' + u.descripcion
+                }));
+
+                this.historial = [
+                  ...this.historial.filter(h => h.tipo !== 'unidad'),
+                  ...this.unidadesMedida
+                ];
+                this.organizarHistorial();
+              },
+              error: () => {
+                this.mostrarToast('Error al recargar unidades de medida');
+              }
+            });
+          },
+          error: (error) => {
+            console.error('Error al crear unidad de medida', error);
+            this.mostrarToast('Error al crear unidad de medida');
+          }
+        });
+
+        return;
+    }
   }
+  abrirModalUnidades(): void {
+    this.unidadMedidaService.obtenerUnidadMedida().subscribe({
+      next: (data) => {
+        this.unidadesMedida = data;
+        const modal = new bootstrap.Modal(document.getElementById('modalUnidades'));
+        modal.show();
+      },
+      error: (error) => {
+        console.error('Error al cargar unidades de medida', error);
+        this.mostrarToast('No se pudieron cargar las unidades de medida');
+      }
+    });
+  }
+
   onDivisionSeleccionada(idDivision: string) {
     this.selectedDivision = idDivision;
     const division = this.divisiones.find(d => String(d.idDivison) === String(idDivision));
@@ -464,6 +562,7 @@ export class ConfiguracionComponent implements OnInit {
   get totalPaginas(): number {
     return Math.ceil(this.historialVisual.length / this.historialItemsPorPagina);
   }
+
   anteriorPagina() {
     if (this.historialPaginaActual > 1) {
       this.historialPaginaActual--;
@@ -538,6 +637,7 @@ export class ConfiguracionComponent implements OnInit {
           const seccionId = divisionPadre ? divisionPadre.seccion : '';
           return {
             tipo: 'grupo',
+            idGrupo: g.idGrupo,
             codigo: g.codigo,
             descripcion: g.descripcion,
             division: g.division,
@@ -605,15 +705,13 @@ export class ConfiguracionComponent implements OnInit {
       }
     });
   }
-  cargarProductos(): void {
+  cargarProductos(callback?: () => void): void {
     this.productoService.obtenerProducto().subscribe({
 
       next: (productos) => {
-        console.log('✅ Productos obtenidos desde la API:', productos); // 👈 Aquí
 
         this.productos = productos.map(p => {
           const clasePadre = this.clases.find(c => c.idClase === String(p.fk_clase));
-          console.log('Clase padre seleccionada:', clasePadre);
 
           const grupo = clasePadre?.grupo || '';
           const division = this.grupos.find(g => g.codigo === grupo)?.division || '';
@@ -636,6 +734,7 @@ export class ConfiguracionComponent implements OnInit {
           ...this.productos
         ];
         this.organizarHistorial();
+        if (callback) callback();
       },
       error: (error) => {
         console.error('Error al cargar productos', error);
@@ -661,7 +760,78 @@ export class ConfiguracionComponent implements OnInit {
     }
     return this.clases;
   }
+  confirmarEliminacion(): void {
+    const item = this.elementoAEliminar;
+    this.mostrarModalConfirmacion = false;
 
+    switch (item.tipo) {
+      case 'seccion':
+        this.sesionService.eliminarSesion(item.idSesion).subscribe({
+          next: () => {
+            this.mostrarToastCreado('✅ ¡Sección eliminada!');
+            this.sesionService.obtenerSesiones().subscribe({
+              next: (data) => {
+                this.secciones = data;
+                this.cargarTodoHistorial();
+              }
+            });
+          },
+          error: () => this.mostrarToast('Error al eliminar sección')
+        });
+        break;
+
+      case 'division':
+        this.divisionService.eliminarDivision(item.idDivison).subscribe({
+          next: () => {
+            this.mostrarToastCreado('✅ ¡División eliminada!');
+            this.cargarTodoHistorial();
+          },
+          error: () => this.mostrarToast('Error al eliminar división')
+        });
+        break;
+      case 'grupo':
+        this.grupoService.eliminarGrupo(item.idGrupo).subscribe({
+          next: () => {
+            this.mostrarToastCreado('✅ ¡Grupo eliminado!');
+            this.cargarTodoHistorial();
+          },
+          error: () => this.mostrarToast('Error al eliminar grupo')
+        });
+
+        break;
+      case 'clase':
+        this.claeService.eliminarClase(item.idClase).subscribe({
+          next: () => {
+            this.mostrarToastCreado('✅ ¡Clase eliminada!');
+            this.cargarTodoHistorial();
+          },
+          error: () => this.mostrarToast('Error al eliminar clase')
+        });
+        break;
+
+      case 'subclase':
+        this.productoService.eliminarProducto(item.idProducto).subscribe({
+          next: () => {
+            this.mostrarToastCreado('✅ ¡Producto eliminado!');
+            this.cargarTodoHistorial();
+          },
+          error: () => this.mostrarToast('Error al eliminar producto')
+        });
+        break;
+
+      default:
+        this.mostrarToast('Tipo de ítem no soportado para eliminación');
+    }
+  }
+  confirmarEliminarItem(item: any): void {
+    this.elementoAEliminar = item;
+    this.mostrarModalConfirmacion = true;
+  }
+
+  cancelarConfirmacion(): void {
+    this.elementoAEliminar = null;
+    this.mostrarModalConfirmacion = false;
+  }
   cerrarToast() {
     const toastElemento = document.getElementById('toastAlerta');
     if (toastElemento) {
@@ -691,6 +861,49 @@ export class ConfiguracionComponent implements OnInit {
   cerrarToastExito() {
     this.mostrarToastExito = false;
   }
+  tienePermiso(id: number): boolean {
+    return this.permisosUsuario.includes(id);
+  }
+  cargarTodoHistorial(): void {
+    this.sesionService.obtenerSesiones().subscribe({
+      next: (sesiones) => {
+        this.secciones = sesiones.map(s => ({
+          idSesion: s.idSesion,
+          codigo: String(s.codigo),
+          descripcion: s.nombre
+        }));
+        this.historial = [
+          ...this.historial.filter(h => h.tipo !== 'seccion'),
+          ...sesiones.map(s => ({
+            tipo: 'seccion',
+            idSesion: s.idSesion,
+            codigo: String(s.codigo),
+            descripcion: s.nombre,
+            seccion: '',
+            division: '',
+            grupo: '',
+            clase: '',
+            unidad: ''
+          }))
+        ];
+
+        this.cargarDivisiones(() => {
+          this.cargarGrupos(() => {
+            this.cargarClases(() => {
+              this.cargarProductos(() => {
+                this.organizarHistorial();
+              });
+            });
+          });
+        });
+      },
+      error: (error) => {
+        this.mostrarToast('Error al recargar historial');
+      }
+    });
+  }
+
+
 }
 
 

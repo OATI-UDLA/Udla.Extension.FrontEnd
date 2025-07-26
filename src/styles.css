@@ -10,3 +10,11 @@ tr.fila-seleccionada > td {
   background-color: #e2e2e2 !important;
   transition: background-color 0.3s ease;
 }
+:root {
+  --fuente-general: Arial, Helvetica, sans-serif;
+  --tamano-texto-base: 12px;
+  --color-principal: #2c3e50;
+  --tamano-texto-peque: 11px;
+  --negrilla: bold;
+}
+

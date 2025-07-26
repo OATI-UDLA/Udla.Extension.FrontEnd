@@ -21,6 +21,7 @@ export interface UsuarioInterno {
   dependencia: string;
   programa: string;
   eps: string;
+  tipoVinculacion: string;
   estatus: string;
   esLider: boolean;
 }

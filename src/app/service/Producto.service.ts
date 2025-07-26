@@ -18,4 +18,8 @@ export class ProductoService {
   obtenerProducto(): Observable<any[]> {
     return this.http.get<any[]>(`${this.apiUrl}/obtener`);
   }
+  eliminarProducto(idProducto: number): Observable<any> {
+    return this.http.delete(`${this.apiUrl}/EliminarProducto/${idProducto}`);
+  }
+
 }

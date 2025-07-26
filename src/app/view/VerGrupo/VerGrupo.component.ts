@@ -37,6 +37,7 @@ export class VerGrupoComponent implements OnInit, AfterViewInit {
   mostrarSoloLider: boolean = false;
   documentoUsuario: string = '';
 
+
   constructor(private menuService: MenuService,
     private grupoService: InscripcionGrupoService,
     private infoCoordinadorService: InfoCoordinadorService,
@@ -52,8 +53,10 @@ export class VerGrupoComponent implements OnInit, AfterViewInit {
     const documento = localStorage.getItem('documento');
     if (documento) {
       this.documentoUsuario = documento;
+
       this.grupoService.obtenerHistorialGrupo(documento).subscribe({
         next: (data) => {
+
           this.todosLosGrupos = data;
           const gruposUnicos = new Map<number, GrupoInscrito>();
 
@@ -76,11 +79,13 @@ export class VerGrupoComponent implements OnInit, AfterViewInit {
 
             gruposUnicos.set(idGrupo, {
               ...grupoMasReciente,
+              internos: grupoMasReciente.internos,
               estadoActual: grupoMasReciente.estadoActual,
               liderNombreCompleto: lider ? `${lider.nombres} ${lider.apellidos}` : 'Sin líder',
               liderDocumento: lider?.documento || '',
               esLiderDelGrupo: esLiderDelGrupo
             });
+
           });
 
           this.grupos = Array.from(gruposUnicos.values());
@@ -160,7 +165,7 @@ export class VerGrupoComponent implements OnInit, AfterViewInit {
     console.log("Historial completo", this.historialCompleto);
 
     this.liderSeleccionado = grupo.internos.find(i => i.esLider === true) || null;
-    const estudiantes = grupo.internos.filter(i => i.estatus === 'Estudiante');
+    const estudiantes = grupo.internos.filter(i => i.tipoVinculacion === 'Estudiante');
 
     this.grupoService.obtenerObjetivosGrupo(grupo.idGrupo.toString()).subscribe({
       next: (data) => {
@@ -187,9 +192,15 @@ export class VerGrupoComponent implements OnInit, AfterViewInit {
         }
       });
     }
+    console.log('👨‍🎓 Estudiantes encontrados:', estudiantes);
+
     estudiantes.forEach(estudiante => {
+      console.log('👨‍🎓 Estudiantes encontradossssss:', estudiantes);
+
       this.infoCoordinadorService.obtenerSemestre(estudiante.documento).subscribe({
         next: (semestres) => {
+          console.log('📘 Respuesta semestre:', semestres);
+
           const semestre = semestres[0];
           if (semestre && semestre.documento) {
             this.semestresPorDocumento[String(semestre.documento)] = semestre.estp_semestreactual;
@@ -208,106 +219,121 @@ export class VerGrupoComponent implements OnInit, AfterViewInit {
     }
   }
   async generarPDF() {
-    let elemento: HTMLElement | null = null;
-    let originalStyles: any = {};
-    try {
-      elemento = document.getElementById('contenido-pdf');
-      if (!elemento || !this.grupoSeleccionado) {
-        console.error('Elemento no encontrado o no hay grupo seleccionado');
-        return;
+  let elemento: HTMLElement | null = null;
+  let originalStyles: any = {};
+
+  try {
+    elemento = document.getElementById('contenido-pdf');
+    if (!elemento || !this.grupoSeleccionado) {
+      console.error('Elemento no encontrado o no hay grupo seleccionado');
+      return;
+    }
+
+    this.generandoPDF = true;
+    originalStyles = {
+      display: elemento.style.display,
+      position: elemento.style.position,
+      left: elemento.style.left,
+      top: elemento.style.top,
+      zIndex: elemento.style.zIndex,
+      opacity: elemento.style.opacity,
+      visibility: elemento.style.visibility
+    };
+
+    elemento.style.display = 'block';
+    elemento.style.position = 'absolute';
+    elemento.style.left = '-9999px';
+    elemento.style.top = '0';
+    elemento.style.zIndex = '10000';
+    elemento.style.opacity = '1';
+    elemento.style.visibility = 'visible';
+
+    await new Promise(resolve => setTimeout(resolve, 100));
+
+    const canvas = await html2canvas(elemento, {
+      scale: 2,
+      logging: false,
+      useCORS: true,
+      allowTaint: true,
+      backgroundColor: '#ffffff',
+      scrollX: 0,
+      scrollY: 0,
+      windowWidth: elemento.scrollWidth,
+      windowHeight: elemento.scrollHeight
+    });
+
+    if (canvas.width === 0 || canvas.height === 0) {
+      throw new Error('Canvas vacío - elemento no renderizado correctamente');
+    }
+
+    const imgWidth = 190;
+    const imgHeight = (canvas.height * imgWidth) / canvas.width;
+    const pageHeight = 277;
+    const totalPages = Math.ceil(imgHeight / pageHeight);
+
+    const pdf = new jsPDF('p', 'mm', 'a4');
+
+    let heightLeft = imgHeight;
+    let position = 0;
+    let pageNumber = 1;
+
+    while (heightLeft > 0) {
+      const clone = elemento.cloneNode(true) as HTMLElement;
+      clone.style.display = 'block';
+      clone.style.position = 'absolute';
+      clone.style.left = '-9999px';
+      clone.style.top = '0';
+      document.body.appendChild(clone);
+
+      const paginaCelda = clone.querySelector('#celda-pagina') as HTMLElement;
+      if (paginaCelda) {
+        paginaCelda.innerHTML = `<strong>PÁGINA:</strong><br>${pageNumber} de ${totalPages}`;
       }
-      this.generandoPDF = true;
-      originalStyles = {
-        display: elemento.style.display,
-        position: elemento.style.position,
-        left: elemento.style.left,
-        top: elemento.style.top,
-        zIndex: elemento.style.zIndex,
-        opacity: elemento.style.opacity,
-        visibility: elemento.style.visibility
-      };
 
-      elemento.style.display = 'block';
-      elemento.style.position = 'absolute';
-      elemento.style.left = '-9999px';
-      elemento.style.top = '0';
-      elemento.style.zIndex = '10000';
-      elemento.style.opacity = '1';
-      elemento.style.visibility = 'visible';
-
-      await new Promise(resolve => setTimeout(resolve, 100));
-
-      const canvas = await html2canvas(elemento, {
+      const pageCanvas = await html2canvas(clone, {
         scale: 2,
-        logging: true,
+        logging: false,
         useCORS: true,
         allowTaint: true,
         backgroundColor: '#ffffff',
         scrollX: 0,
         scrollY: 0,
-        windowWidth: elemento.scrollWidth,
-        windowHeight: elemento.scrollHeight
+        windowWidth: clone.scrollWidth,
+        windowHeight: clone.scrollHeight
       });
 
-      if (canvas.width === 0 || canvas.height === 0) {
-        throw new Error('Canvas vacío - elemento no renderizado correctamente');
-      }
+      const imgDataPage = pageCanvas.toDataURL('image/png');
+      const imgHeightPage = (pageCanvas.height * imgWidth) / pageCanvas.width;
 
-      const imgData = canvas.toDataURL('image/png');
-      const pdf = new jsPDF('p', 'mm', 'a4');
-      const imgWidth = 190;
-      const imgHeight = (canvas.height * imgWidth) / canvas.width;
+      if (pageNumber > 1) pdf.addPage();
+      pdf.addImage(imgDataPage, 'PNG', 10, 10, imgWidth, imgHeightPage, undefined, 'FAST');
 
-      const pageHeight = 277;
+      document.body.removeChild(clone);
 
-      if (imgHeight <= pageHeight) {
-        pdf.addImage(imgData, 'PNG', 10, 10, imgWidth, imgHeight);
-      } else {
-        let heightLeft = imgHeight;
-        let position = 0;
-        let pageNumber = 1;
-
-        while (heightLeft > 0) {
-          if (pageNumber > 1) {
-            pdf.addPage();
-          }
-
-          const pageImgHeight = Math.min(heightLeft, pageHeight);
-          pdf.addImage(
-            imgData,
-            'PNG',
-            10,
-            position,
-            imgWidth,
-            pageImgHeight,
-            undefined,
-            'FAST'
-          );
-
-          heightLeft -= pageHeight;
-          position -= pageHeight;
-          pageNumber++;
-        }
-      }
-
-      pdf.save(`Inscripcion_Grupo_${this.grupoSeleccionado.titulo || 'Grupo'}.pdf`);
-
-    } catch (error) {
-      console.error('Error al generar PDF:', error);
-    } finally {
-      if (elemento) {
-        elemento.style.display = originalStyles.display;
-        elemento.style.position = originalStyles.position;
-        elemento.style.left = originalStyles.left;
-        elemento.style.top = originalStyles.top;
-        elemento.style.zIndex = originalStyles.zIndex;
-        elemento.style.opacity = originalStyles.opacity;
-        elemento.style.visibility = originalStyles.visibility;
-      }
-
-      this.generandoPDF = false;
+      heightLeft -= pageHeight;
+      position -= pageHeight;
+      pageNumber++;
     }
+
+    pdf.save(`Inscripcion_Grupo_${this.grupoSeleccionado.titulo || 'Grupo'}.pdf`);
+
+  } catch (error) {
+    console.error('Error al generar PDF:', error);
+  } finally {
+    if (elemento) {
+      elemento.style.display = originalStyles.display;
+      elemento.style.position = originalStyles.position;
+      elemento.style.left = originalStyles.left;
+      elemento.style.top = originalStyles.top;
+      elemento.style.zIndex = originalStyles.zIndex;
+      elemento.style.opacity = originalStyles.opacity;
+      elemento.style.visibility = originalStyles.visibility;
+    }
+
+    this.generandoPDF = false;
   }
+}
+
 
   getFacultadesUnicas(): string[] {
     const dependencias = this.grupoSeleccionado?.internos.map(i => i.dependencia) || [];
@@ -339,7 +365,11 @@ export class VerGrupoComponent implements OnInit, AfterViewInit {
         const grupoEditado = {
           ...grupo,
           objetivos: descripciones,
-          externos: grupo.externos ?? []
+          externos: grupo.externos ?? [],
+          internos: grupo.internos.map(i => ({
+            ...i,
+            tipoVinculacion: i.tipoVinculacion ?? i.estatus
+          }))
         };
         this.router.navigate(['/inscripcion-grupo'], { state: { grupoEditado } });
       },

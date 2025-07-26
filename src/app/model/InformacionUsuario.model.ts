@@ -6,6 +6,7 @@ export interface InformacionUsuario {
   dependencia: string;
   programa: string;
   eps: string;
+  tipoVinculacion?: string;
   estatus: string;
   esLider?: boolean;
 }

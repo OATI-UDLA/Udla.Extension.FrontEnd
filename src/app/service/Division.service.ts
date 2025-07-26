@@ -18,4 +18,8 @@ export class DivisionService {
   obtenerDivisiones(): Observable<any[]> {
     return this.http.get<any[]>(`${this.apiUrl}/obtener`);
   }
+  eliminarDivision(idDivison: number): Observable<any> {
+  return this.http.delete(`${this.apiUrl}/EliminarDivision/${idDivison}`);
+}
+
 }

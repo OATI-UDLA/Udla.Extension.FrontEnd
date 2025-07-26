@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { Usuario } from 'src/app/model/Usuario.model';
 import { UsuarioExterno } from 'src/app/model/UsuarioExterno.model';
 import { Output, EventEmitter } from '@angular/core';
@@ -29,6 +29,7 @@ export class FomularioUsuarioExternoComponent {
 
   usuariosEncontrados: UsuarioExterno[] = [];
   @Output() enviarIntegrante = new EventEmitter<any>();
+  @Input() integrantesActuales: any[] = [];
 
   constructor(private usuarioExternoService: UsuarioExternoService) {
 
@@ -51,8 +52,7 @@ export class FomularioUsuarioExternoComponent {
   }
   agregarAIntegrantes(usuario: UsuarioExterno) {
     const documento = usuario.documentoIdentidad;
-
-    const yaAgregado = this.integrantesExternos.some(i => i.documento === documento);
+    const yaAgregado = this.integrantesActuales.some(i => String(i.documento) === String(documento));
     if (yaAgregado) {
       this.mostrarAlertaSimple('⚠️ Este usuario ya fue agregado anteriormente.', 'warning');
       return;
@@ -95,25 +95,25 @@ export class FomularioUsuarioExternoComponent {
     }, 3000);
   }
   registrarUsuarioExterno() {
-  const usuario: UsuarioExterno = {
-    documentoIdentidad: Number(this.nuevoIntegrante.identificacion), 
-    nombres: this.nuevoIntegrante.nombres,
-    apellidos: this.nuevoIntegrante.apellidos,
-    correo: this.nuevoIntegrante.correo,
-    eps: this.nuevoIntegrante.eps
-  };
+    const usuario: UsuarioExterno = {
+      documentoIdentidad: Number(this.nuevoIntegrante.identificacion),
+      nombres: this.nuevoIntegrante.nombres,
+      apellidos: this.nuevoIntegrante.apellidos,
+      correo: this.nuevoIntegrante.correo,
+      eps: this.nuevoIntegrante.eps
+    };
 
-  this.usuarioExternoService.crearUsuarioExterno(usuario).subscribe({
-    next: () => {
-      this.mostrarAlertaSimple('✅ Usuario externo registrado correctamente', 'success');
-      this.mostrarFormularioRegistro = false;
-      this.buscarIntegrante(); 
-    },
-    error: () => {
-      this.mostrarAlertaSimple('❌ Error al registrar usuario externo', 'danger');
-    }
-  });
-}
+    this.usuarioExternoService.crearUsuarioExterno(usuario).subscribe({
+      next: () => {
+        this.mostrarAlertaSimple('✅ Usuario externo registrado correctamente', 'success');
+        this.mostrarFormularioRegistro = false;
+        this.buscarIntegrante();
+      },
+      error: () => {
+        this.mostrarAlertaSimple('❌ Error al registrar usuario externo', 'danger');
+      }
+    });
+  }
 
   Salir() {
     this.router.navigate(['/principal']);

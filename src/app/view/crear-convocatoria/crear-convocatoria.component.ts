@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectorRef, Component, OnInit, Inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, Inject, AfterViewInit, ElementRef, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, NgForm, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Convocatoria } from 'src/app/model/Convocatoria.model';
@@ -12,6 +12,7 @@ import { ModalidadService } from 'src/app/service/Modalidad.service';
 import { ObjetivoService } from 'src/app/service/Objetivo.service';
 import { ItemStorageService } from 'src/app/service/AlmacenarItemTemp.service';
 import { ItemService } from 'src/app/service/Item.service';
+
 declare var bootstrap: any;
 
 @Component({
@@ -19,7 +20,9 @@ declare var bootstrap: any;
   templateUrl: './crear-convocatoria.component.html',
   styleUrls: ['./crear-convocatoria.component.css']
 })
-export class CrearConvocatoriaComponent implements OnInit {
+export class CrearConvocatoriaComponent implements OnInit, AfterViewInit {
+  @ViewChild('btnSiguiente', { static: false }) btnSiguiente!: ElementRef;
+
   isSidebarReduced: boolean = false;
   isCollapsed: boolean = true;
 
@@ -79,6 +82,10 @@ export class CrearConvocatoriaComponent implements OnInit {
     clase: '',
     titulo: ''
   };
+  esperarConfirmacionGuardado: boolean = false;
+  tooltipInstance: any;
+  tooltipMensaje: string = '';
+  fechaMinima: string = '';
 
   constructor(
     private menuService: MenuService,
@@ -94,11 +101,29 @@ export class CrearConvocatoriaComponent implements OnInit {
   ) {
     this.inicializarFormularios();
   }
+  ngAfterViewInit(): void {
+    const faltantes = this.getCamposFaltantes();
+    this.tooltipMensaje = faltantes.length === 0
+      ? 'Todos los campos obligatorios están completos.'
+      : 'Faltan: ' + faltantes.join(', ');
+
+    if (this.tooltipInstance) {
+      this.tooltipInstance.dispose();
+    }
+
+    if (this.btnSiguiente?.nativeElement) {
+      this.tooltipInstance = new bootstrap.Tooltip(this.btnSiguiente.nativeElement);
+    }
+  }
 
   ngOnInit(): void {
-    this.convocatoria.fechaInicio = new Date();
     this.cargarLineas();
     this.inicializarComponente();
+    const hoy = new Date();
+    const anio = hoy.getFullYear();
+    const mes = ('0' + (hoy.getMonth() + 1)).slice(-2);
+    const dia = ('0' + hoy.getDate()).slice(-2);
+    this.fechaMinima = `${anio}-${mes}-${dia}`;
   }
 
   private inicializarFormularios(): void {
@@ -128,12 +153,22 @@ export class CrearConvocatoriaComponent implements OnInit {
       this.isSidebarReduced = isReduced;
     });
   }
+  actualizarTooltip(): void {
+    const faltantes = this.getCamposFaltantes();
+    this.tooltipMensaje = faltantes.length === 0
+      ? 'Todos los campos obligatorios están completos.'
+      : 'Faltan: ' + faltantes.join(', ');
+
+    if (this.tooltipInstance) {
+      this.tooltipInstance.setContent?.({ '.tooltip-inner': this.tooltipMensaje });
+    }
+  }
 
   cargarLineas(): void {
     this.lineaService.getLineas().subscribe(
       (data) => {
         this.lineas = data.map(linea => ({
-          idLinea: String(linea.idLineLinea),
+          idLinea: String(linea.idLineaProfundizacion),
           nombre: linea.nombre
         }));
       },
@@ -143,7 +178,7 @@ export class CrearConvocatoriaComponent implements OnInit {
     );
   }
   cargarModalidades(): void {
-    
+
     this.modalidadService.obtenerModalidades().subscribe({
       next: (data: Modalidad[]) => this.Modalidades = data,
       error: (error) => console.error('Error al cargar las modalidades:', error)
@@ -171,6 +206,7 @@ export class CrearConvocatoriaComponent implements OnInit {
     } else {
       this.objetivosSeleccionados = this.objetivosSeleccionados.filter(obj => obj !== objetivo);
     }
+    this.actualizarTooltip();
   }
   crearConvocatoria(form: NgForm): void {
     const fechaInicioFormateada = this.convocatoria.fechaInicio
@@ -241,8 +277,8 @@ export class CrearConvocatoriaComponent implements OnInit {
       resolucion: '',
       nResolucion: '',
       descripcion: '',
-      fechaInicio: new Date(),
-      fechaFin: new Date(),
+      fechaInicio: '',
+      fechaFin: '',
       duracion: 0,
       modalidad: 0,
       objetivos: [],
@@ -326,7 +362,20 @@ export class CrearConvocatoriaComponent implements OnInit {
       () => this.confirmarEliminarObjetivo(objetivo)
     );
   }
+  getCamposFaltantes(): string[] {
+    const faltantes: string[] = [];
 
+    if (!this.convocatoria.titulo?.trim()) faltantes.push('Título');
+    if (!this.convocatoria.resolucion?.trim()) faltantes.push('URL Resolución');
+    if (!this.convocatoria.nResolucion?.trim()) faltantes.push('N° Resolución');
+    if (!this.convocatoria.descripcion?.trim()) faltantes.push('Descripción');
+    if (this.objetivosSeleccionados.length === 0) faltantes.push('Objetivos');
+    if (this.selectedOptions.length === 0) faltantes.push('Líneas');
+    if (!this.convocatoria.fechaInicio) faltantes.push('Fecha Inicio');
+    if (!this.convocatoria.fechaFin) faltantes.push('Fecha Fin');
+
+    return faltantes;
+  }
   confirmarEliminarObjetivo(objetivo: Objetivo): void {
     this.objetivoService.eliminarObjetivo(objetivo.idObjetivo).subscribe({
       next: () => {
@@ -389,9 +438,29 @@ export class CrearConvocatoriaComponent implements OnInit {
       if (!items || items.length === 0) {
         this.mostrarAdvertenciaItems = true;
         this.mostrarToast('Debe agregar al menos un ítem de evaluación antes de guardar.');
+        this.esperarConfirmacionGuardado = true;
+
+        setTimeout(() => {
+          const modalItems = document.getElementById('modalParametrizarItems');
+          if (modalItems) {
+            new bootstrap.Modal(modalItems, { keyboard: false }).show();
+            modalItems.addEventListener('hidden.bs.modal', () => {
+              if (this.esperarConfirmacionGuardado) {
+                this.esperarConfirmacionGuardado = false;
+                this.openModal('modalConfirmarGuardado');
+              }
+            }, { once: true });
+          }
+        }, 1000);
+
         return;
-      } else {
+      }
+      else {
         this.mostrarAdvertenciaItems = false;
+      }
+      const modalElement = document.getElementById(modalId);
+      if (modalElement) {
+        new bootstrap.Modal(modalElement, { keyboard: false }).show();
       }
     }
     const modalElement = document.getElementById(modalId);
@@ -411,16 +480,12 @@ export class CrearConvocatoriaComponent implements OnInit {
     }
   }
   updateBox() {
-    if (!this.selectedOptionId) {
-      return;
-    }
-    const lineaSeleccionada = this.lineas.find(linea => String(linea.idLinea) === String(this.selectedOptionId));
-    console.log("Linea encontrada:", lineaSeleccionada);
-    if (!lineaSeleccionada) {
-      return;
-    }
-    const existe = this.selectedOptions.some(opt => opt.idLineaProfundizacion === lineaSeleccionada.idLinea);
+    if (!this.selectedOptionId) return;
 
+    const lineaSeleccionada = this.lineas.find(linea => String(linea.idLinea) === String(this.selectedOptionId));
+    if (!lineaSeleccionada) return;
+
+    const existe = this.selectedOptions.some(opt => opt.idLineaProfundizacion === lineaSeleccionada.idLinea);
     if (!existe) {
       this.selectedOptions = [
         ...this.selectedOptions,
@@ -430,6 +495,7 @@ export class CrearConvocatoriaComponent implements OnInit {
         }
       ];
     }
+    this.actualizarTooltip();
     this.selectedOptionId = null;
   }
   calcularDuracion() {
@@ -450,6 +516,7 @@ export class CrearConvocatoriaComponent implements OnInit {
   }
   removeOption(index: number): void {
     this.selectedOptions.splice(index, 1);
+    this.actualizarTooltip();
   }
   Salir(): void {
     this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => {
@@ -468,6 +535,53 @@ export class CrearConvocatoriaComponent implements OnInit {
     const modalidad = this.Modalidades.find(m => m.idModalidad === idModalidad);
     return modalidad ? modalidad.nombre : `ID ${idModalidad}`;
   }
+  verificarAsignacionItems(): void {
+    const items = this.ItemStorageService.getItems();
+
+    if (!items || items.length === 0) {
+      this.mostrarAdvertenciaItems = true;
+      this.mostrarToast('Debe agregar al menos un ítem de evaluación antes de continuar.');
+
+      this.esperarConfirmacionGuardado = true;
+
+      const modalItems = document.getElementById('modalParametrizarItems');
+      if (modalItems) {
+        const instanciaModal = new bootstrap.Modal(modalItems, { keyboard: false });
+        instanciaModal.show();
+
+        modalItems.addEventListener('hidden.bs.modal', () => {
+          if (this.esperarConfirmacionGuardado) {
+            this.esperarConfirmacionGuardado = false;
+            this.abrirModalConfirmacionGuardado();
+          }
+        }, { once: true });
+      }
+
+    } else {
+      this.abrirModalConfirmacionGuardado();
+    }
+  }
+  abrirModalConfirmacionGuardado(): void {
+    const modalResumen = document.getElementById('modalConfirmarGuardado');
+    if (modalResumen) {
+      new bootstrap.Modal(modalResumen, { keyboard: false }).show();
+    }
+  }
+
+  camposObligatoriosCompletos(): boolean {
+    return (
+      this.convocatoria.titulo.trim() !== '' &&
+      this.convocatoria.resolucion.trim() !== '' &&
+      this.convocatoria.nResolucion.trim() !== '' &&
+      this.convocatoria.descripcion.trim() !== '' &&
+      this.convocatoria.fechaInicio !== null &&
+      this.convocatoria.fechaFin !== null &&
+      this.convocatoria.duracion > 0 &&
+      this.selectedOptions.length > 0 &&
+      this.objetivosSeleccionados.length > 0
+    );
+  }
+
 
   mostrarAlerta(tipo: 'success' | 'warning' | 'danger' | 'info', mensaje: string, titulo?: string): void {
     const clases = {

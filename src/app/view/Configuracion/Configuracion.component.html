@@ -1,17 +1,19 @@
 <div class="main-container" [ngClass]="{'with-sidebar': !isSidebarReduced,'without-sidebar': isSidebarReduced}">
   <ul class="nav nav-tabs">
-    <li class="nav-item">
-      <a class="nav-link active" data-bs-toggle="tab" href="#content1">Códigos DANE</a>
+    <li class="nav-item" *ngIf="tienePermiso(1)">
+      <a class="nav-link" [class.active]="tabActivo === 'dane'" (click)="tabActivo = 'dane'">Códigos DANE
+      </a>
     </li>
-    <li class="nav-item">
-      <a class="nav-link" data-bs-toggle="tab" href="#content2">Roles y Permisos</a>
+    <li class="nav-item" *ngIf="tienePermiso(4)">
+      <a class="nav-link" [class.active]="tabActivo === 'roles'" (click)="tabActivo = 'roles'">Roles y Permisos
+      </a>
     </li>
   </ul>
-  <div class="tab-content">
-    <div class="tab-pane fade show active" id="content1">
+  <div class="tab-content mt-3">
+    <div class="tab-pane fade" [ngClass]="{'show active': tabActivo === 'dane'}" *ngIf="tienePermiso(1)">
       <div class="container my-4">
         <div class="row mb-4 selectCodigos">
-          <div class="col-md-3">
+          <div class="col-md-3" *ngIf="puedeCrearCodigosDane">
             <select class="form-select" [(ngModel)]="tipoSeleccionado" style="font-size: 13px;">
               <option value="">Selecciona qué deseas crear</option>
               <option value="seccion">Sección</option>
@@ -22,6 +24,12 @@
               <option value="unidad">Unidad de Medida</option>
             </select>
           </div>
+          <div class="col-md-3" *ngIf="tipoSeleccionado === 'unidad'">
+            <button class="btn btn-outline-primary btn-sm" (click)="abrirModalUnidades()">
+              Ver Unidades de Medida
+            </button>
+          </div>
+
         </div>
         <div *ngIf="tipoSeleccionado" class="card p-4">
           <div class="d-flex align-items-center gap-2 flex-wrap">
@@ -69,7 +77,10 @@
               <input type="text" class="form-control form-control-sm" style="font-size: 12px; width: 200px;"
                 placeholder="Descripción" [(ngModel)]="descripcionInput" />
             </ng-template>
-            <button class="btn btn-success btn-sm" style="font-size: 12px;" (click)="crearItem()">Crear</button>
+            <button class="btn btn-success btn-sm" style="font-size: 12px;" (click)="crearItem()"
+              *ngIf="puedeCrearCodigosDane">
+              Crear
+            </button>
           </div>
         </div>
         <div class="card mt-4 p-3">
@@ -77,35 +88,38 @@
           <ng-container *ngIf="historial.length > 0; else sinCodigos">
             <div *ngFor="let item of historialPaginado" [ngStyle]="{ 'margin-left': getIndentacion(item.tipo) + 'rem' }"
               class="historial-item">
-              <span class="historial-tipo">
-                {{ item.tipo | titlecase }}:
-              </span>
-              <span class="historial-codigo">
-                {{ item.codigo }}
-              </span>
-              <span class="historial-descripcion">
-                {{ item.descripcion }}
-              </span>
+              <div class="d-flex align-items-center">
+                <span class="historial-tipo">{{ item.tipo | titlecase }}:</span>
+                <span class="historial-codigo">{{ item.codigo }}</span>
+                <span class="historial-descripcion">{{ item.descripcion }}</span>
+              </div>
+              <div style="width: 25px; display: flex; justify-content: flex-end;">
+                <button *ngIf="puedeEliminarCodigosDane" class="btn btn-sm btn-outline-danger p-1"
+                  (click)="confirmarEliminarItem(item)">
+                  <i class="fas fa-trash-alt" style="font-size: 10px;"></i>
+                </button>
+              </div>
             </div>
+
           </ng-container>
           <ng-template #sinCodigos>
             <p class="text-muted">No contiene códigos creados todavía.</p>
           </ng-template>
         </div>
-        <nav *ngIf="totalPaginas > 1" aria-label="Historial de Códigos" class="mt-4">
+        <nav *ngIf="totalPaginas > 1" aria-label="Historial de Códigos" class="mt-2">
           <ul class="pagination justify-content-center">
             <li class="page-item" [class.disabled]="historialPaginaActual === 1">
-              <button class="page-link" style="font-size: 12px;" (click)="anteriorPagina()"
+              <button class="page-link" style="font-size: 9px;" (click)="anteriorPagina()"
                 [disabled]="historialPaginaActual === 1">Anterior</button>
             </li>
-            <li class="page-item" style="font-size: 12px;" *ngFor="let pagina of paginasArray()"
+            <li class="page-item" style="font-size: 9px;" *ngFor="let pagina of paginasArray()"
               [class.active]="pagina === historialPaginaActual">
-              <button class="page-link" style="font-size: 12px;" (click)="irAPagina(pagina)">
+              <button class="page-link" style="font-size: 9px;" (click)="irAPagina(pagina)">
                 {{ pagina }}
               </button>
             </li>
             <li class="page-item" [class.disabled]="historialPaginaActual === totalPaginas">
-              <button class="page-link" (click)="siguientePagina()" style="font-size: 12px;"
+              <button class="page-link" (click)="siguientePagina()" style="font-size: 9px;"
                 [disabled]="historialPaginaActual === totalPaginas">Siguiente</button>
             </li>
           </ul>
@@ -130,15 +144,54 @@
         <div class="d-flex">
           <div class="toast-body">
             <i class="bi bi-check-circle-fill me-2"></i> {{ mensajeToastExito }}
-
           </div>
           <button type="button" class="btn-close btn-close-white me-2 m-auto" (click)="cerrarToastExito()"
             aria-label="Close"></button>
         </div>
       </div>
     </div>
-    <div class="tab-pane fade" id="content2">
+    <div class="modal fade" id="modalUnidades" tabindex="-1" aria-labelledby="modalUnidadesLabel" aria-hidden="true">
+      <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="modalUnidadesLabel">Unidades de Medida Registradas</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+          </div>
+          <div class="modal-body">
+            <table class="table table-bordered table-hover table-sm">
+              <thead class="table-light">
+                <tr>
+                  <th style="width: 30%;">Nombre</th>
+                  <th>Descripción</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let unidad of unidadesMedida">
+                  <td>{{ unidad.nombre }}</td>
+                  <td>{{ unidad.descripcion }}</td>
+                </tr>
+                <tr *ngIf="unidadesMedida.length === 0">
+                  <td colspan="2" class="text-center text-muted">No hay unidades registradas aún.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="tab-pane fade" [ngClass]="{'show active': tabActivo === 'roles'}" *ngIf="tienePermiso(4)">
       <app-RolesPermisos></app-RolesPermisos>
+    </div>
+  </div>
+</div>
+<div *ngIf="mostrarModalConfirmacion" class="modal-confirmacion-overlay">
+  <div class="modal-confirmacion">
+    <h4 class="titulo">¿Estás seguro?</h4>
+    <p class="mensaje">Estás a punto de eliminar <strong>{{ elementoAEliminar?.tipo | titlecase }}</strong>: "{{
+      elementoAEliminar?.descripcion }}"</p>
+    <div class="botones">
+      <button class="btn btn-outline-secondary btn-sm" (click)="cancelarConfirmacion()">Cancelar</button>
+      <button class="btn btn-danger btn-sm" (click)="confirmarEliminacion()">Sí, eliminar</button>
     </div>
   </div>
 </div>

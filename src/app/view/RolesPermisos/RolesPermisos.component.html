@@ -1,23 +1,27 @@
-<div class="main-container" [ngClass]="{'with-sidebar': !isSidebarReduced,'without-sidebar': isSidebarReduced}">
+<div class="main-container" *ngIf="puedeVerRoles"
+  [ngClass]="{'with-sidebar': !isSidebarReduced,'without-sidebar': isSidebarReduced}">
   <div class="roles-container">
     <div class="roles-header">
       <div class="roles-permisos">
         <h2>Roles y Permisos</h2>
         <p class="subtitulo">Administra los roles y permisos de los usuarios en el sistema de extensión y proyección
           social</p>
-        <input type="text" placeholder="Buscar usuario por documento..." class="input-busqueda usuarios-busqueda"
-          [(ngModel)]="busquedaUsuario" (input)="buscarUsuario()" />
-        <div class="busqueda-resultados" *ngIf="usuariosEncontrados.length > 0">
-          <ul>
-            <li *ngFor="let usuario of usuariosEncontrados" (click)="seleccionarUsuario(usuario)">
-              <i class="fas fa-user"></i> {{ usuario.nommbreCompleto }} - {{ usuario.documentoIdentidad }}
-            </li>
-          </ul>
+        <div *ngIf="puedeAsignarRol">
+          <input type="text" placeholder="Buscar usuario por documento..." class="input-busqueda usuarios-busqueda"
+            [(ngModel)]="busquedaUsuario" (input)="buscarUsuario()" />
+          <div class="busqueda-resultados" *ngIf="usuariosEncontrados.length > 0">
+            <ul>
+              <li *ngFor="let usuario of usuariosEncontrados" (click)="seleccionarUsuario(usuario)">
+                <i class="fas fa-user"></i> {{ usuario.nommbreCompleto }} - {{ usuario.documentoIdentidad }}
+              </li>
+            </ul>
+          </div>
         </div>
+
       </div>
       <div class="botones-header">
-        <button class="btn-dark" (click)="abrirModalNuevoRol()">+ Nuevo Rol</button>
-        <button class="btn-dark" *ngIf="usuarioSeleccionado && selectedRol" (click)="asignarRol()">
+        <button class="btn-dark" *ngIf="puedeCrearRol" (click)="abrirModalNuevoRol()">+ Nuevo Rol</button>
+        <button class="btn-dark" *ngIf="puedeAsignarRol && usuarioSeleccionado && selectedRol" (click)="asignarRol()">
           Asignar Rol
         </button>
       </div>
@@ -67,10 +71,10 @@
             <h3>{{ selectedRol.nombreRol }}</h3>
           </div>
           <div class="rol-detalle-acciones">
-            <button class="btn-outline" (click)="abrirModalEditarRol(selectedRol)">
+            <button class="btn-outline" *ngIf="puedeEditarRol" (click)="abrirModalEditarRol(selectedRol)">
               <i class="fas fa-pen"></i> Editar
             </button>
-            <button class="btn-red" (click)="eliminarRol(selectedRol.idRol)">
+            <button class="btn-red" *ngIf="puedeEliminarRol" (click)="eliminarRol(selectedRol.idRol)">
               <i class="fas fa-trash"></i> Eliminar
             </button>
           </div>
@@ -206,8 +210,10 @@
         <ul class="lista-usuarios-rol">
           <li *ngFor="let usuario of usuariosDelRol">
             {{ usuario.nombreCompleto }} - {{ usuario.documentoIdentidad }}
-            <button class="btn-sm btn-dark" (click)="abrirModalCambiarRol(usuario)">Cambiar Rol</button>
-            <button class="btn btn-outline-danger btn-sm"
+            <button class="btn-sm btn-cambiarRol" *ngIf="puedeCambiarRol" (click)="abrirModalCambiarRol(usuario)">
+              Cambiar Rol
+            </button>
+            <button class="btn btn-outline-danger btn-sm" *ngIf="puedeDesactivarRol"
               (click)="abrirModalConfirmarDesactivacion(usuario, rolSeleccionadoParaUsuarios.idRol)">
               <i class="fas fa-user-slash"></i>
             </button>

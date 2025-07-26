@@ -18,4 +18,8 @@ export class SesionService {
   obtenerSesiones(): Observable<any[]> {
     return this.http.get<any[]>(`${this.apiUrl}/obtener`);
   }
+  eliminarSesion(idSesion: number): Observable<any> {
+  return this.http.delete(`${this.apiUrl}/EliminarSesion/${idSesion}`);
+}
+
 }

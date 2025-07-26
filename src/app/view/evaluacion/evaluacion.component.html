@@ -1,0 +1,48 @@
+<div class="encabezado">
+    <h1 class="titulo">Proyectos Asignados</h1>
+    <p class="subtitulo">Revisa y evalúa los proyectos asignados</p>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="input-group buscador-proyectos">
+            <span class="input-group-text">
+                <i class="fas fa-search"></i>
+            </span>
+            <input type="text" class="form-control" placeholder="Buscar por título o grupo...">
+        </div>
+        <small class="text-muted ms-3">0 proyectos asignados</small>
+    </div>
+</div>
+<div class="grupos d-flex justify-content-between align-items-center">
+    <div class="grupomargen">
+        <div class="d-flex justify-content-between align-items-start">
+            <h1 class="titulogrupo">Sistema de Gestión Ambiental Comunitario</h1>
+            <div class="acciones d-flex align-items-center ms-3">
+                <span class="badge badge-inscrito me-2">Inscrito</span>
+                <button class="btn btn-outline-secondary btn-sm">
+                    <i class="fas fa-download"></i> Archivo
+                </button>
+            </div>
+        </div>
+        <div class="subinfo">
+            <span><i class="fas fa-users"></i> EcoTech Solutions</span>
+            <span><i class="fas fa-calendar-alt"></i> 14 de enero de 2024</span>
+        </div>
+        <p class="descripcion">Desarrollo de una plataforma educativa accesible para personas con discapacidades</p>
+        <div class="evaluadores mt-2">
+            <ng-container *ngIf="evaluadores.length > 1; else mensajeUnico">
+                <h5>Otros Evaluadores:</h5>
+                <ul>
+                    <ng-container *ngFor="let ev of evaluadores">
+                        <li *ngIf="ev !== nombreEvaluadorActual">
+                            <i class="fas fa-user me-1"></i> {{ ev }}
+                        </li>
+                    </ng-container>
+                </ul>
+            </ng-container>
+
+            <ng-template #mensajeUnico>
+                <p class="text-muted">Solo tú estás asignado a este proyecto.</p>
+            </ng-template>
+        </div>
+        <button class="btn-derecha" [routerLink]="['/calificacion']">☆ Evaluar Proyecto</button>
+    </div>
+</div>

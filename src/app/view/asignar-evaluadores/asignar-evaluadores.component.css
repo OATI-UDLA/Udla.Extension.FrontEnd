@@ -1,0 +1,210 @@
+.contenedor-asignacion {
+  padding: 1rem;
+  font-family: Arial, sans-serif;
+}
+
+.encabezado-asignacion {
+  background: #eef3fc;
+  border: 1px solid #c7dbfa;
+  border-radius: 8px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  position: relative;
+}
+
+.encabezado-asignacion h2 {
+  margin: 0;
+}
+
+.btn-volver {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  background: #f3f4f6;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.paneles {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.panel {
+  flex: 1 1 45%;
+  border: 1px solid #ddd;
+  background: #fff;
+  border-radius: 8px;
+  padding: 1rem;
+  min-width: 300px;
+}
+
+.panel-busqueda h3,
+.panel-asignados h3 {
+  margin-bottom: 1rem;
+}
+
+.input-busqueda {
+  width: 100%;
+  padding: 0.5rem;
+  margin-bottom: 1rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+
+.docente {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border: 1px solid #eee;
+  padding: 0.7rem;
+  border-radius: 6px;
+  margin-bottom: 0.7rem;
+  background: #f9fafb;
+}
+
+.info-docente p {
+  margin: 0.2rem 0;
+  font-size: 0.85rem;
+  color: #666;
+}
+
+.etiquetas {
+  margin-top: 0.3rem;
+}
+
+.etiqueta-area {
+  background: #e2e8f0;
+  padding: 3px 8px;
+  border-radius: 10px;
+  margin-right: 0.5rem;
+  font-size: 0.75rem;
+}
+
+.etiqueta-exp {
+  padding: 3px 8px;
+  border-radius: 10px;
+  font-size: 0.75rem;
+  font-weight: bold;
+}
+
+.etiqueta-exp.verde {
+  background-color: #dcfce7;
+  color: #16a34a;
+}
+
+.etiqueta-exp.naranja {
+  background-color: #fff7ed;
+  color: #f97316;
+}
+
+.btn-asignar {
+  background: #f8fafc;
+  border: 1px solid #ccc;
+  padding: 0.4rem 0.8rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: var(--tamano-texto-peque);
+  font-family: var(--fuente-general);
+}
+
+.panel-asignados ul {
+  list-style: none;
+  padding-left: 0;
+  margin-top: 1rem;
+}
+
+.panel-asignados li {
+  padding: 5px 0;
+  font-weight: 500;
+}
+
+.btn-guardar {
+  margin-top: 1rem;
+  background-color: #22c55e;
+  color: white;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  width: 100%;
+  cursor: pointer;
+}
+
+.btn-cancelar {
+  margin-top: 0.5rem;
+  background: #fff;
+  border: 1px solid #ccc;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  width: 100%;
+  cursor: pointer;
+}
+
+.alerta {
+  margin-top: 1rem;
+  color: #92400e;
+  background-color: #fef3c7;
+  padding: 0.5rem;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.vacio {
+  color: #888;
+  font-style: italic;
+  margin-top: 1rem;
+  text-align: center;
+}
+
+.contador-asignados {
+  background-color: #ecfdf5;
+  color: #10b981;
+  font-size: 0.75rem;
+  margin-left: 0.3rem;
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+.verde {
+  background-color: #dcfce7;
+  color: #15803d;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: bold;
+}
+
+.naranja {
+  background-color: #ffedd5;
+  color: #c2410c;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: bold;
+}
+.contenedor-docentes-scroll {
+  max-height: 300px;
+  overflow-y: auto;
+  padding-right: 8px;
+}
+.contenedor-docentes-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.contenedor-docentes-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(0, 0, 0, 0.3);
+  border-radius: 3px;
+}
+.info-docente strong {
+  font-size: var(--tamano-texto-base);
+  font-weight: 600;
+  font-weight: var(--negrilla);
+  font-family: var(--fuente-general);
+}
+.docente p {
+  font-size: var(--tamano-texto-peque);
+  font-family: var(--fuente-general);
+}
