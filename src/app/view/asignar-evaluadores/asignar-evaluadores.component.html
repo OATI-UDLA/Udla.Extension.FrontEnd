@@ -14,7 +14,9 @@
                         <strong>{{ docente.nombreCompleto }}</strong>
                         <p>{{ docente.dependencia }}</p>
                     </div>
-                    <button class="btn-asignar" (click)="asignar(docente)">👥 Asignar</button>
+                    <button class="btn-asignar" (click)="asignar(docente)" [disabled]="yaEstaAsignado(docente.pege_id)">
+                        {{ yaEstaAsignado(docente.pege_id) ? '✔️ Asignado' : '👥 Asignar' }}
+                    </button>
                 </div>
             </div>
         </div>
@@ -35,9 +37,9 @@
                 Asignación</button>
             <button class="btn-cancelar" (click)="cancelar()">Cancelar</button>
 
-            <div *ngIf="evaluadoresAsignados.length === 0" class="alerta">
-                ⚠️ Selecciona al menos un evaluador para continuar
-            </div>
         </div>
     </div>
+</div>
+<div class="toast-notification" [ngClass]="toast.tipo" *ngIf="toast.mostrar">
+    {{ toast.mensaje }}
 </div>

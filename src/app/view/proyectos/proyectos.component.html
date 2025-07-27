@@ -40,7 +40,6 @@
         <em class="sin-evaluadores">No hay evaluadores asignados</em>
       </ng-template>
     </p>
-
     <div class="acciones">
       <button class="btn btn-azul" (click)="abrirModal(proyecto)">Asignar Evaluadores</button>
       <button *ngIf="proyecto.estado === 'En Evaluación'" class="btn btn-verde">Ver Evaluación</button>
@@ -56,7 +55,9 @@
         <button class="cerrar" (click)="cerrarModal()">✖</button>
       </div>
       <div class="modal-body">
-        <app-asignar-evaluadores [proyecto]="proyectoSeleccionado"></app-asignar-evaluadores>
+        <app-asignar-evaluadores [proyecto]="proyectoSeleccionado"
+          (evaluadoresAsignadosConExito)="refrescarProyectos()">
+        </app-asignar-evaluadores>
       </div>
     </div>
   </div>

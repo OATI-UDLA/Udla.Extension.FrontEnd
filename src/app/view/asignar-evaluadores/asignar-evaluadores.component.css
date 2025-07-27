@@ -208,3 +208,33 @@
   font-size: var(--tamano-texto-peque);
   font-family: var(--fuente-general);
 }
+.toast-notification {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background-color: #323232;
+  color: #fff;
+  padding: 14px 20px;
+  border-radius: 8px;
+  box-shadow: 0px 4px 10px rgba(0,0,0,0.2);
+  z-index: 9999;
+  opacity: 0.95;
+  transition: all 0.3s ease-in-out;
+  font-size: 14px;
+  animation: fadeInOut 3s ease-in-out;
+}
+
+.toast-notification.exito {
+  background-color: #28a745;
+}
+
+.toast-notification.error {
+  background-color: #dc3545;
+}
+
+@keyframes fadeInOut {
+  0% { opacity: 0; transform: translateY(-20px); }
+  10% { opacity: 1; transform: translateY(0); }
+  90% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-20px); }
+}
