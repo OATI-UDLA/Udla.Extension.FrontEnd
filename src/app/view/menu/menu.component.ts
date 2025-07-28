@@ -100,7 +100,7 @@ export class MenuComponent implements OnInit {
   ) { }
   login() {
     const credentials: LoginRequest = {
-      correo: 'edi.ramos@udla.edu.co',
+      correo: 'f.verastegui@udla.edu.co',
       contraseña: '12334554'
     };
 

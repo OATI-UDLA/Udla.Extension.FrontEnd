@@ -138,3 +138,28 @@ h1 {
   font-weight: bold;
   margin-bottom: 4px;
 }
+.inforbasi{
+  font-size: var(--tamano-texto-peque);
+  font-family: var(--fuente-general);
+}
+.contenido-tab, .contenedor {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.contenedor-mitad{
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+.divizquierda, .divderecha{
+  flex: 1;
+  padding: 16px;
+  border-radius: 8px;
+}
+@media (max-width: 768px) {
+  .divizquierda, .divderecha {
+    flex: 1 1 100%;
+  }
+}

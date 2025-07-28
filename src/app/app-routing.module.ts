@@ -42,7 +42,7 @@ const routes: Routes = [
   { path: 'asignar-evaluadores', component: AsignarEvaluadoresComponent },
   { path: 'detalle-proyecto/:id', component: DetalleProyectoComponent },
   { path: 'evaluacion', component: EvaluacionComponent },
-  { path: 'calificacion', component: CalificacionComponent },
+  { path: 'calificacion/:id', component: CalificacionComponent },
   { path: '**', component: NotFoundComponent }
 
 ];

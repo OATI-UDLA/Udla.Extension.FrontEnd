@@ -8,41 +8,51 @@
             </span>
             <input type="text" class="form-control" placeholder="Buscar por título o grupo...">
         </div>
-        <small class="text-muted ms-3">0 proyectos asignados</small>
+        <small class="text-muted ms-3">{{ proyectos.length }} proyectos asignados</small>
     </div>
 </div>
-<div class="grupos d-flex justify-content-between align-items-center">
+<div *ngFor="let proyecto of proyectosFiltrados" class="grupos d-flex justify-content-between align-items-center">
     <div class="grupomargen">
         <div class="d-flex justify-content-between align-items-start">
-            <h1 class="titulogrupo">Sistema de Gestión Ambiental Comunitario</h1>
-            <div class="acciones d-flex align-items-center ms-3">
-                <span class="badge badge-inscrito me-2">Inscrito</span>
-                <button class="btn btn-outline-secondary btn-sm">
-                    <i class="fas fa-download"></i> Archivo
-                </button>
-            </div>
+            <h1 class="titulogrupo">{{ proyecto.proyecto.nombreProyecto }}</h1>
+            <span class="badge badge-inscrito me-2" [ngClass]="{
+    'estado-inscrito': proyecto.proyecto.estadoProyecto === 'Inscrito',
+    'estado-evaluacion': proyecto.proyecto.estadoProyecto !== 'Inscrito'
+  }">
+                {{ proyecto.proyecto.estadoProyecto }}
+            </span>
+
         </div>
         <div class="subinfo">
-            <span><i class="fas fa-users"></i> EcoTech Solutions</span>
-            <span><i class="fas fa-calendar-alt"></i> 14 de enero de 2024</span>
+            <span><i class="fas fa-users"></i> Convocatoria: {{ proyecto.proyecto.tituloConvocatoria }}</span>
+            <span *ngIf="proyecto.participantesInternos.length > 0; else sinGrupo">
+                <i class="fas fa-users"></i>
+                Grupo: {{ proyecto.participantesInternos[0].tituloGrupo }}
+            </span>
+            <ng-template #sinGrupo>
+                <i class="fas fa-users"></i>
+                Grupo: No registrado
+            </ng-template>
         </div>
-        <p class="descripcion">Desarrollo de una plataforma educativa accesible para personas con discapacidades</p>
+        <p class="descripcion">Descripción Convocatoria: {{ proyecto.proyecto.descripcion}}</p>
         <div class="evaluadores mt-2">
-            <ng-container *ngIf="evaluadores.length > 1; else mensajeUnico">
+            <ng-container
+                *ngIf="evaluadoresPorProyecto[proyecto.proyecto.idProyecto] && evaluadoresPorProyecto[proyecto.proyecto.idProyecto].length > 1; else mensajeUnico">
                 <h5>Otros Evaluadores:</h5>
                 <ul>
-                    <ng-container *ngFor="let ev of evaluadores">
+                    <ng-container *ngFor="let ev of evaluadoresPorProyecto[proyecto.proyecto.idProyecto]">
                         <li *ngIf="ev !== nombreEvaluadorActual">
                             <i class="fas fa-user me-1"></i> {{ ev }}
                         </li>
                     </ng-container>
                 </ul>
             </ng-container>
-
             <ng-template #mensajeUnico>
-                <p class="text-muted">Solo tú estás asignado a este proyecto.</p>
+                <p class="text-muted">Solo tú estás asignado a este proyecto como jurado.</p>
             </ng-template>
         </div>
-        <button class="btn-derecha" [routerLink]="['/calificacion']">☆ Evaluar Proyecto</button>
+        <button class="btn-derecha" (click)="irACalificar(proyecto)">
+            ☆ Evaluar Proyecto
+        </button>
     </div>
 </div>

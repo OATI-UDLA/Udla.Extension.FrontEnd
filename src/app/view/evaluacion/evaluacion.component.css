@@ -123,3 +123,17 @@
   font-family: var(--fuente-general);
   border: none;
 }
+
+.estado-inscrito {
+  background-color: #eef2ff;
+  color: #3b82f6;
+  font-size: 9px;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.estado-evaluacion {
+  background-color: #fff7ed;
+  color: #f97316;
+  font-size: 9px;
+  font-family: Arial, Helvetica, sans-serif;
+}

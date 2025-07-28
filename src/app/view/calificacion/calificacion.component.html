@@ -2,10 +2,15 @@
     <div class="encabezadoprincipal">
         <div>
             <h1 class="tituloprincipal">Calificación de Proyectos</h1>
-            <h5 class="titulogrupo">Sistema de Gestión Ambiental Comunitario</h5>
+            <h5 class="titulogrupo">Titulo Proyecto: {{proyecto.proyecto.nombreProyecto}}</h5>
             <div class="subinfo">
-                <span><i class="fas fa-users"></i> EcoTech Solutions</span>
-                <span><i class="fas fa-calendar-alt"></i> 14 de enero de 2024</span>
+                <span>
+                    <i class="fas fa-calendar-alt"></i>
+                    Fecha Inicio: {{ proyecto.proyecto.fechaInicio | date:'yyyy-MM-dd' }}
+                    Fecha Fin: {{ proyecto.proyecto.fechaFin | date:'yyyy-MM-dd' }}
+                </span>
+                <span><i class="fas fa-users"></i>
+                    Grupo: {{ proyecto.participantesInternos[0].tituloGrupo }}</span>
             </div>
         </div>
         <div class="acciones">
@@ -31,7 +36,16 @@
             <div *ngIf="tabSeleccionado === 'info'">
                 <h3 class="encabezado-detalle"><i class="fas fa-file-alt" style="color: #007bff; font-size: 14px;"></i>
                     Detalles del Proyecto</h3>
-                <p>Este es el contenido de la pestaña de información.</p>
+                <div class="contenedor-mitad">
+                    <div class="divizquierda">
+                        <h5 class="inforbasi">Información Básica</h5>
+                        <p><strong>Estado:</strong> {{ proyecto.proyecto.estadoProyecto }}</p>
+                        <p><strong>Fecha Inscripción:</strong> {{ proyecto.proyecto.fechaPresentacion }}</p>
+                    </div>
+                    <div class="divderecha">
+                        <h4>Documentos</h4>
+                    </div>
+                </div>
             </div>
 
             <div *ngIf="tabSeleccionado === 'formulario'">
