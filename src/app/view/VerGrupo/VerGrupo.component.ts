@@ -9,6 +9,7 @@ import { MenuService } from 'src/app/service/menu.service';
 import { Router } from '@angular/router';
 
 import 'bootstrap/dist/js/bootstrap.bundle.min.js';
+import { SolicitudCambioLiderService } from 'src/app/service/SolicitudCambioLiderService.service';
 declare var bootstrap: any;
 
 
@@ -36,12 +37,23 @@ export class VerGrupoComponent implements OnInit, AfterViewInit {
   todosLosGrupos: GrupoInscrito[] = [];
   mostrarSoloLider: boolean = false;
   documentoUsuario: string = '';
+  grupoParaAsignarLider: any = null;
+  integrantesInternos: any[] = [];
+  nuevoLiderDocumento: string = '';
+  archivoLiderCambio: File | null = null;
+  observacionCambioLider: string = '';
 
+  alertaVisible = false;
+  alertaMensaje = '';
+  alertaTipo: 'exito' | 'error' | 'advertencia' = 'exito';
+  solicitudesCambioLider: any[] = [];
 
   constructor(private menuService: MenuService,
     private grupoService: InscripcionGrupoService,
     private infoCoordinadorService: InfoCoordinadorService,
-    private router: Router
+    private router: Router,
+    private inscripcionGrupo: InscripcionGrupoService,
+    private solicitudCambioLiderService: SolicitudCambioLiderService
   ) { }
 
   ngOnInit(): void {
@@ -79,6 +91,7 @@ export class VerGrupoComponent implements OnInit, AfterViewInit {
 
             gruposUnicos.set(idGrupo, {
               ...grupoMasReciente,
+
               internos: grupoMasReciente.internos,
               estadoActual: grupoMasReciente.estadoActual,
               liderNombreCompleto: lider ? `${lider.nombres} ${lider.apellidos}` : 'Sin líder',
@@ -100,6 +113,9 @@ export class VerGrupoComponent implements OnInit, AfterViewInit {
       console.error('❌ No se encontró documento en localStorage');
       this.cargando = false;
     }
+    this.solicitudCambioLiderService.obtenerSolicitudes().subscribe(solicitudes => {
+      this.solicitudesCambioLider = solicitudes;
+    });
   }
   filtrarPor(columna: string) {
     if (this.ordenColumna === columna) {
@@ -162,7 +178,6 @@ export class VerGrupoComponent implements OnInit, AfterViewInit {
     this.historialCompleto = this.todosLosGrupos
       .filter(g => g.idGrupo === grupo.idGrupo)
       .sort((a, b) => new Date(a.fechaCreacion).getTime() - new Date(b.fechaCreacion).getTime());
-    console.log("Historial completo", this.historialCompleto);
 
     this.liderSeleccionado = grupo.internos.find(i => i.esLider === true) || null;
     const estudiantes = grupo.internos.filter(i => i.tipoVinculacion === 'Estudiante');
@@ -192,15 +207,9 @@ export class VerGrupoComponent implements OnInit, AfterViewInit {
         }
       });
     }
-    console.log('👨‍🎓 Estudiantes encontrados:', estudiantes);
-
     estudiantes.forEach(estudiante => {
-      console.log('👨‍🎓 Estudiantes encontradossssss:', estudiantes);
-
       this.infoCoordinadorService.obtenerSemestre(estudiante.documento).subscribe({
         next: (semestres) => {
-          console.log('📘 Respuesta semestre:', semestres);
-
           const semestre = semestres[0];
           if (semestre && semestre.documento) {
             this.semestresPorDocumento[String(semestre.documento)] = semestre.estp_semestreactual;
@@ -219,78 +228,38 @@ export class VerGrupoComponent implements OnInit, AfterViewInit {
     }
   }
   async generarPDF() {
-  let elemento: HTMLElement | null = null;
-  let originalStyles: any = {};
+    let elemento: HTMLElement | null = null;
+    let originalStyles: any = {};
 
-  try {
-    elemento = document.getElementById('contenido-pdf');
-    if (!elemento || !this.grupoSeleccionado) {
-      console.error('Elemento no encontrado o no hay grupo seleccionado');
-      return;
-    }
-
-    this.generandoPDF = true;
-    originalStyles = {
-      display: elemento.style.display,
-      position: elemento.style.position,
-      left: elemento.style.left,
-      top: elemento.style.top,
-      zIndex: elemento.style.zIndex,
-      opacity: elemento.style.opacity,
-      visibility: elemento.style.visibility
-    };
-
-    elemento.style.display = 'block';
-    elemento.style.position = 'absolute';
-    elemento.style.left = '-9999px';
-    elemento.style.top = '0';
-    elemento.style.zIndex = '10000';
-    elemento.style.opacity = '1';
-    elemento.style.visibility = 'visible';
-
-    await new Promise(resolve => setTimeout(resolve, 100));
-
-    const canvas = await html2canvas(elemento, {
-      scale: 2,
-      logging: false,
-      useCORS: true,
-      allowTaint: true,
-      backgroundColor: '#ffffff',
-      scrollX: 0,
-      scrollY: 0,
-      windowWidth: elemento.scrollWidth,
-      windowHeight: elemento.scrollHeight
-    });
-
-    if (canvas.width === 0 || canvas.height === 0) {
-      throw new Error('Canvas vacío - elemento no renderizado correctamente');
-    }
-
-    const imgWidth = 190;
-    const imgHeight = (canvas.height * imgWidth) / canvas.width;
-    const pageHeight = 277;
-    const totalPages = Math.ceil(imgHeight / pageHeight);
-
-    const pdf = new jsPDF('p', 'mm', 'a4');
-
-    let heightLeft = imgHeight;
-    let position = 0;
-    let pageNumber = 1;
-
-    while (heightLeft > 0) {
-      const clone = elemento.cloneNode(true) as HTMLElement;
-      clone.style.display = 'block';
-      clone.style.position = 'absolute';
-      clone.style.left = '-9999px';
-      clone.style.top = '0';
-      document.body.appendChild(clone);
-
-      const paginaCelda = clone.querySelector('#celda-pagina') as HTMLElement;
-      if (paginaCelda) {
-        paginaCelda.innerHTML = `<strong>PÁGINA:</strong><br>${pageNumber} de ${totalPages}`;
+    try {
+      elemento = document.getElementById('contenido-pdf');
+      if (!elemento || !this.grupoSeleccionado) {
+        console.error('Elemento no encontrado o no hay grupo seleccionado');
+        return;
       }
 
-      const pageCanvas = await html2canvas(clone, {
+      this.generandoPDF = true;
+      originalStyles = {
+        display: elemento.style.display,
+        position: elemento.style.position,
+        left: elemento.style.left,
+        top: elemento.style.top,
+        zIndex: elemento.style.zIndex,
+        opacity: elemento.style.opacity,
+        visibility: elemento.style.visibility
+      };
+
+      elemento.style.display = 'block';
+      elemento.style.position = 'absolute';
+      elemento.style.left = '-9999px';
+      elemento.style.top = '0';
+      elemento.style.zIndex = '10000';
+      elemento.style.opacity = '1';
+      elemento.style.visibility = 'visible';
+
+      await new Promise(resolve => setTimeout(resolve, 100));
+
+      const canvas = await html2canvas(elemento, {
         scale: 2,
         logging: false,
         useCORS: true,
@@ -298,43 +267,86 @@ export class VerGrupoComponent implements OnInit, AfterViewInit {
         backgroundColor: '#ffffff',
         scrollX: 0,
         scrollY: 0,
-        windowWidth: clone.scrollWidth,
-        windowHeight: clone.scrollHeight
+        windowWidth: elemento.scrollWidth,
+        windowHeight: elemento.scrollHeight
       });
 
-      const imgDataPage = pageCanvas.toDataURL('image/png');
-      const imgHeightPage = (pageCanvas.height * imgWidth) / pageCanvas.width;
+      if (canvas.width === 0 || canvas.height === 0) {
+        throw new Error('Canvas vacío - elemento no renderizado correctamente');
+      }
 
-      if (pageNumber > 1) pdf.addPage();
-      pdf.addImage(imgDataPage, 'PNG', 10, 10, imgWidth, imgHeightPage, undefined, 'FAST');
+      const imgWidth = 190;
+      const imgHeight = (canvas.height * imgWidth) / canvas.width;
+      const pageHeight = 277;
+      const totalPages = Math.ceil(imgHeight / pageHeight);
 
-      document.body.removeChild(clone);
+      const pdf = new jsPDF('p', 'mm', 'a4');
 
-      heightLeft -= pageHeight;
-      position -= pageHeight;
-      pageNumber++;
+      let heightLeft = imgHeight;
+      let position = 0;
+      let pageNumber = 1;
+
+      while (heightLeft > 0) {
+        const clone = elemento.cloneNode(true) as HTMLElement;
+        clone.style.display = 'block';
+        clone.style.position = 'absolute';
+        clone.style.left = '-9999px';
+        clone.style.top = '0';
+        document.body.appendChild(clone);
+
+        const paginaCelda = clone.querySelector('#celda-pagina') as HTMLElement;
+        if (paginaCelda) {
+          paginaCelda.innerHTML = `<strong>PÁGINA:</strong><br>${pageNumber} de ${totalPages}`;
+        }
+
+        const pageCanvas = await html2canvas(clone, {
+          scale: 2,
+          logging: false,
+          useCORS: true,
+          allowTaint: true,
+          backgroundColor: '#ffffff',
+          scrollX: 0,
+          scrollY: 0,
+          windowWidth: clone.scrollWidth,
+          windowHeight: clone.scrollHeight
+        });
+
+        const imgDataPage = pageCanvas.toDataURL('image/png');
+        const imgHeightPage = (pageCanvas.height * imgWidth) / pageCanvas.width;
+
+        if (pageNumber > 1) pdf.addPage();
+        pdf.addImage(imgDataPage, 'PNG', 10, 10, imgWidth, imgHeightPage, undefined, 'FAST');
+
+        document.body.removeChild(clone);
+
+        heightLeft -= pageHeight;
+        position -= pageHeight;
+        pageNumber++;
+      }
+
+      pdf.save(`Inscripcion_Grupo_${this.grupoSeleccionado.titulo || 'Grupo'}.pdf`);
+
+    } catch (error) {
+      console.error('Error al generar PDF:', error);
+    } finally {
+      if (elemento) {
+        elemento.style.display = originalStyles.display;
+        elemento.style.position = originalStyles.position;
+        elemento.style.left = originalStyles.left;
+        elemento.style.top = originalStyles.top;
+        elemento.style.zIndex = originalStyles.zIndex;
+        elemento.style.opacity = originalStyles.opacity;
+        elemento.style.visibility = originalStyles.visibility;
+      }
+
+      this.generandoPDF = false;
     }
-
-    pdf.save(`Inscripcion_Grupo_${this.grupoSeleccionado.titulo || 'Grupo'}.pdf`);
-
-  } catch (error) {
-    console.error('Error al generar PDF:', error);
-  } finally {
-    if (elemento) {
-      elemento.style.display = originalStyles.display;
-      elemento.style.position = originalStyles.position;
-      elemento.style.left = originalStyles.left;
-      elemento.style.top = originalStyles.top;
-      elemento.style.zIndex = originalStyles.zIndex;
-      elemento.style.opacity = originalStyles.opacity;
-      elemento.style.visibility = originalStyles.visibility;
-    }
-
-    this.generandoPDF = false;
   }
-}
 
+  abrirModalAsignarLider(grupo: any) {
+    this.grupoParaAsignarLider = grupo;
 
+  }
   getFacultadesUnicas(): string[] {
     const dependencias = this.grupoSeleccionado?.internos.map(i => i.dependencia) || [];
     return [...new Set(dependencias)];
@@ -384,4 +396,56 @@ export class VerGrupoComponent implements OnInit, AfterViewInit {
       this.router.navigate(['/principal']);
     });
   }
+  asignarNuevoLider() {
+    if (this.nuevoLiderDocumento === null || this.nuevoLiderDocumento === undefined) {
+      this.mostrarAlerta('advertencia', 'Debes seleccionar un nuevo líder');
+      return;
+    }
+    if (!this.archivoLiderCambio) {
+      this.mostrarAlerta('advertencia', '⚠️ Debes adjuntar el documento firmado.');
+      return;
+    }
+    const formData = new FormData();
+    formData.append('IdGrupo', this.grupoParaAsignarLider.idGrupo.toString());
+    formData.append('SolicitanteId', this.grupoParaAsignarLider.liderDocumento);
+    formData.append('NuevoLiderId', this.nuevoLiderDocumento);
+    formData.append('Observacion', this.observacionCambioLider ?? '');
+    formData.append('ArchivoSoporte', this.archivoLiderCambio);
+    this.solicitudCambioLiderService.crearSolicitud(formData).subscribe({
+      next: (idSolicitud) => {
+        this.mostrarAlerta('exito', 'Solicitud enviada correctamente');
+        this.grupoParaAsignarLider = null;
+        this.nuevoLiderDocumento = '';
+        this.archivoLiderCambio = null;
+        this.observacionCambioLider = '';
+      },
+      error: () =>
+        this.mostrarAlerta('advertencia', 'Debes seleccionar un nuevo líder')
+    });
+  }
+
+  obtenerOpcionesSinLiderActual(): any[] {
+    const liderDoc = this.grupoParaAsignarLider?.liderDocumento;
+    return this.grupoParaAsignarLider?.internos.filter((i: { documento: any; }) => i.documento !== liderDoc) || [];
+  }
+  mostrarAlerta(tipo: 'exito' | 'error' | 'advertencia', mensaje: string) {
+    this.alertaTipo = tipo;
+    this.alertaMensaje = mensaje;
+    this.alertaVisible = true;
+
+    setTimeout(() => this.alertaVisible = false, 4000);
+  }
+
+  cerrarAlerta() {
+    this.alertaVisible = false;
+  }
+  tieneSolicitudPendiente(grupo: any): boolean {
+    const tiene = this.solicitudesCambioLider.some(s =>
+      s.nombreGrupo?.trim().toLowerCase() === grupo.titulo?.trim().toLowerCase()
+      && s.estadoSolicitud === 'Pendiente'
+    );
+
+    return tiene;
+  }
+
 }

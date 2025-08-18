@@ -102,7 +102,7 @@ export class VerConvocatoriasComponent implements OnInit {
     );
   }
   Salir() {
-    window.location.href = '/principal';
+    this.router.navigate(['/ver-convocatorias']);
   }
 
   toggleFiltro() {

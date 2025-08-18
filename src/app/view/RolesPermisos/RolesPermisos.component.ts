@@ -416,6 +416,7 @@ export class RolesPermisosComponent implements OnInit {
       documentoIdentidad: usuario.documentoIdentidad
     };
     this.nuevoRolSeleccionadoId = null;
+    
     this.mostrarModalCambioRol = true;
     this.cargarRolesYConteo();
   }

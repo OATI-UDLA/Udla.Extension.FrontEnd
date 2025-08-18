@@ -1,0 +1,88 @@
+<div class="container">
+  <div class="historial">
+    <h3>Historial de Seguimiento</h3>
+    <table class="historial-table">
+      <thead>
+        <tr>
+          <th>Proceso</th>
+          <th>Fecha</th>
+          <th>Descripción</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of seguimiento">
+          <td>{{ item.estado }}</td>
+          <td>{{ item.fecha | date: 'dd/MM/yyyy' }}</td>
+          <td>{{ item.observacion }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="jurados-selector">
+    <label for="juradoSelect">Selecciona un jurado:</label>
+    <small class="total-jurados">Total: {{ jurados.length || 0 }} jurados</small>
+    <select id="juradoSelect" (change)="onJuradoSelect($event)" class="jurado-select">
+      <option value="" disabled selected>Selecciona un jurado</option>
+      <option *ngFor="let jurado of jurados; let i = index" [value]="jurado.documentoIdentidad">
+        Jurado {{ i + 1 }}
+      </option>
+    </select>
+  </div>
+  <div class="jurado-info">
+    <p><strong>Nota Final:</strong>
+      {{ selectedJurado?.notaFinal || 'No tiene nota final' }}
+    </p>
+    <p><strong>Concepto Final:</strong>
+      <span [ngClass]="{
+      'aprobado': selectedJurado?.conceptoFinal === 'APROBADO',
+      'aplaazado': selectedJurado?.conceptoFinal === 'APLAZADO',
+      'rechazado': selectedJurado?.conceptoFinal === 'NO APROBADO'
+    }"> {{ selectedJurado?.conceptoFinal || 'Falta concepto' }}
+      </span>
+    </p>
+    <p><strong>Fecha Concepto:</strong>
+      <span>
+        {{ selectedJurado?.fechaEvaluacion ? (selectedJurado.fechaEvaluacion | date: 'dd/MM/yyyy') : 'Falta Fecha' }}
+      </span>
+    </p>
+    <div *ngIf="(selectedJurado?.conceptoFinal || '').toUpperCase().includes('APLAZ')">
+      <button (click)="editarProyecto()" class="editar-btn">Editar Proyecto</button>
+    </div>
+  </div>
+  <div *ngIf="selectedJurado">
+    <div class="calificaciones">
+      <div class="card left-card">
+        <h3>Resumen de Evaluación</h3>
+        <p><strong>Ponderado:</strong> {{ selectedJurado.ponderado || 'No disponible' }}</p>
+        <p><strong>Concepto Parcial:</strong>
+          <span [ngClass]="conceptoFinalClass">{{ conceptoFinal }}</span>
+        </p>
+        <p><strong>Fecha Evaluación:</strong>
+          {{ selectedJurado.fechacalificacion ? (selectedJurado.fechacalificacion | date:'dd/MM/yyyy') : 'No disponible'
+          }}
+        </p>
+        <p><strong>Observación General:</strong> {{ selectedJurado.observacionGeneral || 'No disponible' }}</p>
+      </div>
+      <div class="card right-card">
+        <h3 style="font-size: 11px;">Detalle de Calificación: {{ selectedJurado.nombreCompleto }}</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Puntaje</th>
+              <th>Observación</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of selectedJurado.detalleItems">
+              <td>{{ item.titulo }}</td>
+              <td>{{ item.valorItem }}</td>
+              <td>{{ item.observacion || 'Sin observación' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>

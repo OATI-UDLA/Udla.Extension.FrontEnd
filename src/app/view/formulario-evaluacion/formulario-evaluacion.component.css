@@ -1,0 +1,241 @@
+.formulario-container {
+  background-color: #f5faff;
+  padding: 20px;
+  border-radius: 8px;
+}
+
+.estado-evaluacion {
+  background-color: #e9f1ff;
+  padding: 10px 20px;
+  border-radius: 6px;
+  margin-bottom: 20px;
+  color: #333;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  justify-content: space-between;
+  font-weight: 500;
+}
+
+.puntos-rojos {
+  color: red;
+}
+
+.puntos-validos {
+  color: green;
+}
+.puntaje-barra {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.input-range {
+  flex-grow: 1;
+  width: 100%;        
+  accent-color: #2ecc71;
+  min-width: 0;       
+}
+
+.input-numero {
+  width: 60px;
+}
+
+.max-puntos {
+  white-space: nowrap;
+  font-size: 0.9em;
+  color: #555;
+}
+
+.item-card {
+  background: white;
+  border: 1px solid #dce1eb;
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.item-card h4 {
+  margin-top: 0;
+}
+
+.max-puntos {
+  color: #666;
+  font-size: 0.9em;
+  margin-left: 10px;
+}
+
+.observaciones {
+  margin-top: 8px;
+}
+
+textarea {
+  width: 100%;
+  border: 1px solid #ccc;
+  padding: 8px;
+  border-radius: 6px;
+  resize: vertical;
+}
+
+.puntos-rojos {
+  color: #c0392b;
+  font-weight: bold;
+}
+
+.puntos-validos {
+  color: #27ae60;
+  font-weight: bold;
+}
+.item-evaluado {
+  background-color: #e6f9ec;
+  border: 1px solid #2ecc71; 
+  border-radius: 8px;
+  padding: 10px;
+  transition: background-color 0.3s ease;
+}
+
+.chulo {
+  color: #2ecc71;
+  margin-left: 8px;
+  font-weight: bold;
+  font-size: 1.2em;
+}
+.item-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 5px;
+}
+
+.titulo-item {
+  margin: 0;
+  font-weight: bold;
+}
+
+.estado-puntaje-item {
+  font-size: 11px;
+  font-weight: bold;
+}
+.input-invalido {
+  border: 1px solid red !important;
+}
+
+.puntaje-bajo {
+  color: #e74c3c; 
+}
+
+.puntaje-medio {
+  color: #f39c12;
+}
+
+.puntaje-alto {
+  color: #2ecc71; 
+}
+.final-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #f9fdfb;
+  padding: 15px 25px;
+  margin-top: 30px;
+  border-radius: 10px;
+  border: 1px solid #d4e0db;
+}
+
+.final-container.incompleto {
+  background-color: #fffaf5;
+  border: 1px solid #f5c6cb;
+}
+
+.final-info {
+  font-size: 14px;
+  color: #333;
+}
+
+.puntaje-rojo {
+  color: #d00000;
+  margin-left: 10px;
+}
+
+.alerta-incompleta {
+  color: #d67400;
+  font-size: 14px;
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-continuar {
+  background-color: #3fa36d;
+  color: white;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 5px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.btn-continuar:disabled {
+  background-color: #e4e4e4;
+  color: #999;
+  cursor: not-allowed;
+}
+.pregunta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 8px 0 12px;
+  flex-wrap: wrap; 
+}
+
+.pregunta-text {
+  margin: 0;
+  flex: 1 1 auto;
+  width: 70px;
+  text-align: justify; 
+}
+
+.puntaje-inline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap; 
+}
+
+.input-numero-inline {
+  width: 70px;  
+  padding: 4px 6px;
+}
+
+.max-puntos-inline {
+  font-size: 0.9em;
+  color: #555;
+}
+.encabezado-formulario {
+  position: sticky;
+  top: 0; 
+  background-color: #f5faff;
+  padding: 10px;
+  z-index: 10;
+  top: 50px;
+  border-bottom: 1px solid #dce1eb;
+}
+
+.encabezado-formulario h2 {
+  margin: 0 0 10px;
+}
+
+@media (max-width: 576px) {
+  .pregunta-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .puntaje-inline {
+    justify-content: flex-end;
+  }
+}

@@ -14,6 +14,7 @@
   padding: 0;
   z-index: 1;
 }
+
 .barratitulo h3 {
   font-size: 11px;
   color: #052ee4;
@@ -26,12 +27,14 @@
   gap: 2px;
   margin: 0;
 }
+
 .barratitulo h3 img {
   margin-right: 10px;
   margin-left: 7px;
   width: 15px;
   height: 15px;
 }
+
 .nav-tabs-menu {
   list-style: none;
   display: flex;
@@ -41,6 +44,7 @@
   border-radius: 5px 5px 0 0;
   overflow-x: auto;
 }
+
 .nav-tabs-menu li {
   color: white;
   padding: 10px;
@@ -64,6 +68,7 @@
   margin: 5px;
   font-weight: bold;
 }
+
 .barraRecargarpagina {
   background-color: #daf0ff;
   width: 100%;
@@ -121,6 +126,7 @@
 .sidebar-reduced.sidebar-visible {
   transform: translateX(0);
 }
+
 .sidebar h2 {
   color: #ffffff;
   text-align: center;
@@ -133,6 +139,7 @@
   align-items: center;
   font-family: Arial, sans-serif;
 }
+
 .InformacionPersonal {
   display: flex;
   position: relative;
@@ -146,6 +153,7 @@
   font-family: Arial, sans-serif;
   margin: 0 auto;
 }
+
 .bordeTexto {
   font-size: 14px;
   color: #575757;
@@ -156,6 +164,7 @@
   padding: 0 8px;
   background-color: white;
 }
+
 .sidebar-overlay {
   position: fixed;
   top: 0;
@@ -165,6 +174,7 @@
   background-color: rgba(0, 0, 0, 0.5);
   z-index: 4;
 }
+
 .sidebar h1 {
   width: 100%;
   margin-top: 5px;
@@ -182,6 +192,7 @@
   transform: rotate(270deg);
   transition: transform 0.3s ease;
 }
+
 .btn-group-vertical {
   display: flex;
   flex-direction: column;
@@ -189,10 +200,12 @@
   align-items: stretch;
   top: 15px;
 }
+
 .btn-group-vertical .btn {
   flex-grow: 0;
   width: 80%;
 }
+
 .btn-group-vertical .btn {
   margin-bottom: 5px;
   background-color: #e7e7e7;
@@ -211,15 +224,18 @@
   border-bottom-left-radius: 0;
   border-bottom-right-radius: 0;
 }
+
 .btn-group-vertical .btn:hover {
   background-color: #daf0ff;
 }
+
 .btn-group {
   position: static;
   display: flex;
   flex-direction: column;
   width: 100%;
 }
+
 .menu {
   display: flex;
   flex-direction: column;
@@ -229,6 +245,7 @@
   padding: 0px 17px;
   overflow-y: auto;
 }
+
 .Configurar {
   background: transparent;
   border: none;
@@ -236,11 +253,13 @@
   padding: 4px;
   cursor: pointer;
 }
+
 .Configurar:hover {
   color: #020202;
   background-color: white;
   border-radius: 40%;
 }
+
 .acordeon-button {
   background-color: #d9d9d9;
   color: rgb(4, 4, 4);
@@ -254,10 +273,12 @@
   font-size: 12px;
   margin-bottom: 8px;
 }
+
 .acordeon-button:hover {
   background-color: #59a3ec;
   color: white;
 }
+
 .acordeon-contenido {
   display: flex;
   flex-direction: column;
@@ -270,6 +291,7 @@
 
   font-family: Arial, sans-serif;
 }
+
 .encabezado-panel {
   display: flex;
   align-items: center;
@@ -278,9 +300,11 @@
   font-weight: bold;
   position: relative;
 }
+
 .panelinformacion :hover {
   cursor: pointer;
 }
+
 .nombre-completo {
   position: relative;
   margin-top: 95%;
@@ -305,6 +329,7 @@
   border-radius: 4px;
   transition: background-color 0.3s ease, color 0.3s ease;
 }
+
 .flecha {
   float: right;
   transition: transform 0.3s ease;
@@ -321,6 +346,7 @@
   color: #000;
   text-decoration: none;
 }
+
 .boton-simple {
   background-color: #d9d9d9;
   color: rgb(0, 0, 0);
@@ -341,6 +367,7 @@
   background-color: #59a3ec;
   color: white;
 }
+
 .extra-btn {
   width: 100%;
   text-align: left;
@@ -363,6 +390,7 @@
   font-size: 14px;
   font-family: Arial, sans-serif;
 }
+
 .barraReducida {
   position: fixed;
   top: 48px;
@@ -378,6 +406,7 @@
   align-items: center;
   z-index: 11;
 }
+
 .barraReducida h3 {
   margin: 0;
   transform: rotate(270deg);
@@ -390,6 +419,7 @@
   font-family: Arial, sans-serif;
   margin-top: -340px;
 }
+
 .icono {
   font-size: 10px;
   margin-left: 5px;
@@ -400,22 +430,28 @@
   align-items: center;
   justify-content: center;
 }
+
 .barraReducida:hover {
   background-color: #0056b3;
 }
+
 .sidebar.ng-enter,
 .sidebar.ng-leave {
   transition: transform 0.3s ease;
 }
+
 .sidebar.ng-enter {
   transform: translateX(-100%);
 }
+
 .sidebar.ng-enter.ng-enter-active {
   transform: translateX(0);
 }
+
 .sidebar.ng-leave {
   transform: translateX(0);
 }
+
 .sidebar.ng-leave.ng-leave-active {
   transform: translateX(-100%);
 }
@@ -425,11 +461,13 @@
   max-width: 100%;
   height: auto;
 }
+
 .btn.btn-primary {
   margin-left: auto;
   display: block;
   white-space: nowrap;
 }
+
 #informacionUniversidad {
   margin-top: auto;
   background-color: #428bca;
@@ -440,19 +478,23 @@
   font-family: Arial, sans-serif;
   z-index: 1;
 }
+
 #informacionUniversidad a {
   color: black;
   text-decoration: none;
 }
+
 #informacionUniversidad a:hover {
   color: rgb(248, 248, 248);
   text-decoration: none;
 }
+
 .btn-group ul {
   list-style-type: none;
   padding-left: 0;
   margin: 0;
 }
+
 .sidebar-overlay {
   display: none;
   position: fixed;
@@ -463,18 +505,22 @@
   background-color: rgba(0, 0, 0, 0.5);
   z-index: 4;
 }
+
 .modal-descripcion {
   font-size: var(--tamano-texto-peque);
   color: #555;
   margin: 0;
   font-family: Arial, sans-serif;
 }
+
 .form-select {
   font-size: var(--tamano-texto-peque);
 }
-.form-control{
-    font-size: var(--tamano-texto-peque);
+
+.form-control {
+  font-size: var(--tamano-texto-peque);
 }
+
 .modal-content {
   width: 75vw !important;
   max-width: 90vw !important;
@@ -484,6 +530,7 @@
   left: 50%;
   transform: translate(-50%, -50%);
 }
+
 .informacion-personal-card {
   margin: 0px auto;
   background-color: #ffffff;
@@ -495,6 +542,7 @@
   max-width: 300px;
   text-align: center;
 }
+
 .foto-usuario img {
   width: 90px;
   height: 110px;
@@ -503,6 +551,7 @@
   border: 3px solid #fefefe;
   margin-bottom: 15px;
 }
+
 .informacion-personal-card h3 {
   margin-bottom: 5px;
   font-size: 12px;
@@ -510,6 +559,7 @@
   font-style: bold;
   font-family: Arial, sans-serif;
 }
+
 .info-item {
   display: flex;
   margin-bottom: 5px;
@@ -525,9 +575,11 @@
   font-size: 11px;
   font-family: Arial, sans-serif;
 }
+
 .info-value {
   color: #777777;
 }
+
 .custom-select {
   width: 100%;
   max-width: 100%;
@@ -546,44 +598,161 @@
   border-color: #98caff;
   box-shadow: 0 0 5px #94c6fb;
 }
+.alerta-bandera {
+  position: fixed;
+  top: 20px;
+  right: 0;              
+  left: auto;            
+  margin: 0;            
+  min-width: 280px;
+  max-width: 420px;
+  padding: 12px 44px 12px 16px; 
+  border-radius: 12px 0 0 12px;
+  box-shadow: -2px 2px 10px rgba(0,0,0,.25);
+  z-index: 2000;
+  animation: slideIn .35s ease-out;
+}
+
+@keyframes slideIn {
+  from { transform: translateX(100%); opacity: 0; }
+  to   { transform: translateX(0);    opacity: 1; }
+}
+
+
+@keyframes aparecer {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 480px) {
+
+  .acordeon-button,
+  .boton-simple,
+  .menu {
+    font-size: 10px !important;
+    padding: 6px 8px;
+  }
+
+  .menu .acordeon-contenido a {
+    font-size: 10px !important;
+    padding: 4px 8px;
+  }
+
+
+  .informacion-personal-card {
+    margin: 8px auto;
+    padding: 8px;
+    font-size: 10px;
+    border-radius: 8px;
+  }
+
+  .informacion-personal-card h3 {
+    font-size: 10px;
+  }
+
+  .foto-usuario img {
+    width: 68px;
+    height: 68px;
+  }
+
+  .acordeon-button,
+  .boton-simple,
+  menu {
+    font-size: 10px;
+    padding: 8px 10px;
+  }
+
+  .menu .acordeon-contenido a {
+    font-size: 10px;
+    padding: 6px 8px;
+  }
+
+  .flecha {
+    font-size: 0.85rem;
+  }
+
+  #informacionUniversidad {
+    font-size: 0.75rem;
+    padding: 6px;
+  }
+}
+
+select,
+input,
+textarea {
+  font-size: 12px;
+}
+
 @media (max-width: 600px) {
   .custom-select {
     font-size: 9px;
     padding: 3px;
   }
 }
+
 @media screen and (max-width: 1318px) {
+
   .barraRecargarpagina {
     width: 100%;
   }
+
   .sidebar h2 {
     font-size: 10px;
   }
+
   .menu {
     font-size: 12px;
     height: auto;
     max-height: none;
     margin-top: 0;
+
   }
 
   .flecha {
     font-size: 12px;
   }
+
   .menu .acordeon-contenido a {
     font-size: 10px;
   }
 }
+
 @media screen and (max-width: 768px) {
+  .main-container {
+    width: 100% !important;
+    margin-left: 0 !important;
+  }
+
+  #informacionUniversidad {
+    font-size: 9px;
+  }
+
+  .menu {
+    padding: 30px;
+  }
+
+  .panelinformacion,
+  .encabezado-panel {
+    font-size: 9px;
+  }
+
+  .main-container.sidebar-open-mobile {
+    margin-left: 80%;
+    transition: margin-left 0.3s ease;
+  }
+
   .barratitulo,
   .barraRecargarpagina {
     padding-left: 10px;
     text-align: center;
   }
+
   .barratitulo h3,
   .barraRecargarpagina h3 {
     font-size: 12px;
     justify-content: center;
   }
+
   .sidebar {
     position: fixed;
     top: 48px;
@@ -596,6 +765,7 @@
     transition: transform 0.3s ease;
     transform: translateX(-100%);
   }
+
   .sidebar.sidebar-visible {
     transform: translateX(0);
   }
@@ -610,6 +780,7 @@
     background-color: rgba(0, 0, 0, 0.5);
     z-index: 900;
   }
+
   .barraReducida {
     position: fixed;
     top: 48px;
@@ -623,6 +794,7 @@
     z-index: 1100;
     cursor: pointer;
   }
+
   .barraReducida h3 {
     transform: rotate(270deg);
     transform-origin: left top;
@@ -635,13 +807,16 @@
     font-family: Arial, sans-serif;
     text-align: left;
   }
+
   .content {
     margin-top: 48px;
   }
+
   .sidebar h2,
   .encabezado-panel {
     font-size: 1rem;
   }
+
   .InformacionPersonal {
     margin: 10px auto;
     padding: 10px;
@@ -649,13 +824,16 @@
     font-size: 0.9rem;
     top: auto;
   }
+
   .btn-group-vertical.menu {
     font-size: 0.9rem;
   }
+
   .acordeon-button {
     font-size: 0.9rem;
     padding: 8px;
   }
+
   #informacionUniversidad {
     font-size: 0.8rem;
     padding: 5px;

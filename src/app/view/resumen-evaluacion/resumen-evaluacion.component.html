@@ -1,0 +1,119 @@
+<div class="resumen-wrap">
+    <section class="encabezado" [ngClass]="badgeClase">
+        <div class="enc-col">
+            <div class="enc-titulo">
+                <i class="fa-solid fa-square-poll-vertical"></i>
+                <span>Resumen de Evaluación</span>
+            </div>
+        </div>
+        <div class="enc-metricas">
+            <div class="metric">
+                <div class="metric-valor">{{ estado.puntajeTotal }}</div>
+                <div class="metric-label">Puntos Obtenidos</div>
+            </div>
+            <div class="metric">
+                <div class="metric-valor">{{ estado.puntajeMaximo }}</div>
+                <div class="metric-label">Puntos Máximos</div>
+            </div>
+            <div class="metric">
+                <div class="metric-valor">{{ estado.porcentaje | number:'1.0-1' }}%</div>
+                <div class="metric-label">Porcentaje Final</div>
+            </div>
+        </div>
+        <div class="enc-badge" [ngClass]="badgeClase">{{ badgeTexto }}</div>
+    </section>
+    <div class="grid">
+        <section class="card">
+            <div class="card-title">
+                <i class="fa-regular fa-star"></i>
+                <span>Detalle por Criterios</span>
+            </div>
+
+            <div class="criterio" *ngFor="let b of barras">
+                <div class="criterio-top">
+                    <span class="criterio-titulo">{{ b.titulo }}</span>
+                    <span class="criterio-val">{{ b.valor }}/{{ b.max }}</span>
+                </div>
+                <div class="barra">
+                    <div class="barra-fill" [style.width.%]="b.pct"></div>
+                </div>
+            </div>
+        </section>
+        <section class="card">
+            <div class="card-title">
+                <i class="fa-regular fa-message-lines"></i>
+                <span>Observación General</span>
+            </div>
+            <div *ngIf="alertaVisible" class="alert" [ngClass]="alertaClase">
+                <span class="alert-icon" [ngClass]="alertaIcono"></span>
+                <span class="alert-text">{{ alertaTexto }}</span>
+                <button class="close-btn" (click)="cerrarAlerta()">×</button>
+            </div>
+            <textarea [(ngModel)]="observacionGeneral" [attr.maxLength]="maxObs" [readonly]="!puedeEditar"
+                placeholder="Escribe aquí tus comentarios generales sobre el proyecto, recomendaciones para mejoras, aspectos destacados, etc."></textarea>
+            <div class="char-count">{{ (observacionGeneral || '').length }}/{{ maxObs }} caracteres</div>
+            <button class="btn-guardar" *ngIf="!puedeEditar" (click)="abrirConfirmar()" [disabled]="!puedeEditar">
+                <i class="far fa-save"></i> Guardar Evaluación
+            </button>
+            <button class="btn-guardar" *ngIf="puedeEditar" (click)="abrirConfirmar()" [disabled]="!puedeEditar">
+                <i class="far fa-save"></i> Guardar Modificación
+            </button>
+            <div class="m-backdrop" *ngIf="mostrarConfirmacion" (click)="cancelarConfirmar()"></div>
+            <div class="m-root" *ngIf="mostrarConfirmacion" (keydown.escape)="cancelarConfirmar()" tabindex="0"
+                role="dialog" aria-modal="true">
+                <div class="m-card">
+                    <div class="m-header">
+                        <div class="m-icon"><i class="fa-solid fa-circle-question"></i></div>
+                        <div class="m-title">Confirmar guardado</div>
+                        <button class="m-close" type="button" (click)="cancelarConfirmar()" aria-label="Cerrar">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                    <div class="m-body">
+                        <p class="m-intro">¿Deseas guardar la evaluación de este proyecto?</p>
+                        <div class="m-stats">
+                            <div class="m-stat">
+                                <div class="m-stat__icon"><i class="fa-regular fa-star"></i></div>
+                                <div class="m-stat__label">Puntos</div>
+                                <div class="m-stat__value">{{ estado.puntajeTotal }} <span class="muted">/ {{
+                                        estado.puntajeMaximo }}</span></div>
+                            </div>
+                            <div class="m-stat">
+                                <div class="m-stat__icon"><i class="fa-solid fa-chart-line"></i></div>
+                                <div class="m-stat__label">Porcentaje</div>
+                                <div class="m-stat__value">{{ estado.porcentaje | number:'1.0-1' }}%</div>
+                            </div>
+                            <div class="m-stat">
+                                <div class="m-stat__icon"><i class="fa-regular fa-square-check"></i></div>
+                                <div class="m-stat__label">Ítems completos</div>
+                                <div class="m-stat__value">{{ estado.completados }} <span class="muted">/ {{
+                                        estado.totalItems }}</span></div>
+                            </div>
+                        </div>
+                        <div class="m-obsgroup" *ngIf="(observacionGeneral || '').length">
+                            <label class="m-label">Observación general</label>
+                            <div class="m-obsbox">{{ observacionGeneral }}</div>
+                        </div>
+                        <div class="m-alert" *ngIf="!idProyecto || !idJurado">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                            Falta {{ !idProyecto ? 'idProyecto' : '' }}{{ !idProyecto && !idJurado ? ' y ' : '' }}{{
+                            !idJurado ? 'idJurado' : '' }}.
+                        </div>
+                    </div>
+                    <div class="m-footer">
+                        <button class="m-btn m-btn--ghost" style="color: black; font-size:11px;" type="button"
+                            (click)="cancelarConfirmar()">
+                            Cancelar
+                        </button>
+                        <button class="m-btn m-btn--primary" style="color: black; font-size:11px;" type="button"
+                            [disabled]="!idProyecto || !idJurado || guardando" (click)="confirmar()">
+                            <i class="far fa-save"></i>
+                            {{ guardando ? 'Guardando...' : (yaEvaluo ? 'Confirmar Modificación' : 'Confirmar y
+                            guardar') }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>

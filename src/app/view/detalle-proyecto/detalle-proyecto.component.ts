@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { InformacionUsuario } from 'src/app/model/InformacionUsuario.model';
 import { ProyectoCompleto } from 'src/app/model/ProyectoCompleto.model';
@@ -12,6 +12,16 @@ import { IndicadoresProyecto } from 'src/app/model/IndicadoresProyecto.model';
 import { CronogramaDTo, CronogramaPresupuestoDTo } from 'src/app/model/Cronograma.model';
 import { AnexoProyectoService } from 'src/app/service/anexo-proyecto.service';
 import { AnexoArchivo, ObtenerAnexoProyecto } from 'src/app/model/AnexoProyecto.model';
+import { PdfExtensionService } from 'src/app/service/pdf-extension.service';
+import { InforCoordinador } from 'src/app/model/InforCoordinador.model';
+import { AreaTrabajo } from 'src/app/model/AreaTrabajo.model';
+import { AreaTrabajoService } from 'src/app/service/AreaTrabajo.service';
+import { CicloVidaService } from 'src/app/service/CicloVida.service';
+import { PoblacionCondicionService } from 'src/app/service/PoblacionCondicion.service';
+import { PoblacionGrupoService } from 'src/app/service/PoblacionGrupo.service';
+import { ProductoService } from 'src/app/service/Producto.service';
+import { UnidadMedidaService } from 'src/app/service/UnidadMedida.service';
+import { EvaluadoresService } from 'src/app/service/Evaluador.service';
 
 @Component({
   selector: 'app-detalle-proyecto',
@@ -19,6 +29,7 @@ import { AnexoArchivo, ObtenerAnexoProyecto } from 'src/app/model/AnexoProyecto.
   styleUrls: ['./detalle-proyecto.component.css']
 })
 export class DetalleProyectoComponent implements OnInit {
+  conceptoValido: boolean = false;
 
   proyecto?: ProyectoUsuario;
   detalle!: DetalleProyectosUsuario;
@@ -36,11 +47,22 @@ export class DetalleProyectoComponent implements OnInit {
   };
   semanasOcupadas: Set<number> = new Set();
   totalPresupuesto: number = 0;
+  areasTrabajo: any[] = [];
+  ciclosVida: any[] = [];
+  productos: any[] = [];
+
+  poblacionCondicion: any[] = [];
+  gruposPoblacionales: any[] = [];
+  areasSeleccionadas: number[] = [];
+  ciclosVidaSeleccionado: number[] = [];
+  gruposPoblacionalesSeleccionado: number[] = [];
+  poblacionCondicionSeleccionado: number[] = [];
 
   referencias: string[] = [];
   archivos: AnexoArchivo[] = [];
-  anexosTexto: string = '';
+  tieneEvaluadores: boolean = false;
 
+  anexosTexto: string = '';
   constructor(
     private menuService: MenuService,
     private proyectoService: ProyectoService,
@@ -48,7 +70,16 @@ export class DetalleProyectoComponent implements OnInit {
     private router: Router,
     private usuarioService: UsuarioService,
     private infoService: InfoCoordinadorService,
-    private ObtenerAnexoProyectoService: AnexoProyectoService
+    private ObtenerAnexoProyectoService: AnexoProyectoService,
+    private pdfService: PdfExtensionService,
+    private areaTrabajoService: AreaTrabajoService,
+    private cicloVidaService: CicloVidaService,
+    private poblacionCondicionService: PoblacionCondicionService,
+    private poblacionGrupoService: PoblacionGrupoService,
+    private productoService: ProductoService,
+    private UnidadMedidaService: UnidadMedidaService,
+    private Evaluadores: EvaluadoresService
+
   ) { }
   ngOnInit(): void {
     this.menuService.isSidebarReduced$.subscribe(isReduced => {
@@ -72,6 +103,11 @@ export class DetalleProyectoComponent implements OnInit {
         this.proyectoService.obtenerIndicadoresProyecto(this.proyecto.idProyecto).subscribe({
           next: (indicadores) => {
             this.proyectoIndicadores = indicadores;
+            this.areasSeleccionadas = indicadores.areasTrabajo.map((a: any) => a.idAreaTrabajo);
+            this.ciclosVidaSeleccionado = indicadores.ciclosVida.map((c: any) => c.idCicloVital);
+            this.gruposPoblacionalesSeleccionado = indicadores.gruposProyecto.map((g: any) => g.idGrupo);
+            this.poblacionCondicionSeleccionado = indicadores.poblacionesCondicion.map((p: any) => p.idPoblacion);
+
           },
           error: (err) => {
             console.error('❌ Error al obtener indicadores:', err);
@@ -88,6 +124,16 @@ export class DetalleProyectoComponent implements OnInit {
             console.error('❌ Error al obtener cronograma:', err);
           }
         });
+        this.Evaluadores.obtenerEvaluadoresPorProyecto(this.proyecto.idProyecto).subscribe({
+          next: (evaluadores) => {
+            this.tieneEvaluadores = evaluadores && evaluadores.length > 0;
+          },
+          error: (err) => {
+            console.warn('⚠️ No se pudo verificar evaluadores:', err);
+            this.tieneEvaluadores = false;
+          }
+        });
+
         this.ObtenerAnexoProyectoService.obtenerAnexos(this.proyecto.idProyecto.toString()).subscribe({
           next: (anexos: ObtenerAnexoProyecto) => {
             this.referencias = anexos.referencias;
@@ -141,6 +187,18 @@ export class DetalleProyectoComponent implements OnInit {
             }
           });
         });
+        this.areaTrabajoService.obtenerAreasTrabajo().subscribe(data => this.areasTrabajo = data);
+        this.cicloVidaService.obtenerCicloVida().subscribe(data => this.ciclosVida = data);
+        this.poblacionCondicionService.obtenerPoblacion().subscribe(data => this.poblacionCondicion = data);
+        this.poblacionGrupoService.obtenerPoblacionGrupo().subscribe(data => this.gruposPoblacionales = data);
+        this.productoService.obtenerProducto().subscribe({
+          next: (data) => {
+            this.productos = data;
+          },
+          error: (err) => {
+            console.error('❌ Error al cargar productos', err);
+          }
+        });
 
       },
       error: (err) => {
@@ -148,13 +206,13 @@ export class DetalleProyectoComponent implements OnInit {
       }
     });
   }
+  guardarConcepto(concepto: string) {
+    this.conceptoValido = (concepto === 'APROBADO');
+  }
   volverLista(): void {
     this.router.navigate(['/gestionar-proyecto'], {
-      queryParams: { tab: 'proyectos' }
+      queryParams: { tab: 'content2' }
     });
-  }
-
-  descargarPDF() {
   }
   obtenerNombre(i: ParticipanteInterno | ParticipanteExterno): string {
     if ('nombreCompleto' in i) {
@@ -228,6 +286,52 @@ export class DetalleProyectoComponent implements OnInit {
   }
   public construirUrlArchivo(ruta: string): string {
     return this.ObtenerAnexoProyectoService.getUrlArchivo(ruta);
+  }
+  descargarPDF() {
+    const lider = this.detalle.participantesInternos.find(p => p.esLider);
+
+    if (!lider) {
+      console.error("No se encontró líder en el proyecto.");
+      return;
+    }
+    this.infoService.obtenerInfoCoordinador(lider.documentoIdentidad).subscribe({
+      next: (coordinadorInfo: InforCoordinador[]) => {
+        const info = coordinadorInfo[0];
+
+        const datos = {
+          proyecto: this.proyecto,
+          integrantes: this.integrantes,
+          semestres: this.semestres,
+          dependencias: this.dependencias,
+          proyectoIndicadores: this.proyectoIndicadores,
+          cronograma: this.cronograma,
+          cronogramaDto: this.cronogramaDto,
+          referencias: this.referencias,
+          anexosTexto: this.anexosTexto,
+          archivos: this.archivos,
+
+          grupoActual: { titulo: lider.tituloGrupo ?? 'N/D' },
+          coordinadorActual: {
+            nombreCompleto: lider.nombreCompleto,
+            documento: lider.documentoIdentidad
+          },
+          correoCoordinador: info?.peng_emailinstitucional ?? 'N/D',
+          telefonoCoordinador: info?.pege_Telefono ?? 'N/D',
+          areasTrabajo: this.areasTrabajo,
+          areasSeleccionadas: this.areasSeleccionadas,
+          ciclosVida: this.ciclosVida,
+          ciclosVidaSeleccionado: this.ciclosVidaSeleccionado,
+          gruposPoblacionales: this.gruposPoblacionales,
+          gruposPoblacionalesSeleccionado: this.gruposPoblacionalesSeleccionado,
+          poblacionCondicion: this.poblacionCondicion,
+          poblacionCondicionSeleccionado: this.poblacionCondicionSeleccionado
+        };
+        this.pdfService.generarPDFDesdeDatos(datos);
+      },
+      error: (err) => {
+        console.error('Error al obtener info del coordinador:', err);
+      }
+    });
   }
 
 }

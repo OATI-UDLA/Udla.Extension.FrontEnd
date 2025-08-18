@@ -10,12 +10,24 @@
                     Fecha Fin: {{ proyecto.proyecto.fechaFin | date:'yyyy-MM-dd' }}
                 </span>
                 <span><i class="fas fa-users"></i>
-                    Grupo: {{ proyecto.participantesInternos[0].tituloGrupo }}</span>
+                    <ng-container *ngIf="proyecto">
+                        <span *ngIf="proyecto.participantesInternos.length > 0; else sinGrupo">
+                            Grupo: {{ proyecto.participantesInternos[0].tituloGrupo }}
+                        </span>
+                    </ng-container>
+                    <ng-template #sinGrupo>
+                        <span>Grupo: Sin grupo</span>
+                    </ng-template>
+                </span>
             </div>
         </div>
         <div class="acciones">
-            <button class="btn-puntos">☆ 2/100 pts</button>
-            <button class="btn-volver"><i class="fas fa-arrow-left"></i> Volver</button>
+            <button class="btn-puntos">
+                ☆ {{ estado.puntajeTotal }}/{{ estado.puntajeMaximo }} pts
+            </button>
+            <button class="btn-volver" (click)="volver()">
+                <i class="fas fa-arrow-left"></i> Volver
+            </button>
         </div>
     </div>
     <div class="tabs-container">
@@ -26,7 +38,8 @@
             <div class="tab" [class.active]="tabSeleccionado === 'formulario'" (click)="seleccionarTab('formulario')">
                 <i class="fas fa-clipboard-list"></i> Formulario de Evaluación
             </div>
-            <div class="tab" [class.active]="tabSeleccionado === 'resumen'" (click)="seleccionarTab('resumen')">
+            <div class="tab" [class.active]="tabSeleccionado === 'resumen'" [class.disabled]="!puedeIrAlResumen"
+                [attr.aria-disabled]="!puedeIrAlResumen" (click)="puedeIrAlResumen && seleccionarTab('resumen')">
                 <i class="fas fa-chart-bar"></i> Resumen y Guardado
             </div>
         </div>
@@ -39,24 +52,353 @@
                 <div class="contenedor-mitad">
                     <div class="divizquierda">
                         <h5 class="inforbasi">Información Básica</h5>
-                        <p><strong>Estado:</strong> {{ proyecto.proyecto.estadoProyecto }}</p>
-                        <p><strong>Fecha Inscripción:</strong> {{ proyecto.proyecto.fechaPresentacion }}</p>
+                        <p class="info-linea">
+                            <strong>Fecha Inscripción:</strong>
+                            <span>{{ proyecto.proyecto.fechaPresentacion | date:'d \'de\' MMMM \'de\' yyyy' }}</span>
+                        </p>
+                        <p class="info-linea">
+                            <strong>Duración:</strong>
+                            <span>{{ calcularDuracion(proyecto.proyecto.fechaInicio , proyecto.proyecto.fechaFin)
+                                }}</span>
+                        </p>
+                        <p class="info-linea">
+                            <strong>Estado:</strong>
+                            <span class="estado-badge">{{ proyecto.proyecto.estadoProyecto }}</span>
+                        </p>
                     </div>
                     <div class="divderecha">
-                        <h4>Documentos</h4>
+                        <div style="margin-bottom: 20px;">
+                            <h5 style="display: flex; align-items: center; font-weight: bold; color: #111;">
+                                <i class="fas fa-chart-line" style="color: green; margin-right: 8px;"></i>
+                                Progreso de Evaluación
+                            </h5>
+                            <div style="display: flex; justify-content: space-between; font-size: 14px; color: #333;">
+                                <span>Ítems evaluados:</span>
+                                <span>{{ estado.completados }}/{{ estado.totalItems }}</span>
+                            </div>
+                            <div class="progress" style="height: 8px; margin-top: 5px;">
+                                <div class="progress-bar bg-success" role="progressbar"
+                                    [style.width.%]="(estado.completados || 0) / (estado.totalItems || 1) * 100"
+                                    [attr.aria-valuenow]="estado.completados" [attr.aria-valuemin]="0"
+                                    [attr.aria-valuemax]="estado.totalItems">
+                                </div>
+                            </div>
+                        </div>
+                        <div style="margin-top: 10px;">
+                            <button class="btn btn-success" style="margin-left: 10px; font-size: 9px;"
+                                (click)="seleccionarTab('formulario')">
+                                <i class="fas fa-play"></i> Comenzar evaluación
+                            </button>
+                        </div>
                     </div>
                 </div>
-            </div>
+                <div class="contenedor-bajo">
+                    <h3 class="titulo-participantes">
+                        <i class="fas fa-users icono-azul"></i> Participantes del Proyecto
+                    </h3>
+                    <table class="tabla-participantes">
+                        <thead style="font-size: 13x;">
+                            <tr>
+                                <th>Identificación</th>
+                                <th>Nombre</th>
+                                <th>Vinculación</th>
+                                <th>Dependencia</th>
+                                <th>Programa</th>
+                            </tr>
+                        </thead>
+                        <tbody style="font-size: 11px;">
+                            <tr *ngFor="let participante of informacionParticipantes">
+                                <td>{{ participante.documento }}</td>
+                                <td>{{ participante.nombres }} {{ participante.apellidos }}</td>
+                                <td>
+                                    <span class="badge" [ngClass]="{
+          'azul': participante.esLider,
+          'verde': participante.tipoVinculacion === 'Estudiante',
+          'naranja': participante.tipoVinculacion === 'Externo'
+        }">
+                                        {{ participante.esLider ? 'LIDER' : participante.tipoVinculacion }}
+                                    </span>
+                                </td>
+                                <td>{{ participante.dependencia }}</td>
+                                <td>{{ participante.programa }}</td>
+                            </tr>
+                            <tr *ngIf="informacionParticipantes.length === 0">
+                                <td colspan="5" style="text-align:center;">No hay participantes registrados</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div style="padding: 7px; background-color: #ffffff; margin: 15px;">
+                    <h3 style="display: flex; align-items: center; font-weight: bold; color: #111; font-size: 12px">
+                        <i class="fas fa-bullseye" style="color: red; margin-right: 8px;"></i>
+                        Planteamiento del Problema
+                    </h3>
+                    <p style="margin-top: 10px; color: #333; font-size: 14px;">
+                        {{proyecto.proyecto.planteamientoProblema}}
+                    </p>
+                </div>
+                <div style="padding: 7px; background-color: #ffffff; margin: 7px;">
+                    <h3 style="display: flex; align-items: center; font-weight: bold; color: #111; font-size: 12px">
+                        <i class="fas fa-lightbulb" style="color: goldenrod; margin-right: 8px;"></i>
+                        Justificación
+                    </h3>
+                    <p style="margin-top: 10px; color: #333; font-size: 14px;">
+                        {{proyecto.proyecto.justificacion}}
+                    </p>
+                </div>
+                <div style="padding: 7px; background-color: #ffffff; margin: 7px;">
+                    <h3 style="display: flex; align-items: center; font-weight: bold; color: #111; font-size: 12px">
+                        <i class="fas fa-book-open" style="color: green;  margin-right: 8px;"></i>
+                        Objetivo General
+                    </h3>
+                    <p style="margin-top: 10px; color: #333; font-size: 14px;">
+                        {{proyecto.proyecto.objetivoGeneral}}
+                    </p>
+                    <section class="card" *ngIf="proyectoIndicadores?.objetivosEspecificos?.length">
+                        <strong style="font-size: 11px;">🎯 Objetivos específicos</strong>
+                        <ol class="lista-objetivos">
+                            <li style="font-size: 9px;" *ngFor="let o of proyectoIndicadores.objetivosEspecificos">
+                                {{ o.descripcion }}
+                            </li>
+                        </ol>
+                    </section>
+                </div>
+                <div style="padding: 7px; background-color: #ffffff; margin: 7px;">
+                    <h3 style="display: flex; align-items: center; font-weight: bold; color: #111; font-size: 12px">
+                        <i class="fas fa-map-marker-alt" style="color: purple;  margin-right: 8px;"></i>
+                        Población Objetivo
+                    </h3>
+                    <p style="margin-top: 10px; color: #333; font-size: 14px;">
+                        {{proyecto.proyecto.poblacionDirigida}}
+                    </p>
+                </div>
+                <div style="padding: 7px; background-color: #ffffff; margin: 7px;">
+                    <h3 style="display: flex; align-items: center; font-weight: bold; color: #111; font-size: 12px">
+                        <i class="fas fa-graduation-cap" style="color: blue;  margin-right: 8px;"></i>
+                        Metodología
+                    </h3>
+                    <p style="margin-top: 10px; color: #333; font-size: 14px;">
+                        {{proyecto.proyecto.metodologia}}
+                    </p>
+                </div>
+                <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+                    <div style="flex: 1 1 45%; padding: 20px;">
+                        <h3 style="display: flex; align-items: center; font-weight: bold; color: #111; font-size: 12px">
+                            <i class="fas fa-lightbulb" style="color: orange; margin-right: 10px;"></i>
+                            Componente Innovador
+                        </h3>
+                        <p style="margin-top: 10px; color: #333; font-size: 14px;">
+                            {{proyecto.proyecto.componenteInnovador}}
+                        </p>
+                    </div>
+                    <div style="flex: 1 1 45%; padding: 20px;">
+                        <h3 style="display: flex; align-items: center; font-weight: bold; color: #111; font-size: 12px">
+                            <i class="fas fa-chart-line" style="color: #2ecc71; margin-right: 10px;"></i>
+                            Resultados Esperados
+                        </h3>
+                        <p style="margin-top: 10px; color: #333;  font-size: 14px;">
+                            {{proyecto.proyecto.resultadoAcciones3_1}}
+                        </p>
+                    </div>
+                </div>
+                <section class="card" *ngIf="proyectoIndicadores as ind">
+                    <strong>📍 Indicadores de cobertura</strong>
+                    <div class="indicadores-grid">
+                        <div class="card-indicador">
+                            <div class="card-indicador__header">
+                                <i class="fas fa-briefcase"></i>
+                                <span>Áreas de Trabajo</span>
+                                <span class="pill">{{ (ind.areasTrabajo.length || 0) }}</span>
+                            </div>
+                            <div class="card-indicador__body contenedor-etiquetas">
+                                <ng-container *ngIf="(ind.areasTrabajo?.length || 0) > 0; else sinAreas">
+                                    <span *ngFor="let area of ind.areasTrabajo" class="etiqueta-indicador">
+                                        {{ area.descripcion || area.descripcion || 'Sin descripción' }}
+                                    </span>
+                                </ng-container>
+                                <ng-template #sinAreas><em>Sin registros</em></ng-template>
+                            </div>
+                        </div>
+                        <div class="card-indicador">
+                            <div class="card-indicador__header">
+                                <i class="fas fa-user-friends"></i>
+                                <span>Población por ciclo vital</span>
+                                <span class="pill">{{ (ind.ciclosVida.length || 0) }}</span>
+                            </div>
+                            <div class="card-indicador__body contenedor-etiquetas">
+                                <ng-container *ngIf="(ind.ciclosVida?.length || 0) > 0; else sinCiclos">
+                                    <span *ngFor="let ciclo of ind.ciclosVida" class="etiqueta-indicador">
+                                        {{ ciclo.descripcion || ciclo.descripcion || 'Sin descripción' }}
+                                    </span>
+                                </ng-container>
+                                <ng-template #sinCiclos><em>Sin registros</em></ng-template>
+                            </div>
+                        </div>
+                        <div class="card-indicador">
+                            <div class="card-indicador__header">
+                                <i class="fas fa-heartbeat"></i>
+                                <span>Población por condición</span>
+                                <span class="pill">{{ (ind.poblacionesCondicion.length || 0) }}</span>
+                            </div>
+                            <div class="card-indicador__body contenedor-etiquetas">
+                                <ng-container *ngIf="(ind.poblacionesCondicion?.length || 0) > 0; else sinCond">
+                                    <span *ngFor="let condicion of ind.poblacionesCondicion" class="etiqueta-indicador">
+                                        {{ condicion.descripcion || condicion.descripcion || 'Sin descripción' }}
+                                    </span>
+                                </ng-container>
+                                <ng-template #sinCond><em>Sin registros</em></ng-template>
+                            </div>
+                        </div>
+                        <div class="card-indicador">
+                            <div class="card-indicador__header">
+                                <i class="fas fa-users"></i>
+                                <span>Población por grupos</span>
+                                <span class="pill">{{ (ind.gruposProyecto.length || 0) }}</span>
+                            </div>
+                            <div class="card-indicador__body contenedor-etiquetas">
+                                <ng-container *ngIf="(ind.gruposProyecto?.length || 0) > 0; else sinGrupos">
+                                    <span *ngFor="let grupo of ind.gruposProyecto" class="etiqueta-indicador">
+                                        {{ grupo.descripcion || grupo.descripcion || 'Sin descripción' }}
+                                    </span>
+                                </ng-container>
+                                <ng-template #sinGrupos><em>Sin registros</em></ng-template>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                <div class="tab-content">
+                    <h1>Cronograma</h1>
+                    <div id="cronogramaContainer" class="mt-3">
+                        <form>
+                            <div class="mb-3" *ngIf="proyecto">
+                                <label for="objetivoGeneral" class="form-label objetivos">ObjetivoGeneral</label>
+                                <textarea class="form-control" [(ngModel)]="cronograma.objetivoGeneral"
+                                    name="objetivoGeneral" rows="2"
+                                    placeholder="Defina el propósito principal del proyecto" readonly></textarea>
+                            </div>
+                            <div *ngFor="let objetivo of cronograma.objetivosEspecificos; let i = index"
+                                class="mb-4 border p-3 rounded">
+                                <div class="mb-3">
+                                    <label class="form-label objetivos">Objetivo Específico {{ i + 1 }}</label>
+                                    <textarea class="form-control" [(ngModel)]="objetivo.descripcion"
+                                        name="objetivo{{ i }}" rows="2" readonly></textarea>
+                                </div>
+                                <div *ngFor="let meta of objetivo.metas; let j = index"
+                                    class="meta-container mb-3 border-start border-4 ps-3">
+                                    <label class="form-label">Meta {{ j + 1 }}</label>
+                                    <textarea class="form-control" [(ngModel)]="meta.descripcion"
+                                        name="meta{{ i }}_{{ j }}" rows="2" readonly></textarea>
 
+                                    <div *ngFor="let actividad of meta.actividades; let k = index"
+                                        class="actividad-container mb-3">
+                                        <div class="row">
+                                            <div class="col-md-4">
+                                                <label class="form-label">Actividad {{ k + 1 }}</label>
+                                                <textarea class="form-control" [(ngModel)]="actividad.descripcion"
+                                                    name="actividad{{ i }}_{{ j }}_{{ k }}" rows="2"
+                                                    readonly></textarea>
+                                            </div>
+                                            <div class="col-md-8 mt-2 mt-md-0">
+                                                <table class="table table-bordered table-sm text-center">
+                                                    <thead class="table-light">
+                                                        <tr>
+                                                            <th colspan="4">Periodo 1</th>
+                                                            <th colspan="4">Periodo 2</th>
+                                                            <th colspan="4">Periodo 3</th>
+                                                            <th colspan="4">Periodo 4</th>
+                                                        </tr>
+                                                        <tr>
+                                                            <ng-container
+                                                                *ngFor="let s of [1,2,3,4,1,2,3,4,1,2,3,4,1,2,3,4]">
+                                                                <th>S{{ s }}</th>
+                                                            </ng-container>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <tr>
+                                                            <ng-container
+                                                                *ngFor="let semana of actividad.semanas; let idx = index; trackBy: trackIndex">
+                                                                <td>
+                                                                    <div class="semana-cuadro" [class.activa]="semana"
+                                                                        [class.ocupada]="semanasOcupadas.has(idx) && !semana">
+                                                                    </div>
+                                                                </td>
+                                                            </ng-container>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                <section class="card presupuesto-productos-card">
+                    <h4 class="titulo-presupuesto">
+                        <i class="fas fa-dollar-sign text-success"></i>
+                        Productos y Costos
+                    </h4>
+                    <table class="presupuesto-tabla-custom">
+                        <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th>Cantidad</th>
+                                <th>Unidad</th>
+                                <th>Valor Unitario</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let producto of cronogramaDto?.presupuestoProductos">
+                                <td>{{ producto.nombre }}</td>
+                                <td>{{ producto.cantidad }}</td>
+                                <td>
+                                    <span class="tooltip-wrapper">
+                                        {{ producto.nombreUnidad }}
+                                        <span class="tooltip-text">{{ producto.descripcionUnidad }}</span>
+                                    </span>
+                                </td>
+                                <td>{{ producto.valorUnitario | currency:'COP':'symbol':'1.0-0' }}</td>
+                                <td class="text-bold">
+                                    {{ (producto.cantidad * producto.valorUnitario) | currency:'COP':'symbol':'1.0-0' }}
+                                </td>
+                            </tr>
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="4" class="text-right"><strong>Total General:</strong></td>
+                                <td class="text-success text-bold">{{ totalPresupuesto | currency:'COP':'symbol':'1.0-0'
+                                    }}
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </section>
+                <section class="card mt-2">
+                    <h4><i class="fas fa-university"></i> Fuentes de Financiación</h4>
+                    <div class="fuentes-containerr">
+                        <div class="fuente-card" *ngFor="let fuente of cronogramaDto?.fuentesFinanciacion">
+                            <i class="fas fa-building fuente-icono"></i>
+                            <div>
+                                <div class="fuente-entidad"><strong>{{ fuente.entidad }}</strong></div>
+                                <div class="fuente-valor text-success">
+                                    {{ fuente.valor | currency:'COP':'symbol':'1.0-0' }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
             <div *ngIf="tabSeleccionado === 'formulario'">
-                <h3>Formulario de Evaluación</h3>
-                <p>Aquí va el formulario para evaluar el proyecto.</p>
+                <app-formulario-evaluacion (continuar)="seleccionarTab('resumen')"></app-formulario-evaluacion>
+            </div>
+            <div *ngIf="tabSeleccionado === 'resumen' && proyecto?.proyecto?.idProyecto as pid">
+                <app-resumen-evaluacion  [idProyecto]="pid">
+                </app-resumen-evaluacion>
             </div>
 
-            <div *ngIf="tabSeleccionado === 'resumen'">
-                <h3>Resumen y Guardado</h3>
-                <p>Aquí se muestra el resumen de la evaluación y opción para guardar.</p>
-            </div>
         </div>
     </div>
 </div>

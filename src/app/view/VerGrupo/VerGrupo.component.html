@@ -12,7 +12,6 @@
       <button class="cerrar-btn" (click)="Salir()">✕</button>
     </div>
   </header>
-
   <div class="container-fluid mt-4">
     <div class="row">
       <div class="col-12">
@@ -64,7 +63,6 @@
     'estado-editado' : grupo.estadoActual === 'Editado',
     'estado-borrador' : grupo.estadoActual === 'Borrador',
     'estado-proyecto' : grupo.estadoActual === 'Inscribió Proyecto'
-
   }">
                   {{ grupo.estadoActual || 'Sin Estado' }}
                 </div>
@@ -74,10 +72,17 @@
                   <i class="fas fa-eye"></i> Ver
                 </button>
                 <button
-                  *ngIf="esLiderDelGrupo(grupo) && grupo.estadoActual === 'Aplazado' || grupo.estadoActual === 'Borrador'"
+                  *ngIf="esLiderDelGrupo(grupo) && (grupo.estadoActual === 'Aplazado' || grupo.estadoActual === 'Borrador')"
                   class="btn btn-outline-warning btn-sm ms-2" (click)="editarGrupo(grupo)">
                   <i class="fas fa-edit"></i> Editar
                 </button>
+                <button *ngIf="esLiderDelGrupo(grupo) && (!tieneSolicitudPendiente(grupo))"
+                  class="btn btn-outline-secondary btn-sm ms-2" (click)="abrirModalAsignarLider(grupo)">
+                  Asignar Líder
+                </button>
+                <span *ngIf="tieneSolicitudPendiente(grupo)" class="text-danger small ms-2">
+                  Solicitud pendiente
+                </span>
               </td>
             </tr>
           </tbody>
@@ -102,11 +107,49 @@
             </tr>
           </tfoot>
         </table>
+        <div *ngIf="grupoParaAsignarLider" class="card p-2 mt-2 border border-primary">
+          <div *ngIf="alertaVisible" [ngClass]="['alerta', alertaTipo]">
+            <span class="mensaje">{{ alertaMensaje }}</span>
+            <button class="cerrar" (click)="cerrarAlerta()">×</button>
+          </div>
+          <div class="mb-2">
+            <h6 class="mb-1">Asignar nuevo líder a: {{ grupoParaAsignarLider.titulo }}</h6>
+            <div class="alert alert-info p-1 small mb-0" style="font-size: 12px;">
+              Para lograr el cambio del líder del grupo, debe adjuntar un documento donde se solicite el cambio y esté
+              firmado por ambas partes.
+            </div>
+          </div>
+          <div class="row g-3 align-items-start">
+            <div class="col-md-6">
+              <label for="nuevoLider" class="form-label mb-1"><strong>Nuevo líder:</strong></label>
+              <select class="form-select form-select-sm" [(ngModel)]="nuevoLiderDocumento" id="nuevoLider">
+                <option value="" disabled>-- Selecciona un nuevo líder --</option>
+                <option *ngFor="let interno of obtenerOpcionesSinLiderActual()" [ngValue]="interno.documento">
+                  {{ interno.nombres }} {{ interno.apellidos }} - {{ interno.documento }}
+                </option>
+              </select>
+            </div>
+          
+            <div class="mb-3">
+              <label for="observacion" class="form-label">Observación</label>
+              <textarea id="observacion" class="form-control" [(ngModel)]="observacionCambioLider" name="observacion"
+                rows="3" placeholder="Escribe una observación ..."></textarea>
+            </div>
+            <div class="col-md-6 d-flex align-items-end justify-content-end gap-2">
+              <button class="btn btn-success btn-sm" (click)="asignarNuevoLider()">
+                <i class="fas fa-check me-1"></i> Guardar
+              </button>
+              <button class="btn btn-secondary btn-sm" (click)="grupoParaAsignarLider = null">
+                <i class="fas fa-times me-1"></i> Cancelar
+              </button>
+            </div>
+          </div>
+        </div>
         <div class="row flex-grow-1 mt-3 informacionInscripcion" *ngIf="grupoSeleccionado">
           <div class="d-flex flex-row shadow-none">
             <div class="p-3 border-end flex-grow-1 scroll-detalle">
               <div class="d-flex align-items-center justify-content-between cabezal-detalle">
-                <h5 class="mb-0" style="font-weight: bold;">Detalles del Proyecto</h5>
+                <h5 class="mb-0" style="font-weight: bold;">Detalles del Grupo</h5>
                 <button class="btn btn-outline-danger btn-sm d-flex align-items-center justify-content-center icono-pdf"
                   (click)="generarPDF()">
                   <i class="fas fa-file-pdf"></i>

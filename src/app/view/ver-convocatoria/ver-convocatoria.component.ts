@@ -23,7 +23,8 @@ export class VerConvocatoriaComponent implements OnInit {
 
   constructor(private menuService: MenuService, private router: Router,
     private convocatoriaService: ConvocatoriaService,
-    private permisosService: PermisosService
+    private permisosService: PermisosService,
+
 
   ) { }
 
@@ -133,6 +134,7 @@ export class VerConvocatoriaComponent implements OnInit {
     return this.permisosUsuario.some(p => p.idPermiso === id);
   }
   Salir() {
-    window.location.href = '/principal';
+    this.router.navigate(['/ver-convocatorias']);
   }
+
 }

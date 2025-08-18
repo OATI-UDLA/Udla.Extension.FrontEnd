@@ -16,6 +16,12 @@
 .img {
   width: 25px;
 }
+.tabs-proyecto li.disabled {
+  pointer-events: none; 
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .main-container.without-sidebar {
   margin-left: 3%;
   width: calc(100% - 3%);
@@ -270,7 +276,6 @@
   align-items: center;
   gap: 0.5rem;
 }
-/* Solo aplica a tooltips dentro de .presupuesto-tabla */
 .presupuesto-tabla .tooltip-wrapper {
   position: relative;
   display: inline-block;
@@ -419,7 +424,12 @@
   text-align: center;
   border: 1px solid #ddd;
 }
-
+.tabs-proyecto li.disabled {
+  pointer-events: auto;
+  opacity: 0.5;
+  cursor: not-allowed;
+  position: relative;
+}
 .presupuesto-tabla th {
   background-color: #f5f5f5;
 }
@@ -452,12 +462,6 @@
   font-size: 2rem;
   color: #007bff;
 }
-
-.fuente-entidad {
-  font-size:var(--tamano-texto-base);
-  font-family: var(--fuente-general);
-}
-
 .fuente-valor {
   font-size: var(--tamano-texto-peque);
   font-family: var(--fuente-general);

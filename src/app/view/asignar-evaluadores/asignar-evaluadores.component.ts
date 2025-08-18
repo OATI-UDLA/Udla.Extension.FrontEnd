@@ -31,15 +31,15 @@ export class AsignarEvaluadoresComponent implements OnInit {
       this.cargarEvaluadoresAsignados(this.proyecto.idProyecto);
     }
   }
-
   buscar() {
     if (!this.termino || this.termino.trim() === '') {
       this.docentes = [];
       return;
     }
+
     this.usuarioService.buscarDocentes(this.termino).subscribe({
       next: (data) => {
-        this.docentes = data;
+        this.docentes = Array.isArray(data) ? data : [];
       },
       error: (err) => {
         console.error('Error al buscar docentes:', err);
@@ -47,6 +47,7 @@ export class AsignarEvaluadoresComponent implements OnInit {
       }
     });
   }
+
   asignar(docente: any) {
     const yaAsignado = this.evaluadoresAsignados.some(e => e.pege_id === docente.pege_id);
     if (!yaAsignado) {
@@ -61,42 +62,46 @@ export class AsignarEvaluadoresComponent implements OnInit {
   }
 
   guardar() {
-    console.table(this.evaluadoresAsignados);
     if (!this.proyecto || this.evaluadoresAsignados.length === 0) {
       this.mostrarToast('Debe seleccionar al menos un evaluador', 'error');
       return;
     }
 
-    let completados = 0;
-    const total = this.evaluadoresAsignados.length;
+    console.log('Evaluadores a asignar:', this.evaluadoresAsignados);
 
-    for (const docente of this.evaluadoresAsignados) {
-      const payload: AsignarEvaluador = {
-        IdProyecto: this.proyecto.idProyecto,
-        pege_id: docente.pege_id,
-        Documento: docente.documento,
-        NombreCompleto: docente.nombreCompleto,
-        IdTipoJurado: 1
-      };
-      console.log("Enviando payload:", payload);
-      this.evaluadoresService.AsignarEvaluadores(payload).subscribe({
-        next: () => {
-          completados++;
-          if (completados === total) {
-            this.evaluacionExitosa = true;
-            this.mostrarToast('Evaluadores asignados correctamente ✅', 'exito');
-            this.evaluadoresAsignados = [];
-            this.docentes = [];
-            this.termino = '';
-            this.evaluadoresAsignadosConExito.emit();
-          }
-        },
-        error: (err) => {
-          console.error('Error al asignar evaluador:', err);
-          this.mostrarToast(`Error al asignar a ${docente.nombreCompleto} ❌`, 'error');
-        }
-      });
+    const payload: AsignarEvaluador[] = this.evaluadoresAsignados.map(docente => ({
+      IdProyecto: this.proyecto.idProyecto,
+      pege_id: docente.pege_id,
+      Documento: docente.documento,
+      NombreCompleto: docente.nombreCompleto,
+      IdTipoJurado: 1
+    }));
+
+    console.log('Payload enviado:', payload); 
+
+    this.evaluadoresService.asignarEvaluadores(payload).subscribe({
+      next: () => {
+        this.evaluacionExitosa = true;
+        this.mostrarToast('Evaluadores asignados correctamente ✅', 'exito');
+        this.evaluadoresAsignados = [];
+        this.docentes = [];
+        this.termino = '';
+        this.evaluadoresAsignadosConExito.emit();
+      },
+      error: (err) => {
+        console.error('Error al asignar evaluadores:', err);
+        this.mostrarToast('Error al asignar evaluadores ❌', 'error');
+      }
+    });
+  }
+
+
+  eliminarEvaluador(pege_id: number): void {
+    if (this.proyecto?.tieneLideres) {
+      this.mostrarToast('No se pueden eliminar evaluadores cuando hay líderes asignados.', 'error');
+      return;
     }
+    this.evaluadoresAsignados = this.evaluadoresAsignados.filter(e => e.pege_id !== pege_id);
   }
 
   cancelar() {
@@ -118,10 +123,12 @@ export class AsignarEvaluadoresComponent implements OnInit {
   cargarEvaluadoresAsignados(idProyecto: number): void {
     this.evaluadoresService.obtenerEvaluadoresPorProyecto(idProyecto).subscribe({
       next: (evaluadores) => {
-        this.evaluadoresAsignados = evaluadores;
+        console.log('Evaluadores ya asignados desde BD:', evaluadores); 
+        this.evaluadoresAsignados = Array.isArray(evaluadores) ? evaluadores : [];
       },
       error: (err) => {
         console.error('Error al cargar evaluadores asignados:', err);
+        this.evaluadoresAsignados = [];
       }
     });
   }

@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostListener, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, HostListener, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { MenuService } from 'src/app/service/menu.service';
 import { LoginRequest } from 'src/app/model/LoginRequest.model';
 import { UsuarioService } from 'src/app/service/Usuario.service';
@@ -11,6 +11,11 @@ import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { Router } from '@angular/router';
 import { ConvocatoriaCompleta } from 'src/app/model/ObtenerConvocatoria.models';
 import { ConvocatoriaService } from 'src/app/service/Convocatoria.service';
+import { SolicitudCambioLiderDto } from 'src/app/model/SolicitudCambioLider.model';
+import { SolicitudCambioLiderService } from 'src/app/service/SolicitudCambioLiderService.service';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { firstValueFrom } from 'rxjs';
+import { InscripcionGrupoService } from 'src/app/service/InscripcionGrupo.service';
 
 @Component({
   selector: 'app-menu',
@@ -33,12 +38,17 @@ export class MenuComponent implements OnInit {
 
   estadosDisponibles: string[] = [];
   estadosSeleccionados: string = '';
-
+  documentoSeleccionadoBase64: SafeResourceUrl | null = null;
+  mostrarVisorDocumento: boolean = false;
   acordeonEstado: { [key: string]: boolean } = {};
   rolUsuario: string = '';
+  mensajeAlerta: string | null = null;
+  tipoAlerta: 'success' | 'danger' = 'success';
   rolesDelUsuario: PermisoRol[] = [];
   permisosUsuario: Permisos[] = [];
   menuFiltrado: MenuItem[] = [];
+  ultimaConvocatoriaAplazada: number | null = null;
+
   menuCompleto: MenuItem[] = [
     {
       titulo: 'Convocatorias',
@@ -52,7 +62,7 @@ export class MenuComponent implements OnInit {
       titulo: 'Grupos',
       permisosRequeridos: [19, 20],
       submenus: [
-        { titulo: 'Inscribir Grupo', ruta: '/inscripcion-grupo', permisosRequeridos: [19] },
+        { titulo: 'Inscribir Grupo', ruta: '/inscripcion-grupo', permisosRequeridos: [19], },
         { titulo: 'Ver Grupo', ruta: '/VerGrupo', permisosRequeridos: [20] },
       ]
     },
@@ -61,7 +71,7 @@ export class MenuComponent implements OnInit {
       permisosRequeridos: [38, 30],
       submenus: [
         { titulo: 'Inscripciones Grupos', ruta: '/inscripciones-grupos', permisosRequeridos: [30] },
-        { titulo: 'Gestionar Proyecto', ruta: '/gestionar-proyecto', permisosRequeridos: [38] },
+        { titulo: 'Gestionar Proyecto', ruta: '/gestionar-proyecto', permisosRequeridos: [38], requiereSerLider: true },
       ]
     },
     {
@@ -87,16 +97,21 @@ export class MenuComponent implements OnInit {
   convocatoriaSeleccionada: ConvocatoriaCompleta | null = null;
   fechaInicioEditada: string = '';
   fechaFinEditada: string = '';
-  archivoJustificacion: File | null = null;
+  archivoJustificacion?: File;
   opcion: string = 'aplazar';
   sugerencia: string = '';
-
+  esLider: boolean = false;
+  solicitudesCambioLider: any[] = [];
 
   constructor(private menuService: MenuService, private usuarioService: UsuarioService,
     private permisosService: PermisosService,
     private modalService: NgbModal,
     private router: Router,
-    private convocatoriaService: ConvocatoriaService
+    private convocatoriaService: ConvocatoriaService,
+    private solicitudCambioLiderService: SolicitudCambioLiderService,
+    private sanitizer: DomSanitizer,
+    private grupoService: InscripcionGrupoService,
+
   ) { }
   login() {
     const credentials: LoginRequest = {
@@ -120,7 +135,11 @@ export class MenuComponent implements OnInit {
             this.rolesDelUsuario = data;
             this.estadosDisponibles = data.map(r => r.nombreRol);
             this.estadosSeleccionados = this.estadosDisponibles[0];
-            this.onRolSeleccionado();
+
+            this.esLiderDeGrupo().then(resultado => {
+              this.esLider = resultado;
+              this.onRolSeleccionado();
+            });
           },
           error: (err) => {
             console.error('Error al obtener los permisos:', err);
@@ -143,9 +162,6 @@ export class MenuComponent implements OnInit {
 
     }
   }
-    abrirConfiguracion(modalRef: any) {
-      this.modalService.open(modalRef, { centered: true, windowClass: 'modal-expandido' });
-    }
 
   tienePermiso(id: number): boolean {
     return this.permisosUsuario.some(p => p.idPermiso === id);
@@ -154,7 +170,6 @@ export class MenuComponent implements OnInit {
   ngAfterViewInit(): void {
     setTimeout(() => {
       if (this.dropdownButton) {
-        console.log(this.dropdownButton.nativeElement);
       }
     });
   }
@@ -168,6 +183,12 @@ export class MenuComponent implements OnInit {
       this.isMobile = true;
     }
     this.login();
+    this.actualizarClasesBody();
+
+    this.esLiderDeGrupo().then(resultado => {
+      this.esLider = resultado;
+      this.filtrarMenuPorPermisos();
+    });
     this.actualizarClasesBody();
     this.convocatoriaService.obtenerConvocatorias().subscribe({
       next: (data) => this.convocatorias = data,
@@ -184,10 +205,6 @@ export class MenuComponent implements OnInit {
     this.actualizarClasesBody();
 
   }
-  /**
-   * Alterna la visibilidad del menú lateral.
-   * @param event (opcional) Evento del clic para detener propagación si es necesario.
-   */
   toggleSidebar(event?: Event) {
     if (event) {
       event.stopPropagation();
@@ -256,13 +273,9 @@ export class MenuComponent implements OnInit {
       }
     });
   }
-  guardarConfiguracion() {
-    console.log('Configuración guardada:', this.configuracion);
-  }
   filtrarMenuPorPermisos() {
     if (!this.permisosUsuario || this.permisosUsuario.length === 0) {
       this.menuFiltrado = [];
-
       this.router.navigate(['/principal']);
       return;
     }
@@ -271,18 +284,22 @@ export class MenuComponent implements OnInit {
 
     this.menuFiltrado = this.menuCompleto
       .map(menu => {
-        const submenusFiltrados = menu.submenus?.filter(sub =>
-          sub.permisosRequeridos.some(permiso => permisosSet.has(permiso))
-        ) || [];
+        const submenusFiltrados = menu.submenus?.filter(sub => {
+          const tienePermiso = sub.permisosRequeridos.some(permiso => permisosSet.has(permiso));
+          const pasaLider = !sub.requiereSerLider || this.esLider;
+
+          return tienePermiso || (sub.requiereSerLider && this.esLider);
+        }) || [];
+
 
         const tienePermisoMenu = menu.permisosRequeridos.some(permiso => permisosSet.has(permiso));
-
         if (tienePermisoMenu || submenusFiltrados.length > 0) {
           return {
             ...menu,
             submenus: submenusFiltrados
           };
         }
+
         return null;
       })
       .filter(menu => menu !== null) as MenuItem[];
@@ -291,6 +308,8 @@ export class MenuComponent implements OnInit {
       this.router.navigate(['/principal']);
     }
   }
+
+
   toggleDynamicAccordion(titulo: string) {
     this.acordeonEstado[titulo] = !this.acordeonEstado[titulo];
     Object.keys(this.acordeonEstado).forEach(key => {
@@ -308,10 +327,6 @@ export class MenuComponent implements OnInit {
       this.fechaFinEditada = this.convocatoriaSeleccionada.fechaFin.split('T')[0];
     }
   }
-  cargarArchivoJustificacion(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    this.archivoJustificacion = input?.files?.[0] || null;
-  }
   guardarCambios(): void {
     if (!this.convocatoriaSeleccionada || !this.fechaInicioEditada || !this.fechaFinEditada) return;
 
@@ -322,8 +337,155 @@ export class MenuComponent implements OnInit {
     if (this.archivoJustificacion) {
       formData.append('anexo', this.archivoJustificacion);
     }
-
-
   }
+  cargarSolicitudesCambioLider() {
+    this.solicitudCambioLiderService.obtenerSolicitudes().subscribe({
+      next: (data) => {
+        this.solicitudesCambioLider = data;
+      },
+      error: (err) => {
+        console.error('Error al obtener solicitudes de cambio de líder', err);
+      }
+    });
+  }
+  abrirModalConfiguracion(modalRef: TemplateRef<any>) {
+    this.opcion = 'aplazar';
+    this.cargarSolicitudesCambioLider();
+
+    this.modalService.open(modalRef, {
+      centered: true,
+      windowClass: 'modal-expandido',
+      backdrop: 'static',
+      size: 'lg'
+    });
+  }
+  abrirDocumento(base64: string) {
+    const byteCharacters = atob(base64);
+    const byteNumbers = new Array(byteCharacters.length);
+    for (let i = 0; i < byteCharacters.length; i++) {
+      byteNumbers[i] = byteCharacters.charCodeAt(i);
+    }
+    const byteArray = new Uint8Array(byteNumbers);
+    const blob = new Blob([byteArray], { type: 'application/pdf' });
+    const blobUrl = URL.createObjectURL(blob);
+
+    this.documentoSeleccionadoBase64 = this.sanitizer.bypassSecurityTrustResourceUrl(blobUrl);
+    this.mostrarVisorDocumento = true;
+  }
+  cerrarVisorDocumento() {
+    this.documentoSeleccionadoBase64 = null;
+    this.mostrarVisorDocumento = false;
+  }
+  aceptarSolicitud(solicitud: any) {
+    const comando = {
+      idSolicitud: solicitud.idSolicitud,
+      accion: 'Aceptar'
+    };
+    this.solicitudCambioLiderService.procesarSolicitudCambioLider(comando).subscribe({
+      next: (res) => {
+        this.mostrarAlerta(res.mensaje, 'success');
+        this.cargarSolicitudesCambioLider();
+      },
+      error: (err) => {
+        console.error('Error al aceptar la solicitud:', err);
+        alert(err.error?.mensaje || 'Error al procesar la solicitud');
+      }
+    });
+  }
+  rechazarSolicitud(solicitud: any) {
+    const comando = {
+      idSolicitud: solicitud.idSolicitud,
+      accion: 'Rechazar'
+    };
+
+    this.solicitudCambioLiderService.procesarSolicitudCambioLider(comando).subscribe({
+      next: (res) => {
+        this.mostrarAlerta(res.mensaje, 'danger');
+        this.cargarSolicitudesCambioLider();
+      },
+      error: (err) => {
+        console.error('Error al rechazar la solicitud:', err);
+        alert(err.error?.mensaje || 'Error al procesar la solicitud');
+      }
+    });
+  }
+
+  mostrarAlerta(mensaje: string, tipo: 'success' | 'danger' = 'success') {
+    this.mensajeAlerta = mensaje;
+    this.tipoAlerta = tipo;
+
+    setTimeout(() => {
+      this.mensajeAlerta = null;
+    }, 4000);
+  }
+
+  cerrarAlerta() {
+    this.mensajeAlerta = null;
+  }
+
+  private async esLiderDeGrupo(): Promise<boolean> {
+    const documento = localStorage.getItem('documento');
+    if (!documento) return false;
+
+    try {
+      const grupos = await firstValueFrom(this.grupoService.obtenerHistorialGrupo(documento));
+      const grupoMasReciente = grupos.sort((a, b) => b.idGrupo - a.idGrupo)[0];
+
+      if (!grupoMasReciente) return false;
+
+      const lider = grupoMasReciente.internos.find((i: any) => i.esLider);
+      return lider?.documento === documento;
+    } catch (error) {
+      console.error('Error al consultar si es líder:', error);
+      return false;
+    }
+  }
+  cargarArchivoJustificacion(ev: Event) {
+    const input = ev.target as HTMLInputElement;
+    if (input.files && input.files.length > 0) {
+      this.archivoJustificacion = input.files[0];
+    } else {
+      this.archivoJustificacion = undefined;
+    }
+  }
+  onSeleccionConvocatoriaChange() {
+    if (!this.convocatoriaSeleccionada) {
+      this.fechaInicioEditada = '';
+      this.fechaFinEditada = '';
+      return;
+    }
+    const fi = new Date(this.convocatoriaSeleccionada.fechaInicio);
+    const ff = new Date(this.convocatoriaSeleccionada.fechaFin);
+
+    const toYMD = (d: Date) =>
+      `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+    this.fechaInicioEditada = toYMD(fi);
+    this.fechaFinEditada = toYMD(ff);
+  }
+
+  aplazarConvocatoria() {
+    if (!this.convocatoriaSeleccionada) return;
+    this.convocatoriaService.aplazarConvocatoria({
+      idConvocatoria: this.convocatoriaSeleccionada.idConvocatoria,
+      nuevaFechaInicio: this.fechaInicioEditada || undefined,
+      nuevaFechaFin: this.fechaFinEditada,
+      archivo: this.archivoJustificacion!
+    }).subscribe({
+      next: r => {
+        this.ultimaConvocatoriaAplazada = this.convocatoriaSeleccionada!.idConvocatoria;
+        this.mostrarAlerta('Convocatoria aplazada correctamente', 'success');
+
+        this.convocatoriaSeleccionada = null;
+        this.fechaInicioEditada = '';
+        this.fechaFinEditada = '';
+        this.archivoJustificacion = undefined;
+      },
+      error: e => {
+        console.error(e);
+      }
+    });
+  }
+
 
 }

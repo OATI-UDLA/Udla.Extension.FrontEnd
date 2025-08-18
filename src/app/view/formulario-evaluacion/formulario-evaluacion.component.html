@@ -1,0 +1,59 @@
+<div class="formulario-container">
+    <div class="encabezado-formulario">
+        <h2>📝 Formulario de Evaluación</h2>
+        <div class="estado-evaluacion">
+            <div>Progreso de evaluación:</div>
+            <div>{{ completados }}/{{ items.length }} completados</div>
+            <div>{{ porcentaje }}%</div>
+            <div [ngClass]="{ 
+        'puntos-rojos': porcentaje < 50, 
+        'puntos-validos': porcentaje >= 50 }">
+                {{ puntajeTotal }}/{{ puntajeMaximoTotal }} puntos
+            </div>
+        </div>
+    </div>
+    <div *ngFor="let item of items; let i = index" class="item-card" [ngClass]="{ 'item-evaluado': puntajes[i] > 0 }">
+        <div class="item-header">
+            <h4 class="titulo-item">
+                {{ i + 1 }}. {{ item.titulo }}
+            </h4>
+            <div class="estado-puntaje-item" [ngClass]="{
+      'puntaje-bajo': puntajes[i] < (item.puntajeMax || 10) / 2,
+      'puntaje-medio': puntajes[i] >= (item.puntajeMax || 10) / 2 && puntajes[i] < (item.puntajeMax || 10) * 0.8,
+      'puntaje-alto': puntajes[i] >= (item.puntajeMax || 10) * 0.8
+    }">
+                <span *ngIf="puntajes[i] > 0" class="chulo">✔️</span>
+                {{ puntajes[i] }} / {{ item.puntajeMax || 10 }} pts
+            </div>
+        </div>
+        <div class="pregunta-row">
+            <p class="pregunta-text">{{ item.pregunta }}</p>
+            <div class="puntaje-inline">
+                <input type="number" [min]="item.puntajeMin || 0" [max]="item.puntajeMax || 10" [ngModel]="puntajes[i]"
+                    (ngModelChange)="onPuntajeChange(i, $event)" [disabled]="!puedeEditar"
+                    class="input-numero-inline" />
+                <span class="max-puntos-inline">Máx: {{ item.puntajeMax || 10 }} pts</span>
+            </div>
+        </div>
+        <div class="observaciones">
+            <label>Observaciones (opcional):</label>
+            <textarea [ngModel]="observaciones[i]" [disabled]="!puedeEditar"
+                (ngModelChange)="onObservacionChange(i, $event)" rows="3"
+                placeholder="Agrega comentarios..."></textarea>
+        </div>
+    </div>
+    <div class="final-container" [ngClass]="{ 'incompleto': !evaluacionCompleta }">
+        <div class="final-info">
+            <span>Ítems evaluados: {{ completados }}/{{ items.length }}</span>
+            <strong [ngClass]="{ 'puntaje-rojo': puntajeTotal < puntajeMaximoTotal }">
+                Puntaje total: {{ puntajeTotal }}/{{ puntajeMaximoTotal }}
+            </strong>
+        </div>
+        <button [disabled]="!evaluacionCompleta" (click)="continuarResumen()" class="btn-continuar">
+            Continuar al Resumen <i class="fas fa-arrow-right"></i>
+        </button>
+    </div>
+    <div *ngIf="!evaluacionCompleta" class="alerta-incompleta">
+        <i class="fas fa-exclamation-triangle"></i> Complete todos los ítems antes de continuar
+    </div>
+</div>

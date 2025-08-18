@@ -233,8 +233,10 @@
       </div>
       <p>Selecciona un nuevo rol para el usuario:</p>
       <select class="input-busqueda" [(ngModel)]="nuevoRolSeleccionadoId">
-        <option *ngFor="let rol of roles" [value]="rol.idRol">{{ rol.nombreRol }}</option>
+        <option [ngValue]="null" disabled>Seleccione un rol</option>
+        <option *ngFor="let rol of roles" [ngValue]="rol.idRol">{{ rol.nombreRol }}</option>
       </select>
+
       <div class="modal-footer">
         <button class="btn-outline" (click)="cerrarModalCambioRol()">Cancelar</button>
         <button class="btn-dark" (click)="confirmarCambioRol()">Cambiar Rol</button>

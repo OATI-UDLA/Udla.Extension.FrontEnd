@@ -21,7 +21,6 @@
   }">
                 {{ proyecto.proyecto.estadoProyecto }}
             </span>
-
         </div>
         <div class="subinfo">
             <span><i class="fas fa-users"></i> Convocatoria: {{ proyecto.proyecto.tituloConvocatoria }}</span>
@@ -35,22 +34,6 @@
             </ng-template>
         </div>
         <p class="descripcion">Descripción Convocatoria: {{ proyecto.proyecto.descripcion}}</p>
-        <div class="evaluadores mt-2">
-            <ng-container
-                *ngIf="evaluadoresPorProyecto[proyecto.proyecto.idProyecto] && evaluadoresPorProyecto[proyecto.proyecto.idProyecto].length > 1; else mensajeUnico">
-                <h5>Otros Evaluadores:</h5>
-                <ul>
-                    <ng-container *ngFor="let ev of evaluadoresPorProyecto[proyecto.proyecto.idProyecto]">
-                        <li *ngIf="ev !== nombreEvaluadorActual">
-                            <i class="fas fa-user me-1"></i> {{ ev }}
-                        </li>
-                    </ng-container>
-                </ul>
-            </ng-container>
-            <ng-template #mensajeUnico>
-                <p class="text-muted">Solo tú estás asignado a este proyecto como jurado.</p>
-            </ng-template>
-        </div>
         <button class="btn-derecha" (click)="irACalificar(proyecto)">
             ☆ Evaluar Proyecto
         </button>

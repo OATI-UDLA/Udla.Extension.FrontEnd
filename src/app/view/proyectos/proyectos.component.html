@@ -28,23 +28,23 @@
         <span class="badge" [ngClass]="proyecto.estado === 'Inscrito' ? 'estado-inscrito' : 'estado-evaluacion'">
           {{ proyecto.estado }}
         </span>
-        <button class="btn-archivo">📥 Archivo</button>
+        <button class="btn-archivo" (click)="descargarPDF()">📥 Archivo</button>
       </div>
     </div>
-    <p class="evaluadores">
-      <strong>Evaluadores Asignados:</strong>
-      <ng-container *ngIf="proyecto.evaluadores.length > 0; else sinEvaluadores">
-        <span class="badge-evaluador" *ngFor="let e of proyecto.evaluadores">{{ e }}</span>
-      </ng-container>
-      <ng-template #sinEvaluadores>
-        <em class="sin-evaluadores">No hay evaluadores asignados</em>
-      </ng-template>
-    </p>
     <div class="acciones">
-      <button class="btn btn-azul" (click)="abrirModal(proyecto)">Asignar Evaluadores</button>
+      <button *ngIf="tienePermiso(39)" class="btn btn-azul" [disabled]="proyecto.evaluadores.length > 0"
+        (click)="abrirModal(proyecto)"
+        [attr.title]="proyecto.evaluadores.length > 0 ? 'Este proyecto ya tiene evaluadores asignados' : null">
+        Asignar Evaluadores
+      </button>
       <button *ngIf="proyecto.estado === 'En Evaluación'" class="btn btn-verde">Ver Evaluación</button>
       <button class="btn btn-transparente" [routerLink]="['/detalle-proyecto', proyecto.idProyecto]">
         Ver Detalles
+      </button>
+      <button *ngIf="tienePermiso(40)" class="btn btn-amarillo" [disabled]="proyecto.evaluadores.length === 0"
+        (click)="abrirSelectorEdicion(proyecto)"
+        [attr.title]="proyecto.evaluadores.length === 0 ? 'No hay evaluadores asignados' : 'Habilitar edición a un jurado'">
+        Habilitar edición
       </button>
     </div>
   </div>
@@ -58,6 +58,53 @@
         <app-asignar-evaluadores [proyecto]="proyectoSeleccionado"
           (evaluadoresAsignadosConExito)="refrescarProyectos()">
         </app-asignar-evaluadores>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop modal-edicion-backdrop" *ngIf="mostrarSelectorEdicion" (click)="cerrarSelectorEdicion()"
+  (keydown.escape)="cerrarSelectorEdicion()" tabindex="0" role="dialog" aria-modal="true"
+  aria-labelledby="tituloModalEdicion">
+  <div class="modal-contenido modal-edicion" (click)="$event.stopPropagation()">
+    <div class="modal-header modal-edicion-header">
+      <div class="header-left">
+        <span class="icono">🛠️</span>
+        <div class="titulos">
+          <h5 id="tituloModalEdicion">Habilitar edición</h5>
+          <small class="subtitulo" *ngIf="proyectoParaEdicion?.titulo">
+            Proyecto: {{ proyectoParaEdicion?.titulo }}
+          </small>
+        </div>
+      </div>
+      <button class="cerrar" (click)="cerrarSelectorEdicion()" aria-label="Cerrar">
+        ✖
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="fila">
+        <label for="selectJurado" class="label-strong">Selecciona el jurado</label>
+        <div *ngIf="mostrarAlerta" class="alerta-exito">
+          {{ alertaMensaje }}
+          <span class="cerrar" (click)="mostrarAlerta=false">&times;</span>
+        </div>
+        <div class="select-group">
+          <select [(ngModel)]="juradoSeleccionado" id="selectJurado" class="select-control">
+            <option [ngValue]="null" disabled>Selecciona jurado</option>
+            <option *ngFor="let j of juradosSeleccionables" [ngValue]="j.idJurado">
+              {{ j.nombre }}
+            </option>
+          </select>
+          <span class="chevron" aria-hidden="true">▾</span>
+        </div>
+        <small class="ayuda">
+          {{ juradosSeleccionables.length }} jurado(s) asignado(s)
+        </small>
+      </div>
+      <div class="acciones-modal">
+        <button class="btn btn-verde" (click)="confirmarSeleccionJurado()" [disabled]="!juradoSeleccionado">
+          Confirmar
+        </button>
+        <button class="btn btn-transparente" (click)="cerrarSelectorEdicion()">Cancelar</button>
       </div>
     </div>
   </div>

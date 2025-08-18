@@ -150,13 +150,17 @@ export class GestionarProyectoComponent implements OnInit {
     documento: string;
   } | null = null;
   dependencias: InformacionUsuario[] = [];
+  liderCargado = false;
 
   correoCoordinador: string = '';
   telefonoCoordinador: string = '';
   fechaMinima: string = '';
   pdfSrc: SafeResourceUrl | null = null;
   objetivosEspecificos: string[] = [];
-
+  esLider: boolean = false;
+  tabEstablecidoManualmente: boolean = false;
+  modoAplazado = false;
+  idProyectoEdicion?: number;
   constructor(private menuService: MenuService,
     private convocatoriaService: ConvocatoriaService,
     private grupoService: InscripcionGrupoService,
@@ -179,15 +183,35 @@ export class GestionarProyectoComponent implements OnInit {
   ) { }
 
   ngOnInit() {
+    this.route.queryParams.subscribe(params => {
+      const tab = params['tab'];
+
+      this.permisosService.permisos$.subscribe((permisos) => {
+        this.permisosUsuario = permisos;
+        if (tab && this.tienePermisoSegunTab(tab)) {
+          this.primeraPestanaActiva = tab;
+          this.permisosCargados = true;
+          this.tabEstablecidoManualmente = true;
+        } else {
+          this.establecerPestanaInicial();
+        }
+      });
+      this.verificarSiEsLider();
+
+    });
+
     this.menuService.isSidebarReduced$.subscribe((isReduced) => {
       this.isSidebarReduced = isReduced;
     });
+
     this.cargarConvocatorias();
     this.cargarGruposAceptados();
+
     this.areaTrabajoService.obtenerAreasTrabajo().subscribe(data => this.areasTrabajo = data);
     this.cicloVidaService.obtenerCicloVida().subscribe(data => this.ciclosVida = data);
     this.poblacionCondicionService.obtenerPoblacion().subscribe(data => this.poblacionCondicion = data);
     this.poblacionGrupoService.obtenerPoblacionGrupo().subscribe(data => this.gruposPoblacionales = data);
+
     this.productoService.obtenerProducto().subscribe({
       next: (data) => {
         this.productos = data;
@@ -209,30 +233,104 @@ export class GestionarProyectoComponent implements OnInit {
         console.error('❌ Error al cargar unidades de medida', error);
       }
     });
-
-    this.permisosService.permisos$.subscribe((permisos) => {
-      this.permisosUsuario = permisos;
-      if (this.tienePermiso(18)) {
-        this.primeraPestanaActiva = 'content1';
-      } else if (this.tienePermiso(27)) {
-        this.primeraPestanaActiva = 'content2';
-      } else if (this.tienePermiso(29)) {
-        this.primeraPestanaActiva = 'content3';
-      }
-      this.permisosCargados = true;
-    });
-    this.route.queryParams.subscribe(params => {
-      const tabParam = params['tab'];
-      if (tabParam === 'proyectos') {
-        this.primeraPestanaActiva = 'content2';
-      }
-    });
     const hoy = new Date();
     const anio = hoy.getFullYear();
     const mes = ('0' + (hoy.getMonth() + 1)).slice(-2);
     const dia = ('0' + hoy.getDate()).slice(-2);
     this.fechaMinima = `${anio}-${mes}-${dia}`;
+    this.route.queryParams.subscribe(params => {
+      const tab = params['tab'];
+      const esAplazado = params['aplazado'] === '1';
+      const idProyectoQP = Number(params['idProyecto'] || 0);
+
+      if (tab && this.tienePermisoSegunTab(tab)) {
+        this.primeraPestanaActiva = tab;
+        this.permisosCargados = true;
+        this.tabEstablecidoManualmente = true;
+      } else {
+        this.establecerPestanaInicial();
+      }
+
+      if (esAplazado) {
+        this.idProyectoEdicion = idProyectoQP || this.idProyectoEdicion;
+        this.modoAplazado = true;
+
+        this.pestanasHabilitadas.infoGeneral = true;
+        this.pestanasHabilitadas.descripcion = true;
+        this.pestanasHabilitadas.cronograma = true;
+        this.pestanasHabilitadas.presupuesto = true;
+
+        this.subPestanaActiva = 'infoGeneral';
+
+        this.primeraPestanaActiva = 'content1';
+      }
+    });
   }
+  onDecisionEdicion(e: { concepto: string; idProyecto: number }) {
+    const concepto = (e.concepto || '').toUpperCase();
+    this.idProyectoEdicion = e.idProyecto;
+
+    if (concepto.includes('APLAZ')) {
+      this.modoAplazado = true;
+      this.pestanasHabilitadas.infoGeneral = true;
+      this.pestanasHabilitadas.descripcion = true;
+      this.pestanasHabilitadas.cronograma = true;
+      this.pestanasHabilitadas.presupuesto = true;
+      this.subPestanaActiva = 'infoGeneral';
+
+
+    } else {
+      this.modoAplazado = false;
+      this.pestanasHabilitadas.infoGeneral = true;
+      this.pestanasHabilitadas.descripcion = false;
+      this.pestanasHabilitadas.cronograma = false;
+      this.pestanasHabilitadas.presupuesto = false;
+      this.subPestanaActiva = 'infoGeneral';
+    }
+  }
+  get inputsDeshabilitados(): boolean {
+    return !this.modoAplazado;
+  }
+  establecerPestanaInicial() {
+    if (this.tabEstablecidoManualmente) {
+      return;
+    }
+
+    if (this.esLider || this.tienePermiso(18)) {
+      this.primeraPestanaActiva = 'content1';
+    } else if (this.tienePermiso(27)) {
+      this.primeraPestanaActiva = 'content2';
+    } else if (this.tienePermiso(29)) {
+      this.primeraPestanaActiva = 'content3';
+    }
+  }
+
+  tienePermisoSegunTab(tab: string): boolean {
+    switch (tab) {
+      case 'content1': return this.tienePermiso(18) || this.esLider;
+      case 'content2': return this.tienePermiso(27);
+      case 'content3': return this.tienePermiso(29);
+      default: return false;
+    }
+  }
+  verificarSiEsLider(): void {
+    const documento = localStorage.getItem('documento');
+    if (!documento) return;
+
+    this.grupoService.obtenerHistorialGrupo(documento).subscribe({
+      next: (grupos) => {
+        const esLiderEnAlgunGrupo = grupos.some((grupo: any) =>
+          grupo.internos?.some((i: any) => i.documento === documento && i.esLider)
+        );
+
+        this.esLider = esLiderEnAlgunGrupo;
+      },
+      error: (err) => {
+        console.error('❌ Error al verificar si es líder:', err);
+      }
+    });
+  }
+
   obtenerPermisosDesdeLogin(): Permisos[] {
     return JSON.parse(localStorage.getItem('permisos') || '[]');
   }
@@ -910,17 +1008,18 @@ export class GestionarProyectoComponent implements OnInit {
     this.pestanasHabilitadas.presupuesto = true;
     this.subPestanaActiva = 'presupuesto';
   }
-    chunkArray(array: any[], size: number): any[][] {
-      const result = [];
-      for (let i = 0; i < array.length; i += size) {
-        const chunk = array.slice(i, i + size);
-        while (chunk.length < size) {
-          chunk.push({ nombre: '', id: -1 });
-        }
-        result.push(chunk);
+
+  chunkArray(array: any[], size: number): any[][] {
+    const result = [];
+    for (let i = 0; i < array.length; i += size) {
+      const chunk = array.slice(i, i + size);
+      while (chunk.length < size) {
+        chunk.push({ nombre: '', id: -1 });
       }
-      return result;
+      result.push(chunk);
     }
+    return result;
+  }
 
 
   async cargarDependencias() {
@@ -948,6 +1047,11 @@ export class GestionarProyectoComponent implements OnInit {
   async generarPrevisualizacionPDF() {
     const logoAmazonia = await this.convertImageToBase64();
     await this.cargarDependencias();
+    const areasTrabajoPDF = this.areasTrabajo.map(a => ({ ...a, id: a.idAreaTrabajo }));
+    const ciclosVidaPDF = this.ciclosVida.map(c => ({ ...c, id: c.idCicloVida }));
+    const condicionesPDF = this.poblacionCondicion.map(p => ({ ...p, id: p.idPoblacion }));
+    const gruposPDF = this.gruposPoblacionales.map(g => ({ ...g, id: g.idGrupo }));
+
     const buildIntegrantesTable = () => {
       const body = [
         ['Nombre Completo', 'Cédula', 'Vinculación', 'Semestre']
@@ -967,52 +1071,148 @@ export class GestionarProyectoComponent implements OnInit {
 
     const buildProductosTable = () => {
       const body = [
-        ['Nombre', 'Cantidad', 'Unidad', 'Valor Unitario', 'Total']
+        [
+          { text: 'Detalle', bold: true },
+          { text: 'Cantidad', bold: true },
+          { text: 'Unidad', bold: true },
+          { text: 'Valor Unitario', bold: true },
+          { text: 'Valor Total', bold: true }
+        ]
       ];
+
+      let totalGeneral = 0;
+
       this.productosSeleccionados.forEach(p => {
         const unidad = this.unidadesMedida.find(u => u.id === p.idUnidadMedida)?.display || '';
+        const total = p.cantidad * p.valorUnitario;
+        totalGeneral += total;
+
         body.push([
           p.nombre,
           p.cantidad,
           unidad,
-          `$${p.valorUnitario}`,
-          `$${p.cantidad * p.valorUnitario}`
+          `$${p.valorUnitario.toLocaleString()}`,
+          `$${total.toLocaleString()}`
         ]);
       });
+
+      body.push([
+        { text: 'TOTAL', bold: true, alignment: 'right', colSpan: 4 } as any, '', '', '',
+        { text: `$${totalGeneral.toLocaleString()}`, bold: true }
+      ]);
       return body;
     };
-    function construirChecklist(lista: any[], seleccionados: number[]): string {
-      return lista
-        .map(item => `${seleccionados.includes(item.id) ? '✓' : '☐'} ${item.nombre}`)
-        .join('\n');
-    }
     const buildFuentesTable = () => {
-      const body = [['Entidad o Dependencia', 'Valor']];
+      const body = [
+        [
+          { text: 'Entidad o Dependencia', bold: true },
+          { text: 'Valor', bold: true, alignment: 'right' }
+        ]
+      ];
+
       this.fuentes.forEach(f => {
-        body.push([f.entidad, `$${f.valor}`]);
+        body.push([
+          { text: f.entidad, bold: false },
+          { text: `$${Number(f.valor).toLocaleString()}`, alignment: 'right', bold: false }
+        ]);
       });
+
+      const total = this.fuentes.reduce((sum, f) => sum + Number(f.valor), 0);
+
+      body.push([
+        { text: 'TOTAL', bold: true },
+        { text: `$${total.toLocaleString()}`, bold: true, alignment: 'right' }
+      ]);
+
       return body;
     };
+    function limpiarCeldasVacias(doc: any): any {
+      const limpiar = (obj: any): any => {
+        if (Array.isArray(obj)) {
+          return obj.map(limpiar);
+        } else if (typeof obj === 'object' && obj !== null) {
+          if (Object.keys(obj).length === 0) {
+            return { text: '' };
+          }
+          const nuevo: any = {};
+          for (const key in obj) {
+            nuevo[key] = limpiar(obj[key]);
+          }
+          return nuevo;
+        } else {
+          return obj;
+        }
+      };
+
+      return limpiar(doc);
+    }
+
     const buildCronogramaTable = () => {
-      const body = [['Objetivo', 'Meta', 'Actividad', ...Array.from({ length: 16 }, (_, i) => `S${i + 1}`)]];
+      const header1 = [
+        { text: 'CONCEPTO', colSpan: 3, alignment: 'center', bold: true, fillColor: '#f2f2f2', border: [true, true, true, true] }, {}, {},
+        { text: 'PERIODO 1', colSpan: 4, alignment: 'center', bold: true, fillColor: '#d9d9d9', border: [true, true, true, true] }, {}, {}, {},
+        { text: 'PERIODO 2', colSpan: 4, alignment: 'center', bold: true, fillColor: '#d9d9d9', border: [true, true, true, true] }, {}, {}, {},
+        { text: 'PERIODO 3', colSpan: 4, alignment: 'center', bold: true, fillColor: '#d9d9d9', border: [true, true, true, true] }, {}, {}, {},
+        { text: 'PERIODO 4', colSpan: 4, alignment: 'center', bold: true, fillColor: '#d9d9d9', border: [true, true, true, true] }, {}, {}, {}
+      ];
+
+      const header2 = [
+        {}, {}, {},
+        ...Array(16).fill({ text: '', border: [true, true, true, true] })
+      ];
+
+      const body: any[] = [
+        [
+          {
+            text: '3. CRONOGRAMA DE ACTIVIDADES',
+            colSpan: 19,
+            alignment: 'center',
+            bold: true,
+            fontSize: 9,
+            margin: [0, 4, 0, 2],
+            border: [true, true, true, true],
+            fillColor: '#ffffff'
+          },
+          ...Array(18).fill({})
+        ],
+        header1
+      ];
+      body.push([
+        { text: `Objetivo general: ${this.cronograma.objetivoGeneral || ''}`, fontSize: 7, colSpan: 3, bold: true, margin: [2, 2, 0, 2], border: [true, true, true, true] }, {}, {},
+        ...Array(16).fill({ text: '', border: [true, true, true, true] })
+      ]);
+
       this.cronograma.objetivosEspecificos.forEach((obj, i) => {
+        body.push([
+          { text: `Objetivo específico ${i + 1}: ${obj.descripcion || ''}`, colSpan: 3, fontSize: 7, margin: [3, 2, 0, 2], border: [true, true, true, true] }, {}, {},
+          ...Array(16).fill({ text: '', border: [true, true, true, true] })
+        ]);
+
         obj.metas.forEach((meta, j) => {
+          body.push([
+            { text: `Meta ${j + 1}: ${meta.descripcion || ''}`, colSpan: 3, margin: [6, 2, 0, 2], fontSize: 7, border: [true, true, true, true] }, {}, {},
+            ...Array(16).fill({ text: '', border: [true, true, true, true] })
+          ]);
+
           meta.actividades.forEach((act, k) => {
             const fila = [
-              i === 0 && j === 0 && k === 0 ? obj.descripcion : '',
-              j === 0 && k === 0 ? meta.descripcion : '',
-              act.descripcion,
-              ...act.semanas.map((s, i) => s ? '✔️' : '')
+              { text: '', border: [true, true, false, true] },
+              { text: '', border: [false, true, false, true] },
+              { text: `Actividad ${k + 1}: ${act.descripcion || ''}`, fontSize: 7, margin: [8, 2, 0, 2], border: [false, true, true, true] },
+              ...act.semanas.map((s: boolean) => ({
+                text: s ? 'X' : '',
+                alignment: 'center',
+                border: [true, true, true, true]
+              }))
             ];
             body.push(fila);
           });
         });
       });
+
       return body;
     };
-
     const fechaPresentacion = new Date().toLocaleDateString('es-CO');
-
     const docDefinition = {
       content: [
         {
@@ -1253,7 +1453,6 @@ export class GestionarProyectoComponent implements OnInit {
           }
         },
         '\n',
-
         {
           table: {
             widths: ['100%'],
@@ -1287,20 +1486,26 @@ export class GestionarProyectoComponent implements OnInit {
                     `2.3 Objetivos\n` +
                     `   2.3.1 general:\n      ${this.cronograma.objetivoGeneral ?? 'N/D'}\n\n` +
                     `   2.3.2 específicos:\n${this.cronograma.objetivosEspecificos?.length > 0
-                      ? this.cronograma.objetivosEspecificos
-                        .map((o, i) => `      ${i + 1}. ${o.descripcion}`)
-                        .join('\n')
+                      ? this.cronograma.objetivosEspecificos.map((o, i) => `      ${i + 1}. ${o.descripcion}`).join('\n')
                       : '      No definidos'
                     }`,
                   border: [true, true, true, true],
-                  margin: [5, 5, 5, 5]
+                  margin: [3, 3, 3, 3]
                 }
               ],
               [
                 {
                   text: `2.5 Población Dirigida:\n${this.poblacionDirigida ?? 'N/D'}`,
                   border: [true, true, true, true],
-                  margin: [5, 5, 5, 5]
+                  margin: [3, 3, 3, 3]
+                }
+              ],
+              [
+                {
+                  text: '2.5 Indicadores de cobertura:',
+                  bold: true,
+                  border: [true, true, true, true],
+                  margin: [3, 3, 3, 3]
                 }
               ]
             ]
@@ -1310,73 +1515,166 @@ export class GestionarProyectoComponent implements OnInit {
             vLineWidth: () => 0.8
           }
         },
-        '\n',
         {
           table: {
-            widths: ['50%', '50%'],
+            widths: ['*', 20, '*', 20],
             body: [
               [
-                { text: '2.5 Indicadores de cobertura:', colSpan: 2, bold: true, fillColor: '#e6e6e6', margin: [5, 3, 0, 3] }, {}
+                { text: 'Áreas de trabajo (Seleccione con una X)', colSpan: 4, bold: true, border: [true, true, true, true], margin: [5, 4, 0, 4] }, {}, {}, {}
               ],
-              [
-                { text: 'Áreas de trabajo', colSpan: 2, bold: true, fillColor: '#f2f2f2', margin: [5, 3, 0, 3] }, {}
-              ],
-              ...this.chunkArray(this.areasTrabajo, 2).map(par => {
+              ...this.chunkArray(areasTrabajoPDF, 2).map(par => {
                 if (par.length === 1) par.push({ nombre: '', id: -1 });
-                return par.map(area => ({
-                  text: area.nombre,
-                  margin: [5, 3, 5, 3],
-                  fillColor: this.areasSeleccionadas.includes(area.id) ? '#cce5ff' : null,
-                  border: [true, true, true, true]
-                }));
+                return [
+                  { text: par[0].nombre, border: [true, true, true, true], margin: [3, 2, 3, 2] },
+                  {
+                    text: this.areasSeleccionadas.includes(par[0].id) ? 'X' : '',
+                    alignment: 'center',
+                    border: [true, true, true, true],
+                    margin: [0, 6, 0, 6]
+                  },
+                  { text: par[1].nombre, border: [true, true, true, true], margin: [3, 2, 3, 2] },
+                  {
+                    text: this.areasSeleccionadas.includes(par[1].id) ? 'X' : '',
+                    alignment: 'center',
+                    border: [true, true, true, true],
+                    margin: [0, 6, 0, 6]
+                  }
+                ];
               })
-
             ]
           },
           layout: {
-            hLineWidth: () => 0.8,
-            vLineWidth: () => 0.8
+            hLineWidth: () => 0.5,
+            vLineWidth: () => 0.5
           }
         },
         {
           table: {
-            widths: ['50%', '50%'],
+            widths: ['*', 20, '*', 20],
             body: [
               [
-                { text: 'Población por ciclo vital (Seleccione con una X)', colSpan: 2, bold: true, fillColor: '#f2f2f2', margin: [5, 3, 0, 3] }, {}
+                { text: 'Población por ciclo vital (Seleccione con una X)', colSpan: 4, bold: true, border: [true, true, true, true], margin: [5, 4, 0, 4] }, {}, {}, {}
               ],
-              ...this.chunkArray(this.ciclosVida, 2).map(par => [
-                ...par.map(ciclo => ({
-                  text: ciclo.nombre,
-                  margin: [5, 3, 5, 3],
-                  fillColor: this.ciclosSeleccionados.includes(ciclo.id) ? '#cce5ff' : null,
+              ...this.chunkArray(ciclosVidaPDF, 2).map(par => {
+                if (par.length === 1) par.push({ nombre: '', id: -1 });
+                return [
+                  { text: par[0].nombre, border: [true, true, true, true], margin: [3, 2, 3, 2] },
+                  {
+                    text: this.ciclosSeleccionados.includes(par[0].id) ? 'X' : '',
+                    alignment: 'center',
+                    border: [true, true, true, true],
+                    margin: [0, 6, 0, 6]
+                  },
+                  { text: par[1].nombre, border: [true, true, true, true], margin: [3, 2, 3, 2] },
+                  {
+                    text: this.ciclosSeleccionados.includes(par[1].id) ? 'X' : '',
+                    alignment: 'center',
+                    border: [true, true, true, true],
+                    margin: [0, 6, 0, 6]
+                  }
+                ];
+              })
+            ]
+          },
+          layout: {
+            hLineWidth: () => 0.5,
+            vLineWidth: () => 0.5
+          }
+        },
+        {
+          table: {
+            widths: ['*', 20, '*', 20],
+            body: [
+              [
+                { text: 'Población por condición (Seleccione con una X)', colSpan: 4, bold: true, border: [true, true, true, true], margin: [5, 4, 0, 4] }, {}, {}, {}
+              ],
+              ...this.chunkArray(condicionesPDF, 2).map(par => {
+                if (par.length === 1) par.push({ nombre: '', id: -1 });
+                return [
+                  { text: par[0].nombre, border: [true, true, true, true], margin: [3, 2, 3, 2] },
+                  {
+                    text: this.condicionesSeleccionadas.includes(par[0].id) ? 'X' : '',
+                    alignment: 'center',
+                    border: [true, true, true, true],
+                    margin: [0, 6, 0, 6]
+                  },
+                  { text: par[1].nombre, border: [true, true, true, true], margin: [3, 2, 3, 2] },
+                  {
+                    text: this.condicionesSeleccionadas.includes(par[1].id) ? 'X' : '',
+                    alignment: 'center',
+                    border: [true, true, true, true],
+                    margin: [0, 6, 0, 6]
+                  }
+                ];
+              })
+            ]
+          },
+          layout: {
+            hLineWidth: () => 0.5,
+            vLineWidth: () => 0.5
+          }
+        },
+        {
+          table: {
+            widths: ['*', 20, '*', 20],
+            body: [
+              [
+                { text: 'Grupos poblacionales (Seleccione con una X)', colSpan: 4, bold: true, border: [true, true, true, true], margin: [5, 4, 0, 4] }, {}, {}, {}
+              ],
+              ...this.chunkArray(gruposPDF, 2).map(par => {
+                if (par.length === 1) par.push({ nombre: '', id: -1 });
+                return [
+                  { text: par[0].nombre, border: [true, true, true, true], margin: [3, 2, 3, 2] },
+                  {
+                    text: this.gruposSeleccionados.includes(par[0].id) ? 'X' : '',
+                    alignment: 'center',
+                    border: [true, true, true, true],
+                    margin: [0, 6, 0, 6]
+                  },
+                  { text: par[1].nombre, border: [true, true, true, true], margin: [3, 2, 3, 2] },
+                  {
+                    text: this.gruposSeleccionados.includes(par[1].id) ? 'X' : '',
+                    alignment: 'center',
+                    border: [true, true, true, true],
+                    margin: [0, 6, 0, 6]
+                  }
+                ];
+              })
+            ]
+          },
+          layout: {
+            hLineWidth: () => 0.5,
+            vLineWidth: () => 0.5
+          }
+        },
+        {
+          table: {
+            widths: ['*'],
+            body: [
+              [
+                {
+                  text: `2.6 Metodología:\n${this.metodologia || ''}`,
+                  bold: false,
+                  margin: [3, 6, 3, 2],
                   border: [true, true, true, true]
-                }))
-              ])
-            ]
-          },
-          layout: 'lightHorizontalLines'
-        },
-        {
-          table: {
-            widths: ['*', '*'],
-            body: [
+                }
+              ],
               [
                 {
-                  text: '3.3 Condiciones Poblacionales:',
-                  colSpan: 2,
-                  bold: true,
-                  fillColor: '#e6e6e6',
-                  margin: [5, 5, 5, 5]
-                }, {}
+                  text: `2.7 Componente Innovador:\n${this.componenteInnovador || ''}`,
+                  bold: false,
+                  margin: [3, 6, 3, 2],
+                  border: [true, true, true, true]
+                }
               ],
-              ...this.chunkArray(this.poblacionCondicion, 2).map(par => [
-                ...par.map(cond => ({
-                  text: (this.condicionesSeleccionadas.includes(cond.id) ? '☑ ' : '☐ ') + cond.nombre,
-                  border: [true, true, true, true],
-                  margin: [5, 4, 5, 4]
-                }))
-              ])
+              [
+                {
+                  text: `2.8 Resultados esperados:\n${this.resultadoAcciones || ''}`,
+                  bold: false,
+                  margin: [3, 6, 3, 2],
+                  border: [true, true, true, true]
+                }
+              ]
             ]
           },
           layout: {
@@ -1385,37 +1683,13 @@ export class GestionarProyectoComponent implements OnInit {
           }
         },
         {
-          table: {
-            widths: ['*', '*'],
-            body: [
-              [
-                {
-                  text: '3.4 Grupos Poblacionales:',
-                  colSpan: 2,
-                  bold: true,
-                  fillColor: '#e6e6e6',
-                  margin: [5, 5, 5, 5]
-                }, {}
-              ],
-              ...this.chunkArray(this.gruposPoblacionales, 2).map(par => [
-                ...par.map(grupo => ({
-                  text: (this.gruposSeleccionados.includes(grupo.id) ? '☑ ' : '☐ ') + grupo.nombre,
-                  border: [true, true, true, true],
-                  margin: [5, 4, 5, 4]
-                }))
-              ])
-            ]
-          },
-          layout: {
-            hLineWidth: () => 0.8,
-            vLineWidth: () => 0.8
-          }
+          text: ' ',
+          margin: [0, 10]
         },
-        { text: '3. CRONOGRAMA', style: 'section' },
         {
           table: {
-            headerRows: 1,
-            widths: ['*', '*', '*', ...Array(16).fill('auto')],
+            headerRows: 2,
+            widths: [15, 15, 100, ...Array(16).fill(13)],
             body: buildCronogramaTable()
           },
           layout: {
@@ -1423,35 +1697,75 @@ export class GestionarProyectoComponent implements OnInit {
             vLineWidth: () => 1,
             hLineColor: () => 'black',
             vLineColor: () => 'black',
-            paddingTop: () => 5,
-            paddingBottom: () => 5,
-            paddingLeft: () => 5,
-            paddingRight: () => 5
+            paddingTop: () => 4,
+            paddingBottom: () => 4,
+            paddingLeft: () => 4,
+            paddingRight: () => 4
           }
         },
-        { text: `Metodología:\n${this.metodologia}` },
-        { text: `Componente Innovador:\n${this.componenteInnovador}` },
-        { text: `Resultados Esperados:\n${this.resultadoAcciones}` },
-        { text: '4. PRESUPUESTO', style: 'section' },
         {
           table: {
-            widths: ['*', 'auto', '*', '*', '*'],
+            widths: ['*'],
+            body: [
+              [
+                {
+                  text: '4. PRESUPUESTO',
+                  bold: true,
+                  alignment: 'center',
+                  border: [true, true, true, true],
+                  margin: [0, 4, 0, 4]
+                }
+              ]
+            ]
+          },
+        },
+        {
+          table: {
+            widths: ['*'],
+            body: [
+              [
+                {
+                  text: '4.1 Costo del programa, proyecto o actividad.',
+                  bold: true,
+                  border: [true, true, true, true],
+                  margin: [3, 4, 0, 4]
+                }
+              ]
+            ]
+          },
+        },
+        {
+          table: {
+            widths: ['*', 50, '*', '*', '*'],
             body: buildProductosTable()
           },
           layout: {
-            hLineWidth: () => 1,
-            vLineWidth: () => 1,
+            hLineWidth: () => 0.8,
+            vLineWidth: () => 0.8,
             hLineColor: () => 'black',
             vLineColor: () => 'black',
-            paddingTop: () => 5,
-            paddingBottom: () => 5,
-            paddingLeft: () => 5,
-            paddingRight: () => 5
+            paddingTop: () => 4,
+            paddingBottom: () => 4,
+            paddingLeft: () => 4,
+            paddingRight: () => 4
           }
         },
-        '\n',
-
-        { text: '5. FUENTES DE FINANCIAMIENTO', style: 'section' },
+        {
+          table: {
+            widths: ['*'],
+            body: [
+              [
+                {
+                  text: '5. FUENTES DE FINANCIAMIENTO',
+                  bold: true,
+                  alignment: 'center',
+                  border: [true, true, true, true],
+                  margin: [0, 4, 0, 4]
+                }
+              ]
+            ]
+          },
+        },
         {
           table: {
             widths: ['*', '*'],
@@ -1484,9 +1798,10 @@ export class GestionarProyectoComponent implements OnInit {
         fontSize: 10
       }
     };
-    const pdfDocGenerator = pdfMake.createPdf(docDefinition);
+    const docLimpio = limpiarCeldasVacias(docDefinition);
+    const pdfDoc = pdfMake.createPdf(docLimpio);
 
-    pdfDocGenerator.getBlob((blob: Blob) => {
+    docLimpio.getBlob((blob: Blob) => {
       const url = URL.createObjectURL(blob);
       this.pdfSrc = this.sanitizer.bypassSecurityTrustResourceUrl(url);
       this.mostrarPrevisualizacion = true;

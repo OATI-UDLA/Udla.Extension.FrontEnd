@@ -20,7 +20,6 @@
                 </div>
             </div>
         </div>
-
         <div class="panel panel-asignados">
             <h3>👤 Evaluadores Asignados <span class="contador-asignados">{{ evaluadoresAsignados.length }}</span>
             </h3>
@@ -28,12 +27,14 @@
             <div *ngIf="evaluadoresAsignados.length === 0" class="vacio">
                 <p>No hay evaluadores asignados</p>
             </div>
-
             <ul *ngIf="evaluadoresAsignados.length > 0">
-                <li *ngFor="let e of evaluadoresAsignados">{{ e.nombreCompleto }}</li>
+                <li *ngFor="let e of evaluadoresAsignados" class="evaluador-item">
+                    {{ e.nombreCompleto }}
+                    <button *ngIf="!proyecto?.tieneLideres" class="btn-eliminar"
+                        (click)="eliminarEvaluador(e.pege_id)">❌</button>
+                </li>
             </ul>
-
-            <button class="btn-guardar" [disabled]="evaluadoresAsignados.length === 0" (click)="guardar()">✅ Guardar
+           <button class="btn-guardar" [disabled]="evaluadoresAsignados.length === 0" (click)="guardar()">✅ Guardar
                 Asignación</button>
             <button class="btn-cancelar" (click)="cancelar()">Cancelar</button>
 
