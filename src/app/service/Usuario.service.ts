@@ -25,7 +25,6 @@ export class UsuarioService {
   }
 
   InformacionUsuario(documento: string): Observable<InformacionUsuario[]> {
-    
     return this.http.get<InformacionUsuario[]>(`${this.apiURLBusqeuda}/ConsultarInformacion?documento=${documento}`, {
       withCredentials: true,
     });

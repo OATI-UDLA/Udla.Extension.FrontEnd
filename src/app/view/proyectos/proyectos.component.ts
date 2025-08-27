@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { ProyectoService } from 'src/app/service/Proyecto.service';
 import { DetalleProyectosUsuario, ProyectoUsuario, ParticipanteInterno, SeguimientoProyecto, ParticipanteExterno } from 'src/app/model/ProyectoUsuario.model';
 import { Router } from '@angular/router';
@@ -20,6 +20,10 @@ import { Permisos } from 'src/app/model/Permisos.model';
   styleUrls: ['./proyectos.component.css']
 })
 export class ProyectosComponent implements OnInit {
+  @Input() modoExtra = false;
+  @Output() juradoExtraAsignado = new EventEmitter<void>();
+  mostrarModalJuradoExtra = false;
+
   mostrarSelectorEdicion = false;
   proyectoSeleccionPermiso: any | null = null;
   alertaMensaje: string | null = null;
@@ -27,15 +31,17 @@ export class ProyectosComponent implements OnInit {
   juradosProyecto: [] = [];
   juradoSeleccionadoDoc = '';
   hastaEdicion = '';
-
   cargandoPermiso = false;
   cargandoRevocar = false;
+  modoEdicionActual = false;
   proyectosOriginal: {
     idProyecto: number;
     titulo: string;
     grupo: string;
     lider: string;
     fecha: string;
+    fechaInicio: string | Date;
+    fechaFin: string | Date;
     descripcion: string;
     estado: string;
     evaluadores: string[];
@@ -57,6 +63,7 @@ export class ProyectosComponent implements OnInit {
   semestres: { [documento: string]: number } = {};
   detalle!: DetalleProyectosUsuario;
   permisosCargados = false;
+
   juradosSeleccionables: {
     idJurado: number;
     idEvaluacion: number;
@@ -74,6 +81,7 @@ export class ProyectosComponent implements OnInit {
     objetivoGeneral: '',
     objetivosEspecificos: []
   };
+
   permisosUsuario: Permisos[] = [];
 
   cronogramaDto!: CronogramaPresupuestoDTo;
@@ -101,6 +109,7 @@ export class ProyectosComponent implements OnInit {
       next: (respuesta: DetalleProyectosUsuario) => {
         this.participantesInternos = respuesta.participantesInternos;
         this.proyectos = respuesta.proyectos.map((p: ProyectoUsuario) => {
+          console.log(this.proyecto)
           const grupo = this.participantesInternos.find(i => i.idProyecto === p.idProyecto)?.tituloGrupo ?? '';
           const lider = this.participantesInternos.find(i => i.idProyecto === p.idProyecto && i.esLider);
           const nombreLider = lider?.nombreCompleto ?? 'Sin líder asignado';
@@ -113,6 +122,8 @@ export class ProyectosComponent implements OnInit {
             grupo: grupo,
             lider: nombreLider,
             fecha: new Date(p.fechaInicio).toLocaleDateString(),
+            fechaInicio: p.fechaInicio,
+            fechaFin: p.fechaFin,
             descripcion: p.justificacion,
             estado: seguimiento?.estado ?? 'Sin Estado',
             evaluadores: []
@@ -138,8 +149,34 @@ export class ProyectosComponent implements OnInit {
       this.permisosUsuario = permisos;
       this.permisosCargados = true;
     });
+  }
+  abrirModalJuradoExtra(proyecto: any) {
+    this.proyectoSeleccionado = proyecto;
+    this.mostrarModalJuradoExtra = true;
+  }
 
+  cerrarModalJuradoExtra() {
+    this.mostrarModalJuradoExtra = false;
+  }
+  private dateOnly(v: any): Date | null {
+    if (!v) return null;
+    const d = new Date(v);
+    if (isNaN(d.getTime())) return null;
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  }
+  private get today(): Date {
+    const n = new Date();
+    return new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  }
+  estaFueraDeVentana(p: any): boolean {
+    const fin = this.dateOnly(p?.fechaFin);
+    if (!fin) return false;
+    return this.today > fin;
+  }
 
+  onJuradoExtraAsignado() {
+    this.refrescarProyectos();
+    this.cerrarModalJuradoExtra();
   }
   abrirSelectorEdicion(proyecto: any) {
     this.proyectoParaEdicion = proyecto;
@@ -226,15 +263,16 @@ export class ProyectosComponent implements OnInit {
     );
   }
 
-  abrirModal(proyecto: any): void {
+  abrirModal(proyecto: any, modoEdicion: boolean = false): void {
     this.proyectoSeleccionado = proyecto;
-    this.proyecto = proyecto;
+    this.modoEdicionActual = modoEdicion;
     this.mostrarModal = true;
   }
 
-  cerrarModal() {
+  cerrarModal(): void {
     this.mostrarModal = false;
     this.proyectoSeleccionado = null;
+    this.modoEdicionActual = false;
   }
   refrescarProyectos() {
     const documento = localStorage.getItem('documento');
@@ -269,6 +307,8 @@ export class ProyectosComponent implements OnInit {
               grupo: grupo,
               lider: nombreLider,
               fecha: new Date(p.fechaInicio).toLocaleDateString(),
+              fechaInicio: p.fechaInicio,
+              fechaFin: p.fechaFin,
               descripcion: p.justificacion,
               estado: seguimiento?.estado ?? 'Sin Estado',
               evaluadores: evaluadores

@@ -33,4 +33,9 @@ export class InscripcionGrupoService {
   editarGrupo(idGrupo: number, grupo: InscripcionGrupo): Observable<any> {
     return this.http.put(`${this.baseUrl}/EditarInscripcionGrupo?idGrupo=${idGrupo}`, grupo);
   }
+  asignarLiderConArchivo(data: FormData): Observable<any> {
+    return this.http.post(`${this.baseUrl}/asignar-lider-con-archivo`, data);
+  }
+
+
 }

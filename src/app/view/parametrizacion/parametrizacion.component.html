@@ -1,1 +1,97 @@
-<p>parametrizacion works!</p>
+<div class="contenedor-cards">
+    <div class="card-config">
+        <h2>Configuración de Rangos</h2>
+        <p>Define los puntajes mínimos y máximos para cada estado de evaluación</p>
+
+        <div class="card aprobado">
+            <h3><i class="fas fa-check-circle"></i> Proyectos Aprobados</h3>
+            <div class="inputs">
+                <div class="input-group">
+                    <label>Puntaje Mínimo</label>
+                    <input type="number" min="0" max="100" [(ngModel)]="aprobadoMin" (ngModelChange)="onRangeChange()"
+                        [disabled]="!isEditable">
+                </div>
+                <div class="input-group">
+                    <label>Puntaje Máximo</label>
+                    <input type="number" min="0" max="100" [(ngModel)]="aprobadoMax" (ngModelChange)="onRangeChange()"
+                        [disabled]="!isEditable">
+                </div>
+            </div>
+        </div>
+
+        <div class="card aplazado">
+            <h3><i class="fas fa-exclamation-circle"></i> Proyectos Aplazados</h3>
+            <div class="inputs">
+                <div class="input-group">
+                    <label>Puntaje Mínimo</label>
+                    <input type="number" min="0" max="100" [(ngModel)]="aplazadoMin" (ngModelChange)="onRangeChange()"
+                        [disabled]="!isEditable">
+                </div>
+                <div class="input-group">
+                    <label>Puntaje Máximo</label>
+                    <input type="number" min="0" max="100" [(ngModel)]="aplazadoMax" (ngModelChange)="onRangeChange()"
+                        [disabled]="!isEditable">
+                </div>
+            </div>
+        </div>
+
+        <div class="card rechazado">
+            <h3><i class="fas fa-times-circle"></i> Proyectos Rechazados</h3>
+            <div class="inputs">
+                <div class="input-group">
+                    <label>Puntaje Mínimo</label>
+                    <input type="number" min="0" max="100" [(ngModel)]="rechazadoMin" (ngModelChange)="onRangeChange()"
+                        [disabled]="!isEditable">
+                </div>
+                <div class="input-group">
+                    <label>Puntaje Máximo</label>
+                    <input type="number" min="0" max="100" [(ngModel)]="rechazadoMax" (ngModelChange)="onRangeChange()"
+                        [disabled]="!isEditable">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card-resumen">
+        <div class="resumen-card">
+            <div *ngIf="alerta" class="alerta" [ngClass]="alerta.tipo">
+                <div class="alert-icon">
+                    <i *ngIf="alerta.tipo === 'success'" class="fas fa-check-circle"></i>
+                    <i *ngIf="alerta.tipo === 'error'" class="fas fa-exclamation-circle"></i>
+                </div>
+                <div class="alert-message">
+                    {{ alerta.mensaje }}
+                </div>
+                <button class="close-btn" (click)="cerrarAlerta()">×</button>
+            </div>
+
+            <h4>Resumen de la Configuración</h4>
+            <ul class="resumen-list">
+                <li>
+                    Los proyectos con puntaje entre
+                    <strong>{{ aprobadoMin }}</strong> y <strong>{{ aprobadoMax }}</strong>
+                    serán <span class="estado aprobado">APROBADOS</span>.
+                </li>
+                <li>
+                    Los proyectos con puntaje entre
+                    <strong>{{ aplazadoMin }}</strong> y <strong>{{ aplazadoMax }}</strong>
+                    serán <span class="estado aplazado">APLAZADOS</span>.
+                </li>
+                <li>
+                    Los proyectos con puntaje entre
+                    <strong>{{ rechazadoMin }}</strong> y <strong>{{ rechazadoMax }}</strong>
+                    serán <span class="estado rechazado">RECHAZADOS</span>.
+                </li>
+            </ul>
+            <div *ngIf="errorMsg" class="resumen-error">{{ errorMsg }}</div>
+        </div>
+        <button class="btno-guardar" (click)="guardarParametrizacion()" *ngIf="isEditable && !showEditButtons">Guardar
+            Parametrización</button>
+        <button class="btno-editar" (click)="editarParametrizacion()" *ngIf="!isEditable">Editar
+            Parametrización</button>
+        <button class="btno-guardar-mod" (click)="actualizarParametrizacion()"
+            *ngIf="isEditable && showEditButtons">Guardar Modificación</button>
+        <button class="btno-cancelar" (click)="cancelarEdicion()" *ngIf="showEditButtons">Cancelar</button>
+    </div>
+
+</div>

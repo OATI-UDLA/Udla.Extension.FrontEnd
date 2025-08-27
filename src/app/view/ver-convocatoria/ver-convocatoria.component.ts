@@ -19,12 +19,9 @@ export class VerConvocatoriaComponent implements OnInit {
   convocatoria?: ConvocatoriaCompleta;
   activeTab: string = 'general';
   permisosUsuario: Permisos[] = [];
-
-
   constructor(private menuService: MenuService, private router: Router,
     private convocatoriaService: ConvocatoriaService,
     private permisosService: PermisosService,
-
 
   ) { }
 

@@ -10,14 +10,30 @@
         </tr>
       </thead>
       <tbody>
-        <tr *ngFor="let item of seguimiento">
+        <tr *ngFor="let item of pagedSeguimiento">
           <td>{{ item.estado }}</td>
-          <td>{{ item.fecha | date: 'dd/MM/yyyy' }}</td>
+          <td>{{ item.fecha | date:'dd/MM/yyyy' }}</td>
           <td>{{ item.observacion }}</td>
         </tr>
       </tbody>
     </table>
+    <div class="paginacion" *ngIf="totalItems > pageSize">
+      <button (click)="goToPage(1)" [disabled]="currentPage===1">«</button>
+      <button (click)="prevPage()" [disabled]="currentPage===1">Anterior</button>
+
+      <span>Página {{currentPage}} de {{totalPages}}</span>
+
+      <button (click)="nextPage()" [disabled]="currentPage===totalPages">Siguiente</button>
+      <button (click)="goToPage(totalPages)" [disabled]="currentPage===totalPages">»</button>
+
+      <select [(ngModel)]="pageSize" (change)="refreshPage()">
+        <option [ngValue]="5">5</option>
+        <option [ngValue]="10">10</option>
+        <option [ngValue]="20">20</option>
+      </select>
+    </div>
   </div>
+
   <div class="jurados-selector">
     <label for="juradoSelect">Selecciona un jurado:</label>
     <small class="total-jurados">Total: {{ jurados.length || 0 }} jurados</small>
@@ -45,7 +61,10 @@
         {{ selectedJurado?.fechaEvaluacion ? (selectedJurado.fechaEvaluacion | date: 'dd/MM/yyyy') : 'Falta Fecha' }}
       </span>
     </p>
-    <div *ngIf="(selectedJurado?.conceptoFinal || '').toUpperCase().includes('APLAZ')">
+    <div *ngIf="tienePermiso(28)
+         && isLiderActual
+         && (selectedJurado?.conceptoFinal || '').toUpperCase().includes('APLAZ')
+         && ultimoEstado !== 'PROYECTO MODIFICADO'">
       <button (click)="editarProyecto()" class="editar-btn">Editar Proyecto</button>
     </div>
   </div>
@@ -64,7 +83,7 @@
         <p><strong>Observación General:</strong> {{ selectedJurado.observacionGeneral || 'No disponible' }}</p>
       </div>
       <div class="card right-card">
-        <h3 style="font-size: 11px;">Detalle de Calificación: {{ selectedJurado.nombreCompleto }}</h3>
+        <h3 style="font-size: 11px;">Detalle de Calificación</h3>
         <table>
           <thead>
             <tr>

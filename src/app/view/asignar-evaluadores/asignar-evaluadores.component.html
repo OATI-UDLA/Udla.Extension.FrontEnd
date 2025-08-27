@@ -34,8 +34,8 @@
                         (click)="eliminarEvaluador(e.pege_id)">❌</button>
                 </li>
             </ul>
-           <button class="btn-guardar" [disabled]="evaluadoresAsignados.length === 0" (click)="guardar()">✅ Guardar
-                Asignación</button>
+            <button class="btn-guardar" [disabled]="evaluadoresAsignados.length === 0" (click)="guardar()"> {{ modoExtra
+                ? 'Asignar jurado extra' :'✅ Guardar Asignación'}}</button>
             <button class="btn-cancelar" (click)="cancelar()">Cancelar</button>
 
         </div>

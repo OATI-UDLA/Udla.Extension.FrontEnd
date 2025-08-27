@@ -141,7 +141,6 @@ export class InscripcionesGruposComponent implements OnInit {
   seleccionarProyecto(grupo: GrupoInscrito) {
     this.grupoSeleccionado = grupo;
     this.grupoSeleccionadoId = grupo.idGrupo;
-    console.log(grupo)
     this.liderSeleccionado = grupo.internos.find(i => i.esLider === true) || null;
 
     this.grupoService.obtenerObjetivosGrupo(grupo.idGrupo.toString()).subscribe({
@@ -169,22 +168,17 @@ export class InscripcionesGruposComponent implements OnInit {
         }
       });
     }
-    console.log("casi llego a documetos unicos")
     const documentosUnicos = new Set<string>();
 
     this.grupos.forEach(grupo => {
       grupo.internos.forEach(interno => {
         documentosUnicos.add(interno.documento.toString());
-        console.log(interno.documento)
       });
     });
 
     documentosUnicos.forEach(doc => {
-      console.log(documentosUnicos)
-
       this.infoCoordinadorService.obtenerSemestre(doc).subscribe({
         next: (semestres) => {
-          console.log(semestres)
           const semestre = semestres[0];
           if (semestre?.documento) {
             this.semestresPorDocumento[String(semestre.documento)] = semestre.estp_semestreactual;
@@ -344,6 +338,10 @@ export class InscripcionesGruposComponent implements OnInit {
 
   ocultar() {
     this.mostrar = false;
+  }
+  limpiarCampos() {
+    this.asuntoCorreo = '';
+    this.mensajePredeterminado = '';
   }
 
 }

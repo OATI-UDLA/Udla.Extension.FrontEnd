@@ -115,7 +115,7 @@ export class MenuComponent implements OnInit {
   ) { }
   login() {
     const credentials: LoginRequest = {
-      correo: 'f.verastegui@udla.edu.co',
+      correo: 'elio.sanchez@udla.edu.co',
       contraseña: '12334554'
     };
 
@@ -327,27 +327,21 @@ export class MenuComponent implements OnInit {
       this.fechaFinEditada = this.convocatoriaSeleccionada.fechaFin.split('T')[0];
     }
   }
-  guardarCambios(): void {
-    if (!this.convocatoriaSeleccionada || !this.fechaInicioEditada || !this.fechaFinEditada) return;
 
-    const formData = new FormData();
-    formData.append('idConvocatoria', this.convocatoriaSeleccionada.idConvocatoria.toString());
-    formData.append('fechaInicio', this.fechaInicioEditada);
-    formData.append('fechaFin', this.fechaFinEditada);
-    if (this.archivoJustificacion) {
-      formData.append('anexo', this.archivoJustificacion);
-    }
-  }
   cargarSolicitudesCambioLider() {
-    this.solicitudCambioLiderService.obtenerSolicitudes().subscribe({
-      next: (data) => {
-        this.solicitudesCambioLider = data;
-      },
-      error: (err) => {
-        console.error('Error al obtener solicitudes de cambio de líder', err);
-      }
+    const documento = (localStorage.getItem('documento') || '').trim();
+    if (!documento) {
+      console.error('No hay documento en localStorage');
+      this.solicitudesCambioLider = [];
+      return;
+    }
+
+    this.solicitudCambioLiderService.obtenerSolicitudes(documento).subscribe({
+      next: (data) => this.solicitudesCambioLider = data,
+      error: (err) => console.error('Error al obtener solicitudes de cambio de líder', err)
     });
   }
+
   abrirModalConfiguracion(modalRef: TemplateRef<any>) {
     this.opcion = 'aplazar';
     this.cargarSolicitudesCambioLider();
@@ -377,13 +371,20 @@ export class MenuComponent implements OnInit {
     this.mostrarVisorDocumento = false;
   }
   aceptarSolicitud(solicitud: any) {
+    const documentoSesion = (localStorage.getItem('documento') || '').trim();
+    if (!documentoSesion) {
+      this.mostrarAlerta('No se encontró el documento del usuario en sesión.', 'danger');
+      return;
+    }
+
     const comando = {
       idSolicitud: solicitud.idSolicitud,
-      accion: 'Aceptar'
+      accion: 'Aceptar',
+      documentoSesion
     };
     this.solicitudCambioLiderService.procesarSolicitudCambioLider(comando).subscribe({
       next: (res) => {
-        this.mostrarAlerta(res.mensaje, 'success');
+        this.mostrarAlerta(res?.mensaje ?? 'Solicitud procesada', 'success');
         this.cargarSolicitudesCambioLider();
       },
       error: (err) => {
@@ -393,19 +394,25 @@ export class MenuComponent implements OnInit {
     });
   }
   rechazarSolicitud(solicitud: any) {
+    const documentoSesion = (localStorage.getItem('documento') || '').trim();
+    if (!documentoSesion) {
+      this.mostrarAlerta('No se encontró el documento del usuario en sesión.', 'danger');
+      return;
+    }
     const comando = {
       idSolicitud: solicitud.idSolicitud,
-      accion: 'Rechazar'
+      accion: 'Rechazar',
+      documentoSesion
     };
 
     this.solicitudCambioLiderService.procesarSolicitudCambioLider(comando).subscribe({
       next: (res) => {
-        this.mostrarAlerta(res.mensaje, 'danger');
+        this.mostrarAlerta(res?.mensaje ?? 'Solicitud procesada', 'success');
         this.cargarSolicitudesCambioLider();
       },
       error: (err) => {
         console.error('Error al rechazar la solicitud:', err);
-        alert(err.error?.mensaje || 'Error al procesar la solicitud');
+        this.mostrarAlerta('Error al procesar la solicitud', 'danger');
       }
     });
   }

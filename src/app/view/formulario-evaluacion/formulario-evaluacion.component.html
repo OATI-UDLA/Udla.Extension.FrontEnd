@@ -10,6 +10,9 @@
         'puntos-validos': porcentaje >= 50 }">
                 {{ puntajeTotal }}/{{ puntajeMaximoTotal }} puntos
             </div>
+            <div class="estado">
+                Estado: <strong>{{ estadoEvaluacion }}</strong>
+            </div>
         </div>
     </div>
     <div *ngFor="let item of items; let i = index" class="item-card" [ngClass]="{ 'item-evaluado': puntajes[i] > 0 }">
@@ -29,15 +32,16 @@
         <div class="pregunta-row">
             <p class="pregunta-text">{{ item.pregunta }}</p>
             <div class="puntaje-inline">
-                <input type="number" [min]="item.puntajeMin || 0" [max]="item.puntajeMax || 10" [ngModel]="puntajes[i]"
-                    (ngModelChange)="onPuntajeChange(i, $event)" [disabled]="!puedeEditar"
-                    class="input-numero-inline" />
+                <input type="number" (ngModelChange)="emitirProgreso()" [min]="item.puntajeMin || 0"
+                    [max]="item.puntajeMax || 10" [ngModel]="puntajes[i]" (ngModelChange)="onPuntajeChange(i, $event)"
+                    [disabled]="!puedeEditar || loadingPermisos || formBloqueado " class="input-numero-inline" />
                 <span class="max-puntos-inline">Máx: {{ item.puntajeMax || 10 }} pts</span>
             </div>
         </div>
         <div class="observaciones">
-            <label>Observaciones (opcional):</label>
-            <textarea [ngModel]="observaciones[i]" [disabled]="!puedeEditar"
+            <label>Observaciones</label>
+            <textarea (ngModelChange)="emitirProgreso()" [ngModel]="observaciones[i]"
+                [disabled]="!puedeEditar || loadingPermisos ||formBloqueado"
                 (ngModelChange)="onObservacionChange(i, $event)" rows="3"
                 placeholder="Agrega comentarios..."></textarea>
         </div>

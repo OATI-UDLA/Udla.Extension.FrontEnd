@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { InformacionUsuario } from 'src/app/model/InformacionUsuario.model';
 import { ProyectoCompleto } from 'src/app/model/ProyectoCompleto.model';
@@ -61,6 +61,7 @@ export class DetalleProyectoComponent implements OnInit {
   referencias: string[] = [];
   archivos: AnexoArchivo[] = [];
   tieneEvaluadores: boolean = false;
+  @Output() conceptoFinalChange = new EventEmitter<string>();
 
   anexosTexto: string = '';
   constructor(
@@ -78,7 +79,8 @@ export class DetalleProyectoComponent implements OnInit {
     private poblacionGrupoService: PoblacionGrupoService,
     private productoService: ProductoService,
     private UnidadMedidaService: UnidadMedidaService,
-    private Evaluadores: EvaluadoresService
+    private Evaluadores: EvaluadoresService,
+    private cdr: ChangeDetectorRef
 
   ) { }
   ngOnInit(): void {
@@ -113,6 +115,30 @@ export class DetalleProyectoComponent implements OnInit {
             console.error('❌ Error al obtener indicadores:', err);
           }
         });
+        this.Evaluadores.obtenerCalificacionProyecto(this.proyecto?.idProyecto ?? 0).subscribe({
+          next: (evaluaciones) => {
+            const resumen = Array.isArray(evaluaciones.resumenPorJurado)
+              ? evaluaciones.resumenPorJurado
+              : Object.values(evaluaciones.resumenPorJurado || {});
+
+            const algunaAprobada = resumen.some((e: any) =>
+              (e.conceptoFinal ?? '').toUpperCase() === 'APROBADO'
+            );
+            this.conceptoValido = algunaAprobada;
+
+            if (algunaAprobada) {
+              setTimeout(() => {
+                this.tabActivo = 'general';
+                this.cdr.detectChanges();
+              });
+            }
+          },
+          error: (err) => {
+            console.error('Error al obtener calificaciones del proyecto:', err);
+          }
+        });
+
+
         this.proyectoService.obtenerCronogramaProyecto(this.proyecto.idProyecto).subscribe({
           next: (data) => {
             this.cronogramaDto = data;
@@ -208,6 +234,7 @@ export class DetalleProyectoComponent implements OnInit {
   }
   guardarConcepto(concepto: string) {
     this.conceptoValido = (concepto === 'APROBADO');
+    this.conceptoFinalChange.emit(concepto);
   }
   volverLista(): void {
     this.router.navigate(['/gestionar-proyecto'], {

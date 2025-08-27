@@ -5,6 +5,7 @@ import { ProyectoCompleto } from '../model/ProyectoCompleto.model';
 import { environment } from 'src/environment/environment.development';
 import { DetalleProyectosUsuario } from '../model/ProyectoUsuario.model';
 import { CronogramaPresupuestoDTo } from '../model/Cronograma.model';
+import { ActualizarProyectoCompleto } from '../model/ActualizarProyecto.model';
 
 @Injectable({
   providedIn: 'root'
@@ -12,7 +13,6 @@ import { CronogramaPresupuestoDTo } from '../model/Cronograma.model';
 export class ProyectoService {
 
   private apiUrl = `${environment.apiUrl}/Proyectos`;
-
   constructor(private http: HttpClient) { }
 
   crearProyecto(proyecto: ProyectoCompleto): Observable<any> {
@@ -30,5 +30,9 @@ export class ProyectoService {
   obtenerCronogramaProyecto(idProyecto: number): Observable<CronogramaPresupuestoDTo> {
     const url = `${this.apiUrl}/obtenerCronogramaProyecto/${idProyecto}`;
     return this.http.get<CronogramaPresupuestoDTo>(url);
+  }
+  actualizarProyecto(actualizarProyecto: ActualizarProyectoCompleto): Observable<any> {
+    const url = `${this.apiUrl}/actualizarProyecto`;
+    return this.http.post<any>(url, actualizarProyecto);
   }
 }

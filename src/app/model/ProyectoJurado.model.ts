@@ -45,6 +45,6 @@ export interface ParticipanteExterno {
 
 export interface ProyectoJuradoCompleto {
   proyecto: ProyectoJurado;
-  participantesInternos: ParticipanteInterno[];
+  participantesInternos: ParticipanteInterno[]; 
   participantesExternos: ParticipanteExterno[];
 }

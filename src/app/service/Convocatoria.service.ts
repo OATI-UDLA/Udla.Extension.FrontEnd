@@ -12,13 +12,13 @@ export class ConvocatoriaService {
   convocatoriaSeleccionada?: ConvocatoriaCompleta;
   private apiUrl = `${environment.apiUrl}/Convocatoria`;
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) { }
 
   crearConvocatoria(convocatoria: Convocatoria): Observable<any> {
     console.log('Objeto convocatoria a enviar:', convocatoria);
     return this.http.post<any>(`${this.apiUrl}/CrearConvocatoria`, convocatoria);
   }
-  
+
   obtenerConvocatorias(): Observable<ConvocatoriaCompleta[]> {
     return this.http.get<ConvocatoriaCompleta[]>(`${this.apiUrl}/ObtenerConvocatoria`);
   }
@@ -38,4 +38,20 @@ export class ConvocatoriaService {
   actualizarEstado(id: number, estado: number): Observable<any> {
     return this.http.put(`${this.apiUrl}/estado/${id}`, { NuevoEstado: estado });
   }
+
+  aplazarConvocatoria(data: {
+    idConvocatoria: number;
+    nuevaFechaInicio?: string;  
+    nuevaFechaFin: string;      
+    archivo: File;
+  }) {
+    const form = new FormData();
+    form.append('IdConvocatoria', String(data.idConvocatoria));
+    if (data.nuevaFechaInicio) form.append('NuevaFechaInicio', data.nuevaFechaInicio);
+    form.append('NuevaFechaFin', data.nuevaFechaFin);
+    form.append('Archivo', data.archivo);
+
+    return this.http.post<any>(`${this.apiUrl}/Aplazar`, form);
+  }
+
 }

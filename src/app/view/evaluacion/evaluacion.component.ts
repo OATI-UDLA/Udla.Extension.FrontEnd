@@ -33,6 +33,7 @@ export class EvaluacionComponent implements OnInit {
           this.evaluadoresService.obtenerEvaluadoresPorProyecto(pj.proyecto.idProyecto).subscribe({
             next: (evaluadores) => {
               this.evaluadoresPorProyecto[pj.proyecto.idProyecto] = evaluadores.map((e: any) => e.nombreCompleto);
+              
             },
             error: err => console.error(`Error al obtener evaluadores del proyecto ${pj.proyecto.idProyecto}`, err)
           });

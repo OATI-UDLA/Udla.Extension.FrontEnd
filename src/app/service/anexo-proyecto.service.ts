@@ -15,7 +15,6 @@ export class AnexoProyectoService {
         return this.http.post(this.apiUrl, formData);
     }
     obtenerAnexos(idProyecto: string): Observable<ObtenerAnexoProyecto> {
-        console.log(`Obteniendo anexos para el proyecto: ${idProyecto}`);
         const url = `${this.apiUrl}/anexos/${idProyecto}`;
         return this.http.get<ObtenerAnexoProyecto>(url);
     }

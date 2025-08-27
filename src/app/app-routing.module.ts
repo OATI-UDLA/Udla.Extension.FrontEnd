@@ -20,6 +20,7 @@ import { AsignarEvaluadoresComponent } from './view/asignar-evaluadores/asignar-
 import { DetalleProyectoComponent } from './view/detalle-proyecto/detalle-proyecto.component';
 import { EvaluacionComponent } from './view/evaluacion/evaluacion.component';
 import { CalificacionComponent } from './view/calificacion/calificacion.component';
+import { FormularioEvaluacionComponent } from './view/formulario-evaluacion/formulario-evaluacion.component';
 
 const routes: Routes = [
   { path: '', redirectTo: '/principal', pathMatch: 'full' },
@@ -43,6 +44,7 @@ const routes: Routes = [
   { path: 'detalle-proyecto/:id', component: DetalleProyectoComponent },
   { path: 'evaluacion', component: EvaluacionComponent },
   { path: 'calificacion/:id', component: CalificacionComponent },
+  { path: 'formulario-evaluacion/:id', component: FormularioEvaluacionComponent },
   { path: '**', component: NotFoundComponent }
 
 ];

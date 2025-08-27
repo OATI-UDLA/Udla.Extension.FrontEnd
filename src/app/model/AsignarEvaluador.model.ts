@@ -5,3 +5,15 @@ export interface AsignarEvaluador {
   NombreCompleto: string;
   IdTipoJurado: number;
 }
+
+export interface JuradoEdicion {
+  pegeId: number;
+  documento: string;
+  nombreCompleto: string;
+  idTipoJurado: number; 
+}
+
+export interface EditarJuradosPayload {
+  idProyecto: number;
+  jurados: JuradoEdicion[]; 
+}

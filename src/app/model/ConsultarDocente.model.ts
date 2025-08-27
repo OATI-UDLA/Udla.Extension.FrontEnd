@@ -1,4 +1,5 @@
 export interface ConsultarDocente {
+  idJurado: number
   pege_id: number;
   documento: string;
   nombreCompleto: string;

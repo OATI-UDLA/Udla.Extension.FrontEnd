@@ -34,10 +34,8 @@
                 [attr.title]="!tieneEvaluadores ? 'Este proyecto aún no tiene evaluadores asignados. No puede acceder a esta sección.' : null">
                 <i class="fas fa-clipboard-check"></i> Calificación
             </li>
-
             <li [class.activo]="tabActivo === 'resultados'" [class.disabled]="!conceptoValido"
-                (click)="conceptoValido && (tabActivo = 'resultados')"
-                [attr.title]="!conceptoValido ? 'Su proyecto tiene estado óptimo No puede acceder a esta sección.' : null">
+                (click)="conceptoValido && (tabActivo = 'resultados')">
                 <i class="fas fa-chart-bar"></i> Resultados
             </li>
         </ul>
@@ -322,7 +320,8 @@
         </div>
 
         <div *ngIf="tabActivo === 'resultados' && conceptoValido" class="tab-content">
-            <app-resultado-proyecto></app-resultado-proyecto>
+            <app-resultado-proyecto *ngIf="proyecto" [idProyecto]="proyecto.idProyecto">
+            </app-resultado-proyecto>
         </div>
     </div>
 </div>

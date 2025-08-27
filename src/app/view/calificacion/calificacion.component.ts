@@ -5,14 +5,22 @@ import { ProyectoJuradoCompleto } from 'src/app/model/ProyectoJurado.model';
 import { EvaluadoresService } from 'src/app/service/Evaluador.service';
 import { MenuService } from 'src/app/service/menu.service';
 import { UsuarioService } from 'src/app/service/Usuario.service';
-import { forkJoin } from 'rxjs';
+import { forkJoin, Subscription } from 'rxjs';
 import { EstadoEvaluacion, ProgresoEvaluacionService } from 'src/app/service/progreso-evaluacion.service';
-import { EvaluacionCacheService } from 'src/app/service/EvaluacionCache.service';
 import { Router } from '@angular/router';
 import { FormularioEvaluacionComponent } from '../formulario-evaluacion/formulario-evaluacion.component';
 import { IndicadoresProyecto } from 'src/app/model/IndicadoresProyecto.model';
 import { ProyectoService } from 'src/app/service/Proyecto.service';
 import { CronogramaDTo, CronogramaPresupuestoDTo } from 'src/app/model/Cronograma.model';
+import { EvaluacionSesionService } from 'src/app/service/EstadoSesionEvaluacion.service';
+import { ResultadoProyectoService } from 'src/app/service/resultado-proyecto.service';
+import { ResultadoProyecto } from 'src/app/model/ResultadoProyecto.model';
+import { PdfExtensionService } from 'src/app/service/pdf-extension.service';
+import { InfoCoordinadorService } from 'src/app/service/InfoCoordinador.service';
+import { AreaTrabajoService } from 'src/app/service/AreaTrabajo.service';
+import { CicloVidaService } from 'src/app/service/CicloVida.service';
+import { PoblacionCondicionService } from 'src/app/service/PoblacionCondicion.service';
+import { PoblacionGrupoService } from 'src/app/service/PoblacionGrupo.service';
 
 @Component({
   selector: 'app-calificacion',
@@ -23,8 +31,11 @@ export class CalificacionComponent implements OnInit, OnDestroy {
   @ViewChild(FormularioEvaluacionComponent)
   formularioEvaluacionComponent!: FormularioEvaluacionComponent;
   trackIndex(index: number, _item: any) { return index; }
-  puedeEditar: boolean = false;
-
+  conceptoActual?: string;
+  @Input() formBloqueado: boolean = false;
+  public puedeEditar: boolean = false;
+  public primeraVez: boolean = false;
+  miResumen?: any;
   isSidebarReduced: boolean = false;
   tabSeleccionado: string = 'info';
   proyecto!: ProyectoJuradoCompleto;
@@ -32,10 +43,13 @@ export class CalificacionComponent implements OnInit, OnDestroy {
   totalItems: number = 5;
   informacionParticipantes: InformacionUsuario[] = [];
   estado!: EstadoEvaluacion;
+  semestres: { [documento: string]: number } = {};
+
   proyectoIndicadores!: IndicadoresProyecto;
   cargandoIndicadores = false;
   errorIndicadores = '';
   totalPresupuesto: number = 0;
+  generandoPdf = false;
 
   cronogramaDto?: CronogramaPresupuestoDTo;
   cronogramaEstructurado?: {
@@ -53,8 +67,34 @@ export class CalificacionComponent implements OnInit, OnDestroy {
       }>;
     }>;
   };
+  idJurado: number = 0;
+  sesionEvaluacionTemporal: {
+    puntajes: number[],
+    observaciones: string[],
+    observacionGeneral: string
+  } | null = null;
+
+  Math = Math;
   semanasOcupadas: Set<number> = new Set();
   cronograma: any = { objetivoGeneral: '', objetivosEspecificos: [] };
+  progresoSub!: Subscription;
+
+
+  resultadoProyecto: ResultadoProyecto | null = null;
+  rutasResultado: string[] = [];
+  cargandoResultado = false;
+  errorResultado = '';
+
+  areasTrabajo: any[] = [];
+  ciclosVida: any[] = [];
+  poblacionCondicion: any[] = [];
+  gruposPoblacionales: any[] = [];
+
+  areasSeleccionadas: number[] = [];
+  ciclosVidaSeleccionado: number[] = [];
+  poblacionCondicionSeleccionado: number[] = [];
+  gruposPoblacionalesSeleccionado: number[] = [];
+  mostrarModalDescarga = false;
 
   constructor(
     private menuService: MenuService,
@@ -62,29 +102,58 @@ export class CalificacionComponent implements OnInit, OnDestroy {
     private EvaluadoresService: EvaluadoresService,
     private usuarioService: UsuarioService,
     private progresoService: ProgresoEvaluacionService,
-    private evaluacionCache: EvaluacionCacheService,
     private proyectoService: ProyectoService,
-    private route: ActivatedRoute
+    public sesionEval: EvaluacionSesionService,
+    private route: ActivatedRoute,
+    private resultadoSrv: ResultadoProyectoService,
+    private pdfSvc: PdfExtensionService,
+    private infoService: InfoCoordinadorService,
+    private areaTrabajoService: AreaTrabajoService,
+    private cicloVidaService: CicloVidaService,
+    private poblacionCondicionService: PoblacionCondicionService,
+    private poblacionGrupoService: PoblacionGrupoService,
   ) { }
   ngOnInit() {
+    this.progresoSub = this.progresoService.estado$.subscribe(e => {
+      this.estado = e;
+    });
+
     this.menuService.isSidebarReduced$.subscribe((isReduced) => {
       this.isSidebarReduced = isReduced;
-
     });
     this.progresoService.estado$.subscribe(data => {
       this.estado = data;
     });
-    const proyectoObtenido = this.EvaluadoresService.getProyecto();
-    this.proyecto = proyectoObtenido;
+    const pj = this.EvaluadoresService.getProyecto();
+    this.proyecto = pj;
     const id = this.proyecto?.proyecto?.idProyecto;
     if (id) {
-      this.cargarCronograma(id);
-      this.cargarProgresoDesdeBackend();
+      this.cargarResultado(id);
     }
+    this.progresoService.reset();
+
+    this.cargarCronograma(id);
+    this.cargarProgresoDesdeBackend();
     const documentosInternos = this.proyecto.participantesInternos?.map(p => p.documentoIdentidad) || [];
     const solicitudesInternos = documentosInternos.map(doc =>
       this.usuarioService.InformacionUsuario(doc)
     );
+    this.areaTrabajoService.obtenerAreasTrabajo()
+      .subscribe(data => this.areasTrabajo = data || []);
+
+    this.cicloVidaService.obtenerCicloVida()
+      .subscribe(data => {
+        this.ciclosVida = (data || []).map((c: any) => ({
+          ...c,
+          idCicloVida: c.idCicloVida ?? c.idCicloVital
+        }));
+      });
+
+    this.poblacionCondicionService.obtenerPoblacion()
+      .subscribe(data => this.poblacionCondicion = data || []);
+
+    this.poblacionGrupoService.obtenerPoblacionGrupo()
+      .subscribe(data => this.gruposPoblacionales = data || []);
 
     forkJoin(solicitudesInternos).subscribe(
       (respuestas) => {
@@ -119,18 +188,254 @@ export class CalificacionComponent implements OnInit, OnDestroy {
           estatus: 'Externo'
         })) || [];
         this.informacionParticipantes = [...internos, ...externos];
+        this.proyecto.participantesInternos.forEach((i) => {
+          this.infoService.obtenerSemestre(i.documentoIdentidad).subscribe({
+            next: (semestres) => {
+              if (semestres.length > 0) {
+                const valor = Number(semestres[0].estp_semestreactual);
+                this.semestres[i.documentoIdentidad] = !valor ? 0 : valor;
+              } else {
+                this.semestres[i.documentoIdentidad] = 0;
+              }
+            },
+            error: () => {
+              this.semestres[i.documentoIdentidad] = 0;
+            }
+          });
+
+        });
+
       },
       (error) => {
         console.error('Error al cargar información de participantes', error);
       }
+
     );
+
     this.cargarIndicadores();
     this.route.queryParams.subscribe(params => {
       this.tabSeleccionado = params['tab'] || 'info';
     });
+    this.recalcularPuedeEditar();
   }
-  private normalizar(s: string): string {
-    return (s || '').replace(/\s+/g, ' ').trim().toLowerCase();
+  ngOnDestroy(): void {
+    this.progresoService.actualizarEstado({
+      puntajeTotal: 0,
+      puntajeMaximo: 0,
+      porcentaje: 0,
+      completados: 0,
+      totalItems: 0
+    });
+    this.progresoSub.unsubscribe();
+
+  }
+  abrirModalDescarga() { this.mostrarModalDescarga = true; }
+  cerrarModal() { this.mostrarModalDescarga = false; }
+
+  elegirModoDescarga(incluirResultados: boolean) {
+    this.mostrarModalDescarga = false;
+    this.descargarPDF(incluirResultados);
+  }
+  guardarSesionTemporal(datos: any) {
+    this.sesionEvaluacionTemporal = {
+      puntajes: datos.puntajes,
+      observaciones: datos.observaciones,
+      observacionGeneral: datos.observacionGeneral
+    };
+  }
+  async descargarPDF(incluirResultados: boolean = false): Promise<void> {
+    if (!this.proyecto?.proyecto) {
+      alert('No hay proyecto cargado.');
+      return;
+    }
+
+    this.generandoPdf = true;
+
+    try {
+      const lider = (this.proyecto?.participantesInternos || []).find(p => p.esLider);
+
+      const buildDatos = (correo = 'N/D', telefono = 'N/D') => {
+        const proyectoBase: any = this.proyecto.proyecto || {};
+
+        const integrantes = (this.informacionParticipantes || []).map(p => ({
+          documentoIdentidad: p.documento,
+          nombreCompleto: `${p.nombres ?? ''} ${p.apellidos ?? ''}`.trim(),
+          tipoVinculacion: p.tipoVinculacion || 'N/A'
+        }));
+
+        const depProgSet = new Map<string, { dependencia: string; programa: string }>();
+        for (const p of (this.informacionParticipantes || [])) {
+          const dep = p.dependencia ?? 'N/D';
+          const prog = p.programa ?? 'N/D';
+          const key = `${dep}|${prog}`;
+          if (!depProgSet.has(key)) depProgSet.set(key, { dependencia: dep, programa: prog });
+        }
+        const dependencias = Array.from(depProgSet.values());
+
+        const ind: any = this.proyectoIndicadores || {};
+
+        const areasTrabajo = this.areasTrabajo || [];
+        const ciclosVida = this.ciclosVida || [];
+        const poblacionCondicion = this.poblacionCondicion || [];
+        const gruposPoblacionales = this.gruposPoblacionales || [];
+
+        const areasSeleccionadas = (this.areasSeleccionadas || []).map(n => Number(n));
+        const ciclosVidaSeleccionado = (this.ciclosVidaSeleccionado || []).map(n => Number(n));
+        const poblacionCondicionSeleccionado = (this.poblacionCondicionSeleccionado || []).map(n => Number(n));
+        const gruposPoblacionalesSeleccionado = (this.gruposPoblacionalesSeleccionado || []).map(n => Number(n));
+
+
+        const cronograma = this.cronograma || { objetivoGeneral: '', objetivosEspecificos: [] };
+
+        const cronogramaDto = this.cronogramaDto || {
+          presupuestoProductos: [],
+          fuentesFinanciacion: []
+        };
+
+        const referencias: string[] = [];
+        const anexosTexto = '';
+        const archivos = (this.rutasResultado || []).map(n => ({ nombre: n }));
+
+        const lider = this.proyecto?.participantesInternos?.find((p: any) => p.esLider);
+
+        const grupoActual = {
+          titulo: (
+            lider?.tituloGrupo ??
+            'N/D'
+          )
+        };
+        const coordinadorActual = {
+          nombreCompleto: lider?.nombreCompleto ?? 'N/D',
+          documento: lider?.documentoIdentidad ?? 'N/D'
+        };
+        const meses = this.mesesEntre(proyectoBase?.fechaInicio, proyectoBase?.fechaFin);
+
+        return {
+          grupoActual,
+          coordinadorActual,
+          correoCoordinador: correo,
+          telefonoCoordinador: telefono,
+
+          proyecto: {
+            ...proyectoBase,
+            fechaPresentacion: proyectoBase?.fechaPresentacion ?? proyectoBase?.fechaCreacion ?? null,
+            nombreProyecto: proyectoBase?.nombreProyecto ?? proyectoBase?.titulo ?? 'Proyecto sin título',
+            objetivoGeneral: proyectoBase?.objetivoGeneral ?? '',
+            duracionMeses: meses
+          },
+
+          integrantes,
+          semestres: this.semestres,
+          dependencias,
+
+          areasTrabajo,
+          areasSeleccionadas,
+          ciclosVida,
+          ciclosVidaSeleccionado,
+          poblacionCondicion,
+          poblacionCondicionSeleccionado,
+          gruposPoblacionales,
+          gruposPoblacionalesSeleccionado,
+
+          cronograma,
+          cronogramaDto,
+          resultadoProyecto: incluirResultados ? this.resultadoProyecto : null,
+
+          referencias,
+          anexosTexto,
+          archivos
+        };
+      };
+      if (lider?.documentoIdentidad) {
+        this.usuarioService.InformacionUsuario(lider.documentoIdentidad).subscribe({
+          next: (info) => {
+            const i = Array.isArray(info) && info.length ? info[0] : null;
+            const correo = (i as any)?.correo ?? (i as any)?.peng_emailinstitucional ?? 'N/D';
+            const telefono = (i as any)?.telefono ?? (i as any)?.pege_Telefono ?? 'N/D';
+            const datos = buildDatos(correo, telefono);
+            this.pdfSvc.generarPDFDesdeDatos(datos, true, { incluirResultados });
+
+            this.generandoPdf = false;
+          },
+          error: () => {
+            const datos = buildDatos();
+            this.pdfSvc.generarPDFDesdeDatos(datos, true, { incluirResultados }); 
+            this.generandoPdf = false;
+          }
+        });
+      } else {
+        const datos = buildDatos();
+        this.pdfSvc.generarPDFDesdeDatos(datos, true, { incluirResultados });
+        this.generandoPdf = false;
+      }
+    } catch (e) {
+      console.error('Error generando PDF:', e);
+      alert('Ocurrió un error al generar el PDF.');
+      this.generandoPdf = false;
+    }
+  }
+
+  private mesesEntre(fi: string | Date | null | undefined, ff: string | Date | null | undefined): number | null {
+    if (!fi || !ff) return null;
+    const a = new Date(fi);
+    const b = new Date(ff);
+    if (isNaN(a.getTime()) || isNaN(b.getTime())) return null;
+
+    let meses = (b.getFullYear() - a.getFullYear()) * 12 + (b.getMonth() - a.getMonth());
+    if (b.getDate() < a.getDate()) meses -= 1;
+    if (meses < 0) meses = 0;
+    return meses;
+  }
+
+  private cargarResultado(idProyecto: number): void {
+    this.cargandoResultado = true;
+    this.errorResultado = '';
+
+    this.resultadoSrv.obtenerResultado(idProyecto).subscribe({
+      next: (res) => {
+        console.log(res)
+        this.resultadoProyecto = this.tieneContenidoResultado(res) ? res : null;
+        this.cargandoResultado = false;
+
+        if (this.resultadoProyecto) {
+          this.resultadoSrv.obtenerRutasArchivos(idProyecto).subscribe({
+            next: rutas => this.rutasResultado = rutas || [],
+            error: () => this.rutasResultado = []
+          });
+        } else {
+          this.rutasResultado = [];
+        }
+      },
+      error: (err) => {
+        if (err?.status === 404) {
+          this.resultadoProyecto = null;
+          this.rutasResultado = [];
+        } else {
+          this.errorResultado = 'No fue posible cargar los resultados.';
+        }
+        this.cargandoResultado = false;
+      }
+    });
+  }
+  private tieneContenidoResultado(r: ResultadoProyecto | null | undefined): boolean {
+    if (!r) return false;
+    const hasText = (s: any) => typeof s === 'string' && s.trim().length > 0;
+
+    return (
+      hasText(r.descripcionAcciones) ||
+      hasText(r.enumeracionResultados) ||
+      hasText(r.gradoImpacto) ||
+      hasText(r.aportePerspectiva) ||
+      hasText(r.actoresRelevantes) ||
+      hasText(r.conclusiones)
+    );
+  }
+  get hayResultado(): boolean {
+    return this.tieneContenidoResultado(this.resultadoProyecto);
+  }
+
+  getUrlDescarga(nombreArchivo: string): string {
+    return this.resultadoSrv.obtenerUrlDescarga(nombreArchivo);
   }
   private cargarProgresoDesdeBackend(): void {
     const idProyecto = this.proyecto?.proyecto?.idProyecto;
@@ -139,65 +444,113 @@ export class CalificacionComponent implements OnInit, OnDestroy {
 
     this.EvaluadoresService.obtenerCalificacionProyecto(idProyecto).subscribe({
       next: (data) => {
-        const toArray = (x: any) => Array.isArray(x) ? x : (x && typeof x === 'object' ? Object.values(x) : []);
+        const jurados: any[] = Array.isArray(data?.resumenPorJurado) ? data.resumenPorJurado : [];
+        const detalle: any[] = Array.isArray(data?.detalleItems) ? data.detalleItems : [];
 
-        const jurados = toArray(data?.resumenPorJurado);
-        const detalleAll = toArray(data?.detalleItems);
-        const miResumen = jurados.find((j: any) =>
-          (j.documentoIdentidad ?? j.documento) === documento
+        const miResumen = jurados.find(j => (j.documentoIdentidad ?? j.documento) === documento);
+        this.miResumen = miResumen;
+        const idJurado = miResumen?.idJurado ?? null;
+        this.idJurado = idJurado;
+
+        const detalleMio = idJurado != null
+          ? detalle.filter(d => Number(d.idJurado ?? d.fk_IdJurado) === Number(idJurado))
+          : [];
+        const esPrimeraVez = (
+          miResumen?.puedeEditar === false &&
+          (miResumen?.ponderado == null || miResumen?.ponderado === 0)
         );
+        const estadoUI = this.proyecto?.proyecto?.estadoProyecto ?? '';
+        const esModificado = this.norm(estadoUI) === 'PROYECTO MODIFICADO';
+        const conceptoTxt = this.norm(miResumen?.conceptoFinal ?? '');
+        const autoPorModificado = esModificado
+          && conceptoTxt.includes('APLAZ')
+          && !conceptoTxt.includes('APROB');
+        const puedeEditarFinal = esPrimeraVez || !!miResumen?.puedeEditar || autoPorModificado;
+        this.sesionEval.set({
+          idProyecto,
+          idJurado,
+          primeraVez: esPrimeraVez,
+          puedeEditar: puedeEditarFinal
+
+        });
+        this.puedeEditar = puedeEditarFinal;
+        this.formBloqueado = !puedeEditarFinal;
+
+        this.recalcularPuedeEditar();
         this.EvaluadoresService.ObtenerItemsEvaluacion(idProyecto).subscribe({
           next: (items) => {
             const totalItems = (items || []).length;
+            const norm = (s: string) => (s || '').toLowerCase().replace(/\s+/g, ' ').trim();
             const idxPorTitulo = new Map<string, number>();
-            (items || []).forEach((it: any, i: number) =>
-              idxPorTitulo.set(this.normalizar(it.titulo), i)
-            );
+            (items || []).forEach((it: any, i: number) => idxPorTitulo.set(norm(it.titulo), i));
 
-            const misDetalles = detalleAll.filter((d: any) =>
-              (d.documentoIdentidad ?? d.documento) === documento
-            );
             let completados = 0;
             let puntajeTotal = 0;
-            let puntajeMaximo = (items || []).reduce((acc: number, it: any) => acc + (it.puntajeMax || 0), 0);
-            const obsPorIdx: string[] = new Array(totalItems).fill('');
-            const ptsPorIdx: number[] = new Array(totalItems).fill(0);
-            for (const d of misDetalles) {
-              const idx = idxPorTitulo.get(this.normalizar(d.titulo));
+            const puntajeMaximo = (items || []).reduce((acc: number, it: any) => acc + (it.puntajeMax || 0), 0);
+
+            for (const d of detalleMio) {
+              const idx = idxPorTitulo.get(norm(d.titulo));
               if (idx !== undefined) {
-                const valor = Number(d.valorItem ?? 0);
-                const obs = (d.observacion ?? '').toString().trim();
                 const it = items[idx];
                 const min = it.puntajeMin ?? 0;
                 const max = it.puntajeMax ?? 10;
+                const val = Number(d.valorItem ?? 0);
+                const obs = (d.observacion ?? '').toString().trim();
 
-                ptsPorIdx[idx] = valor;
-                obsPorIdx[idx] = obs;
-
-                if (valor >= min && valor <= max && obs.length > 0) {
-                  completados++;
-                }
-                puntajeTotal += valor;
+                if (val >= min && val <= max && obs.length > 0) completados++;
+                puntajeTotal += val;
               }
             }
+            const todos = totalItems > 0 && completados === totalItems;
+
             this.progresoService.actualizarEstado({
               puntajeTotal,
               puntajeMaximo,
-              porcentaje: puntajeMaximo ? Math.round((puntajeTotal / puntajeMaximo) * 100) : 0,
+              porcentaje: todos ? 100 : (puntajeMaximo ? Math.round((puntajeTotal / puntajeMaximo) * 100) : 0),
               completados,
               totalItems
             });
+
+            console.debug('[Progreso] totalItems=', totalItems, 'completados=', completados, 'todos=', todos);
           },
-          error: (e) => console.error('Error obteniendo items para calcular progreso:', e)
+          error: (e) => console.error('Error items progreso:', e)
         });
       },
-      error: (e) => console.error('Error obteniendo calificación para progreso:', e)
+      error: (e) => console.error('Error calificación progreso:', e)
     });
+  }
+
+  onConceptoRecibido(concepto: string) {
+    this.conceptoActual = concepto;
+  }
+  private norm(s: any): string {
+    return (s ?? '')
+      .toString()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toUpperCase()
+      .trim();
+  }
+  get estadoProyectoEsModificado(): boolean {
+    const estado = this.proyecto?.proyecto?.estadoProyecto;
+    return this.norm(estado) === 'PROYECTO MODIFICADO';
+  }
+  private get conceptoJuradoActual(): string {
+    return this.norm(this.miResumen?.conceptoFinal ?? '');
+  }
+  private recalcularPuedeEditar(): void {
+    const esModificado = this.estadoProyectoEsModificado;
+    const esAplazado = this.conceptoJuradoActual.includes('APLAZ');
+    const esAprobado = this.conceptoJuradoActual.includes('APROB');
+
+    const puedeEditarBackend = !!this.miResumen?.puedeEditar;
+
+    this.puedeEditar = (esModificado && esAplazado && !esAprobado) || puedeEditarBackend;
+    this.formBloqueado = !this.puedeEditar;
   }
   private cargarCronograma(idProyecto: number): void {
     this.proyectoService.obtenerCronogramaProyecto(idProyecto).subscribe({
       next: (dto: CronogramaPresupuestoDTo) => {
-        console.log(dto);
         this.cronogramaDto = dto;
         const filas: CronogramaDTo[] = (dto as any)?.cronograma || (dto as any)?.detalle || [];
         const objetivos = (dto as any)?.objetivosEspecificos || (dto as any)?.objetivos || [];
@@ -220,8 +573,16 @@ export class CalificacionComponent implements OnInit, OnDestroy {
       }
     });
   }
-  onConceptoRecibido(concepto: string) {
-    this.puedeEditar = (concepto === 'APLAZADO');
+  actualizarProgreso(data: { completados: number, total: number, puntajeTotal: number }) {
+    const puntajeMaximo = this.estado?.puntajeMaximo || 100;
+
+    this.progresoService.actualizarEstado({
+      completados: data.completados,
+      totalItems: data.total,
+      puntajeTotal: data.puntajeTotal,
+      puntajeMaximo,
+      porcentaje: Math.round((data.puntajeTotal / puntajeMaximo) * 100)
+    });
   }
 
   private calcularSemanasOcupadas(
@@ -250,6 +611,22 @@ export class CalificacionComponent implements OnInit, OnDestroy {
     this.proyectoService.obtenerIndicadoresProyecto(id).subscribe({
       next: (ind) => {
         this.proyectoIndicadores = ind;
+
+        this.areasSeleccionadas = (ind.areasTrabajo || [])
+          .map((a: any) => Number(a.idAreaTrabajo))
+          .filter((n: number) => !Number.isNaN(n));
+
+        this.ciclosVidaSeleccionado = (ind.ciclosVida || ind.ciclosVital || [])
+          .map((c: any) => Number(c.idCicloVida ?? c.idCicloVital))
+          .filter((n: number) => !Number.isNaN(n));
+
+        this.gruposPoblacionalesSeleccionado = (ind.gruposProyecto || ind.gruposPoblacionales || [])
+          .map((g: any) => Number(g.idGrupo))
+          .filter((n: number) => !Number.isNaN(n));
+
+        this.poblacionCondicionSeleccionado = (ind.poblacionesCondicion || ind.poblacionCondicion || [])
+          .map((p: any) => Number(p.idPoblacion))
+          .filter((n: number) => !Number.isNaN(n));
         this.cargandoIndicadores = false;
       },
       error: (e) => {
@@ -259,16 +636,8 @@ export class CalificacionComponent implements OnInit, OnDestroy {
       }
     });
   }
-  ngOnDestroy(): void {
-    this.progresoService.actualizarEstado({
-      puntajeTotal: 0,
-      puntajeMaximo: 0,
-      porcentaje: 0,
-      completados: 0,
-      totalItems: 0
-    });
-    this.evaluacionCache.resetTotal();
-  }
+
+
   seleccionarTab(tab: string) {
     if (tab === 'resumen') {
       if (!this.estado || this.estado.completados < this.estado.totalItems) {
@@ -277,7 +646,12 @@ export class CalificacionComponent implements OnInit, OnDestroy {
       }
     }
     this.tabSeleccionado = tab;
+
+    if (tab === 'info' && this.proyecto?.proyecto?.idProyecto) {
+      this.cargarResultado(this.proyecto.proyecto.idProyecto);
+    }
   }
+
   validarFormularioEvaluacion(): boolean {
     if (!this.formularioEvaluacionComponent) return false;
     const formulario = this.formularioEvaluacionComponent;

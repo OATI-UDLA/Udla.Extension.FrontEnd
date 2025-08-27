@@ -50,7 +50,7 @@
   </div>
   <h1 class="d-flex align-items-center ">
     <span><i class="fa-solid fa-bars"></i> Menú Principal</span>
-    <button class="Configurar" *ngIf="tienePermiso(35)" (click)="abrirModalConfiguracion(modalConfiguracion)"
+    <button class="Configurar" *ngIf="tienePermiso(34)" (click)="abrirModalConfiguracion(modalConfiguracion)"
       title="Configuración">
       <i class="fa-solid fa-gear"></i>
     </button>
@@ -72,18 +72,18 @@
         <button type="button" class="btn-close" (click)="modal.dismiss()"></button>
       </div>
       <ul class="nav-tabs-menu">
-        <li [class.activo]="opcion === 'aplazar'" (click)="opcion = 'aplazar'">
+        <li [class.activo]="opcion === 'aplazar'" *ngIf="tienePermiso(41)" (click)="opcion = 'aplazar'">
           <i class="fa fa-calendar-alt"></i> Aplazar Convocatoria
         </li>
-        <li [class.activo]="opcion === 'sugerencia'" (click)="opcion = 'sugerencia'">
+        <li [class.activo]="opcion === 'sugerencia'" *ngIf="tienePermiso(42)" (click)="opcion = 'sugerencia'">
           <i class="fa fa-comment-dots"></i> Cambio de Líder
         </li>
-        <li [class.activo]="opcion === 'parametrizar'" (click)="opcion = 'parametrizar'">
+        <li [class.activo]="opcion === 'parametrizar'" *ngIf="tienePermiso(35)" (click)="opcion = 'parametrizar'">
           <i class="fa fa-cog"></i> Parametrizar
         </li>
       </ul>
       <div class="modal-body">
-        <div *ngIf="opcion === 'aplazar'">
+        <div *ngIf="opcion === 'aplazar' && tienePermiso(41)">
           <label>Seleccionar convocatoria</label>
           <select class="form-select mb-3" [(ngModel)]="convocatoriaSeleccionada"
             (ngModelChange)="onSeleccionConvocatoriaChange()">
@@ -116,7 +116,7 @@
             </div>
           </div>
         </div>
-        <div *ngIf="opcion === 'sugerencia'">
+        <div *ngIf="opcion === 'sugerencia' && tienePermiso(42)">
           <div *ngIf="solicitudesCambioLider.length === 0" class="text-muted text-center py-3">
             <i class="fas fa-inbox me-2"></i>No hay solicitudes registradas.
           </div>
@@ -145,15 +145,6 @@
               </div>
               <div class="text-end mt-2 mt-md-0 ms-md-3">
                 <div>
-                  <a *ngIf="solicitud.archivoSoporte" class="btn btn-outline-primary btn-sm mb-2 d-block"
-                    (click)="abrirDocumento(solicitud.archivoSoporte)">
-                    <i class="fas fa-file-pdf me-1"></i> Ver Documento
-                  </a>
-                  <span *ngIf="!solicitud.archivoSoporte" class="text-muted d-block mb-2">
-                    <i class="fas fa-times-circle me-1"></i> Sin documento
-                  </span>
-                </div>
-                <div>
                   <button class="btn btn-success btn-sm me-2" style="font-size: 11px;"
                     (click)="aceptarSolicitud(solicitud)">
                     <i class="fas fa-check me-1"></i> Aceptar
@@ -164,29 +155,11 @@
                 </div>
               </div>
             </div>
-            <div class="modal fade show d-block" tabindex="-1" *ngIf="mostrarVisorDocumento"
-              style="background: rgba(0,0,0,0.5); z-index: 1055;">
-              <div class="modal-dialog modal-xl modal-dialog-centered">
-                <div class="modal-content">
-                  <div class="modal-header">
-                    <h5 class="modal-title">Visualización del documento</h5>
-                    <button type="button" class="btn-close" (click)="cerrarVisorDocumento()"></button>
-                  </div>
-                  <div class="modal-body" style="height: 80vh;">
-                    <iframe *ngIf="documentoSeleccionadoBase64" [src]="documentoSeleccionadoBase64" width="100%"
-                      height="100%" style="border: none;"></iframe>
-                  </div>
-                </div>
-              </div>
-            </div>
           </div>
         </div>
-        <div *ngIf="opcion === 'parametrizar'">
+        <div *ngIf="opcion === 'parametrizar' && tienePermiso(35)">
+          <app-parametrizacion></app-parametrizacion>
         </div>
-      </div>
-      <div class="modal-footer">
-        <button class="btn btn-secondary" (click)="modal.dismiss()">Cancelar</button>
-        <button class="btn btn-primary" (click)="guardarCambios()">Guardar</button>
       </div>
     </div>
   </ng-template>

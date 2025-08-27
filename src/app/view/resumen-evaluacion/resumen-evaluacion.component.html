@@ -20,7 +20,9 @@
                 <div class="metric-label">Porcentaje Final</div>
             </div>
         </div>
-        <div class="enc-badge" [ngClass]="badgeClase">{{ badgeTexto }}</div>
+        <div class="enc-badge" [ngClass]="badgeClase">
+            {{ estadoDescripcion }}
+        </div>
     </section>
     <div class="grid">
         <section class="card">
@@ -52,11 +54,9 @@
             <textarea [(ngModel)]="observacionGeneral" [attr.maxLength]="maxObs" [readonly]="!puedeEditar"
                 placeholder="Escribe aquí tus comentarios generales sobre el proyecto, recomendaciones para mejoras, aspectos destacados, etc."></textarea>
             <div class="char-count">{{ (observacionGeneral || '').length }}/{{ maxObs }} caracteres</div>
-            <button class="btn-guardar" *ngIf="!puedeEditar" (click)="abrirConfirmar()" [disabled]="!puedeEditar">
-                <i class="far fa-save"></i> Guardar Evaluación
-            </button>
-            <button class="btn-guardar" *ngIf="puedeEditar" (click)="abrirConfirmar()" [disabled]="!puedeEditar">
-                <i class="far fa-save"></i> Guardar Modificación
+            <button class="btn-guardar" (click)="abrirConfirmar()" [disabled]="!puedeEditar">
+                <i class="far fa-save"></i>
+                {{ yaEvaluo ? 'Guardar Modificación' : 'Guardar Evaluación' }}
             </button>
             <div class="m-backdrop" *ngIf="mostrarConfirmacion" (click)="cancelarConfirmar()"></div>
             <div class="m-root" *ngIf="mostrarConfirmacion" (keydown.escape)="cancelarConfirmar()" tabindex="0"
@@ -108,8 +108,9 @@
                         <button class="m-btn m-btn--primary" style="color: black; font-size:11px;" type="button"
                             [disabled]="!idProyecto || !idJurado || guardando" (click)="confirmar()">
                             <i class="far fa-save"></i>
-                            {{ guardando ? 'Guardando...' : (yaEvaluo ? 'Confirmar Modificación' : 'Confirmar y
-                            guardar') }}
+                            {{ guardando
+                            ? 'Guardando...'
+                            : (yaEvaluo ? 'Confirmar Modificación' : 'Confirmar y Guardar') }}
                         </button>
                     </div>
                 </div>

@@ -4,4 +4,5 @@ export interface MenuItem {
   icono?: string;
   permisosRequeridos: number[];
   submenus?: MenuItem[];
+  requiereSerLider?: boolean;
 }

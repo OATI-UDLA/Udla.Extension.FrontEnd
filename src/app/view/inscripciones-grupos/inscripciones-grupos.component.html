@@ -233,13 +233,14 @@
                   <div class="col-12 col-md-6 d-flex align-items-center">
                     <label for="facultades" class="col-form-label me-2">Programas:</label>
                     <div id="facultades" class="form-control custom-input-scroll" style="font-size: 11px;">
-                      {{ getFacultadesUnicas().join(', ') }}
+                      {{ getProgramasUnicos().join(', ') }}
+
                     </div>
                   </div>
                   <div class="col-12 col-md-6 d-flex align-items-center">
                     <label for="programas" class="col-form-label me-2">Facultad(es):</label>
                     <div id="programas" class="form-control custom-input-scroll" style="font-size: 11px;">
-                      {{ getProgramasUnicos().join(', ') }}
+                      {{ getFacultadesUnicas().join(', ') }}
                     </div>
                   </div>
                 </div>
@@ -265,7 +266,7 @@
 
               <div class="d-flex justify-content-between mt-2">
                 <button class="btn btn-success" (click)="enviarCorreoYActualizarEstado()">✅ Enviar</button>
-                <button class="btn btn-secondary">🗑 Limpiar</button>
+                <button class="btn btn-secondary" (click)="limpiarCampos()">🗑 Limpiar</button>
               </div>
             </div>
           </div>
@@ -283,95 +284,93 @@
   </div>
 </div>
 <div id="contenido-pdf" class="solo-pdf">
-    <table
-      style="width: 100%; border-collapse: collapse; border: 1px solid black; font-family: Arial; font-size: 13px;">
-      <tr>
-        <td rowspan="2" style="width: 100px; text-align: center; vertical-align: middle;">
-          <img src="assets/Imagenes/Universidad-de-la-amazonia.png" style="width: 60px;" />
-        </td>
-        <td colspan="5" style="text-align: center; vertical-align: middle; font-weight: bold;">
-          FORMATO PARA LA INSCRIPCIÓN DE GRUPOS DE EXTENSIÓN
-        </td>
-      </tr>
-      <tr>
-        <td style="text-align: center; vertical-align: middle;"><strong>CÓDIGO:</strong><br>FO-M-EP-01-04</td>
-        <td style="text-align: center; vertical-align: middle;"><strong>VERSIÓN:</strong><br>1</td>
-        <td style="text-align: center; vertical-align: middle;"><strong>FECHA:</strong><br>2016-02-02</td>
-        <td id="celda-pagina" style="text-align: center; vertical-align: middle;" colspan="2">
-          <strong>PÁGINA:</strong><br>—
-        </td>
-      </tr>
-    </table>
-    <div style="height: 15px;"></div>
-    <table
-      style="width: 100%; border-collapse: collapse; font-family: Arial; font-size: 14px; border: 1px solid black;">
-      <tr>
-        <td colspan="6" style="text-align: center; font-weight: bold; padding-top: 18px; padding-bottom: 11px;">
-          INSCRIPCIÓN GRUPOS DE EXTENSIÓN
-        </td>
-      </tr>
-      <td colspan="6" style="padding-top: 8px; padding-bottom: 8px;">
-        <strong>Nombre del grupo de extensión:</strong> {{ grupoSeleccionado?.titulo }}
+  <table style="width: 100%; border-collapse: collapse; border: 1px solid black; font-family: Arial; font-size: 13px;">
+    <tr>
+      <td rowspan="2" style="width: 100px; text-align: center; vertical-align: middle;">
+        <img src="assets/Imagenes/Universidad-de-la-amazonia.png" style="width: 60px;" />
       </td>
-      <tr>
-        <td colspan="6" style="padding-top: 12px; padding-bottom: 12px;">
-          <strong>Coordinador (a):</strong><br>
-          Nombres y apellidos: {{ grupoSeleccionado?.liderNombreCompleto }}<br>
-          Núm. de Cédula: {{ liderSeleccionado?.documento || 'N/A' }}<br>
-          Teléfono de contacto y/o celular: {{ telefonoCoordinador }}<br>
-          Correo Electrónico: {{ correoCoordinador }}
-        </td>
-      </tr>
-      <tr>
-        <td colspan="6"><strong>Integrantes:</strong></td>
-      </tr>
+      <td colspan="5" style="text-align: center; vertical-align: middle; font-weight: bold;">
+        FORMATO PARA LA INSCRIPCIÓN DE GRUPOS DE EXTENSIÓN
+      </td>
+    </tr>
+    <tr>
+      <td style="text-align: center; vertical-align: middle;"><strong>CÓDIGO:</strong><br>FO-M-EP-01-04</td>
+      <td style="text-align: center; vertical-align: middle;"><strong>VERSIÓN:</strong><br>1</td>
+      <td style="text-align: center; vertical-align: middle;"><strong>FECHA:</strong><br>2016-02-02</td>
+      <td id="celda-pagina" style="text-align: center; vertical-align: middle;" colspan="2">
+        <strong>PÁGINA:</strong><br>—
+      </td>
+    </tr>
+  </table>
+  <div style="height: 15px;"></div>
+  <table style="width: 100%; border-collapse: collapse; font-family: Arial; font-size: 14px; border: 1px solid black;">
+    <tr>
+      <td colspan="6" style="text-align: center; font-weight: bold; padding-top: 18px; padding-bottom: 11px;">
+        INSCRIPCIÓN GRUPOS DE EXTENSIÓN
+      </td>
+    </tr>
+    <td colspan="6" style="padding-top: 8px; padding-bottom: 8px;">
+      <strong>Nombre del grupo de extensión:</strong> {{ grupoSeleccionado?.titulo }}
+    </td>
+    <tr>
+      <td colspan="6" style="padding-top: 12px; padding-bottom: 12px;">
+        <strong>Coordinador (a):</strong><br>
+        Nombres y apellidos: {{ grupoSeleccionado?.liderNombreCompleto }}<br>
+        Núm. de Cédula: {{ liderSeleccionado?.documento || 'N/A' }}<br>
+        Teléfono de contacto y/o celular: {{ telefonoCoordinador }}<br>
+        Correo Electrónico: {{ correoCoordinador }}
+      </td>
+    </tr>
+    <tr>
+      <td colspan="6"><strong>Integrantes:</strong></td>
+    </tr>
 
-      <tr style="background-color: #f0f0f0;">
-        <th style="text-align: center; vertical-align: middle; padding: 6px;">Nombres</th>
-        <th style="text-align: center; vertical-align: middle; padding: 6px;">Apellidos</th>
-        <th style="text-align: center; vertical-align: middle; padding: 6px;">N° de cédula</th>
-        <th style="text-align: center; vertical-align: middle; padding: 6px;">Tipo de Vinculación*</th>
-        <th style="text-align: center; vertical-align: middle; padding: 6px;">Programa académico</th>
-        <th style="text-align: center; vertical-align: middle; padding: 6px;">Semestre</th>
-      </tr>
+    <tr style="background-color: #f0f0f0;">
+      <th style="text-align: center; vertical-align: middle; padding: 6px;">Nombres</th>
+      <th style="text-align: center; vertical-align: middle; padding: 6px;">Apellidos</th>
+      <th style="text-align: center; vertical-align: middle; padding: 6px;">N° de cédula</th>
+      <th style="text-align: center; vertical-align: middle; padding: 6px;">Tipo de Vinculación*</th>
+      <th style="text-align: center; vertical-align: middle; padding: 6px;">Programa académico</th>
+      <th style="text-align: center; vertical-align: middle; padding: 6px;">Semestre</th>
+    </tr>
 
-      <tr *ngFor="let miembro of grupoSeleccionado?.internos">
-        <td style="text-align: center; vertical-align: middle; padding: 6px;">{{ miembro.nombres }}</td>
-        <td style="text-align: center; vertical-align: middle; padding: 6px;">{{ miembro.apellidos }}</td>
-        <td style="text-align: center; vertical-align: middle; padding: 6px;">{{ miembro.documento }}</td>
-        <td style="text-align: center; vertical-align: middle; padding: 6px;">{{ miembro.tipoVinculacion ||
-          miembro.estatus || '—' }}</td>
-        <td style="text-align: center; vertical-align: middle; padding: 6px;">{{ miembro.dependencia }}</td>
-        <td style="text-align: center; vertical-align: middle; padding: 6px;">{{ miembro.tipoVinculacion ===
-          'Estudiante' ? obtenerSemestre(miembro.documento) : '—' }}</td>
-      </tr>
+    <tr *ngFor="let miembro of grupoSeleccionado?.internos">
+      <td style="text-align: center; vertical-align: middle; padding: 6px;">{{ miembro.nombres }}</td>
+      <td style="text-align: center; vertical-align: middle; padding: 6px;">{{ miembro.apellidos }}</td>
+      <td style="text-align: center; vertical-align: middle; padding: 6px;">{{ miembro.documento }}</td>
+      <td style="text-align: center; vertical-align: middle; padding: 6px;">{{ miembro.tipoVinculacion ||
+        miembro.estatus || '—' }}</td>
+      <td style="text-align: center; vertical-align: middle; padding: 6px;">{{ miembro.dependencia }}</td>
+      <td style="text-align: center; vertical-align: middle; padding: 6px;">{{ miembro.tipoVinculacion ===
+        'Estudiante' ? obtenerSemestre(miembro.documento) : '—' }}</td>
+    </tr>
 
-      <tr *ngFor="let externo of grupoSeleccionado?.externos">
-        <td style="text-align: center; vertical-align: middle; padding: 6px;">{{ externo.nombres }}</td>
-        <td style="text-align: center; vertical-align: middle; padding: 6px;">{{ externo.apellidos }}</td>
-        <td style="text-align: center; vertical-align: middle; padding: 6px;">{{ externo.documentoIdentidad }}</td>
-        <td style="text-align: center; vertical-align: middle; padding: 6px;">Externo</td>
-        <td style="text-align: center; vertical-align: middle; padding: 6px;">—</td>
-        <td style="text-align: center; vertical-align: middle; padding: 6px;">—</td>
-      </tr>
+    <tr *ngFor="let externo of grupoSeleccionado?.externos">
+      <td style="text-align: center; vertical-align: middle; padding: 6px;">{{ externo.nombres }}</td>
+      <td style="text-align: center; vertical-align: middle; padding: 6px;">{{ externo.apellidos }}</td>
+      <td style="text-align: center; vertical-align: middle; padding: 6px;">{{ externo.documentoIdentidad }}</td>
+      <td style="text-align: center; vertical-align: middle; padding: 6px;">Externo</td>
+      <td style="text-align: center; vertical-align: middle; padding: 6px;">—</td>
+      <td style="text-align: center; vertical-align: middle; padding: 6px;">—</td>
+    </tr>
 
-      <tr>
-        <td colspan="6"><strong>Facultad(es):</strong> {{ getFacultadesUnicas().join(', ') }}</td>
-      </tr>
+    <tr>
+      <td colspan="6"><strong>Facultad(es):</strong> {{ getFacultadesUnicas().join(', ') }}</td>
+    </tr>
 
-      <tr>
-        <td colspan="6"><strong>Programa(s):</strong> {{ getProgramasUnicos().join(', ') }}</td>
-      </tr>
+    <tr>
+      <td colspan="6"><strong>Programa(s):</strong> {{ getProgramasUnicos().join(', ') }}</td>
+    </tr>
 
-      <tr>
-        <td colspan="6"><strong>Objetivos:</strong>
-          <ul style="margin: 0; padding-left: 15px;">
-            <li *ngFor="let obj of objetivosGrupoSeleccionado">{{ obj.descripcion }}</li>
-          </ul>
-        </td>
-      </tr>
-      <tr>
-        <td colspan="6"><strong>Áreas de trabajo:</strong> {{ grupoSeleccionado?.areaTrabajo || '—' }}</td>
-      </tr>
-    </table>
-  </div>
+    <tr>
+      <td colspan="6"><strong>Objetivos:</strong>
+        <ul style="margin: 0; padding-left: 15px;">
+          <li *ngFor="let obj of objetivosGrupoSeleccionado">{{ obj.descripcion }}</li>
+        </ul>
+      </td>
+    </tr>
+    <tr>
+      <td colspan="6"><strong>Áreas de trabajo:</strong> {{ grupoSeleccionado?.areaTrabajo || '—' }}</td>
+    </tr>
+  </table>
+</div>

@@ -12,80 +12,335 @@
     </header>
     <div class="dashboard-container">
         <div class="dashboard-container p-1">
-            
-            <div class="row mb-4">
-                <div class="row justify-content-center mb-4">
+            <div class="panelfiltros toolbar-sticky card border-0 mb-2">
+                <div class="card-body d-flex flex-wrap align-items-center justify-content-between gap-2 py-2">
+                    <div class="card-body d-flex flex-wrap align-items-center justify-content-between gap-2 py-2">
+                        <button class="btn btn-outline-success btn-mini export" (click)="exportarReporteGeneral()">
+                            <i class="fas fa-file-excel"></i> Reporte general
+                        </button>
+                    </div>
+                    <div class="d-flex align-items-center flex-wrap gap-2">
+                        <div class="d-flex align-items-center gap-2">
+                            <label class="small text-muted mb-0">Categoría</label>
+                            <select class="form-select form-select-sm w-auto" [(ngModel)]="categoriaActiva"
+                                (change)="setCategoria(categoriaActiva)">
+                                <option *ngFor="let c of categorias" [ngValue]="c.key">{{ c.label }}</option>
+                            </select>
+                        </div>
+                        <div class="d-flex align-items-center gap-1">
+                            <label class="small text-muted mb-0">Desde</label>
+                            <input type="date" class="form-control form-control-sm" [(ngModel)]="fechaDesde">
 
-                    <div class="col-md-2">
-                        <div class="card border-0 shadow-sm text-center p-1 bg-primary text-white fas fa-bullhorn">
-                            <h6 style="font-size: 14px; font-family: Arial, sans-serif; ">Convocatorias Activas</h6>
-                            <h3>{{ cantidadActivas }}</h3>
-                        </div>
-                    </div>
-                    <div class="col-md-2">
-                        <div class="card border-0 shadow-sm text-center p-1 bg-danger text-white fas fa-ban">
-                            <h6 style="font-size: 14px; font-family: Arial, sans-serif;">Convocatorias Inactivas</h6>
-                            <h3>{{ cantidadInactivas }}</h3>
-                        </div>
-                    </div>
-                    <div class="col-md-2">
-                        <div
-                            class="card border-0 shadow-sm text-center p-2 bg-success text-white fas fa-clipboard-check">
-                            <h6 style="font-size: 14px; font-family: Arial, sans-serif;">Ítems Evaluación</h6>
-                            <h3>{{ items.length }}</h3>
-                        </div>
-                    </div>
-                    <div class="col-md-2">
-                        <div
-                            class="card border-0 shadow-sm text-center p-2 bg-warning text-white fas fa-clipboard-check">
-                            <h6 style="font-size: 14px; font-family: Arial, sans-serif;">Card</h6>
-                        </div>
-                    </div>
+                            <label class="small text-muted mb-0 ms-2">Hasta</label>
+                            <input type="date" class="form-control form-control-sm" [(ngModel)]="fechaHasta">
 
-                    <div class="col-md-2">
-                        <div class="card border-0 shadow-sm text-center p-2 bg-info text-white fas fa-database">
-                            <h6>Gestión DANE</h6>
-                            <h3>{{ historial.length }}</h3>
+                            <div class="btn-group btn-group-sm ms-2" role="group" aria-label="Presets">
+                                <button class="btn btn-outline-secondary" (click)="setPreset(1)">Hoy</button>
+                                <button class="btn btn-outline-secondary" (click)="setPreset(7)">7d</button>
+                                <button class="btn btn-outline-secondary" (click)="setPreset(30)">30d</button>
+                            </div>
+                            <button class="btn btn-sm btn-outline-dark ms-2" (click)="limpiarFechas()">
+                                Limpiar
+                            </button>
                         </div>
                     </div>
                 </div>
-                <div class="row mt-3">
-                    <div class="col-md-6">
-                        <div class="card shadow-sm border-0">
-                            <div class="card-header bg-light">
-                                <strong style="font-size: 12px;"><i class="fas fa-calendar-alt me-2"
-                                        style="font-size: 15px;"></i> Últimas Convocatorias</strong>
+            </div>
+            <div class="row mb-4">
+                <div class="quick-stats-drawer" [class.open]="statsOpen" (mouseenter)="statsOpen = true"
+                    (mouseleave)="statsOpen = false">
+                    <button class="qs-handle" type="button" (click)="statsOpen = !statsOpen"
+                        aria-label="Ver estadísticas rápidas">
+                        <i class="fas fa-chart-line"></i>
+                    </button>
+                    <div class="qs-content">
+                        <div class="qs-header">
+                            <i class="fas fa-bolt me-1"></i> Estadísticas Rápidas
+                        </div>
+
+                        <div class="qs-grid">
+                            <div class="qs-item">
+                                <div class="qs-number text-primary">{{ cantidadActivas }}</div>
+                                <div class="qs-label">Convocatorias Activas</div>
+                            </div>
+                            <div class="qs-item">
+                                <div class="qs-number text-danger">{{ cantidadInactivas }}</div>
+                                <div class="qs-label">Convocatorias Inactivas</div>
+                            </div>
+                            <div class="qs-item">
+                                <div class="qs-number text-warning">{{ docentesParticipantesVista }}</div>
+                                <div class="qs-label">Docentes en Proyectos</div>
+                            </div>
+                            <div class="qs-item">
+                                <div class="qs-number text-info">{{ estudiantesParticipantesVista }}</div>
+                                <div class="qs-label">Estudiantes en Proyectos</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row mt-3 g-2 align-items-stretch">
+                    <div class="col-lg-6 col-md-6">
+                        <div class="card  ms-0 border-0 h-100">
+                            <div class="card-header bg-light d-flex align-items-center  justify-content-between py-2">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-calendar-alt me-2" style="font-size: 15px;"></i>
+                                    <strong class="small mb-0">Últimas Convocatorias</strong>
+                                </div>
+                                <div class="d-inline-flex align-items-center small">
+                                    <span class="me-3">
+                                        Activas:
+                                        <span class="badge bg-success ms-1">{{ cantidadActivas }}</span>
+                                    </span>
+                                    <span>
+                                        Inactivas:
+                                        <span class="badge bg-danger ms-1">{{ cantidadInactivas }}</span>
+                                    </span>
+                                </div>
                             </div>
                             <ul class="list-group list-group-flush" style="max-height: 260px; overflow-y: auto;">
                                 <li class="list-group-item"
-                                    *ngFor="let convocatoria of convocatoriasMostradas.slice(0,5)">
+                                    *ngFor="let convocatoria of convocatoriasFiltradas | slice:0:5"
+                                    (click)="selectConvocatoria(convocatoria)"
+                                    [class.active-row]="selectedConvocatoriaId === toNumOrNull(convocatoria.idConvocatoria)"
+                                    style="cursor:pointer;">
                                     <div class="d-flex justify-content-between">
-                                        <span>{{ convocatoria.titulo }}</span>
-                                        <span class="badge"
-                                            [ngClass]="{ 'bg-success': calcularEstado(convocatoria) === 'Activa', 'bg-danger': calcularEstado(convocatoria) === 'Inactiva' }">
+                                        <span>
+                                            {{ convocatoria.titulo }}
+                                            <span
+                                                *ngIf="selectedConvocatoriaId === toNumOrNull(convocatoria.idConvocatoria)"
+                                                class="ms-1 text-primary">✔</span>
+                                        </span>
+                                        <span class="badge" [ngClass]="{ 'bg-success': calcularEstado(convocatoria) === 'Activa',
+                         'bg-danger' : calcularEstado(convocatoria) === 'Inactiva' }">
                                             {{ calcularEstado(convocatoria) }}
                                         </span>
                                     </div>
-                                    <small class="text-muted">Desde {{ formatearFecha(convocatoria.fechaInicio) }} hasta
-                                        {{
-                                        formatearFecha(convocatoria.fechaFin) }}</small>
+                                    <small class="text-muted">
+                                        Desde {{ formatearFecha(convocatoria.fechaInicio) }} hasta {{
+                                        formatearFecha(convocatoria.fechaFin) }}
+                                    </small>
                                 </li>
                             </ul>
+
                         </div>
                     </div>
-                    <div class="col-md-6">
-                        <div class="card shadow-sm p-3">
-                            <h6 class="text-muted">Resumen de Ítems de Evaluación</h6>
-                            <p><strong>Más utilizado:</strong> {{ itemMasUtilizado }}</p>
-                            <p><strong>Mayor puntaje:</strong> {{ itemMayorPuntaje }}</p>
+                    <div class="col-lg-5 col-md-6">
+                        <div class="card border-0 h-100 sticky-filter">
+                            <div class="card-header bg-light d-flex align-items-center justify-content-between py-2">
+                                <div class="d-flex align-items-center gap-2">
+                                    <i class="fas fa-filter"></i>
+                                    <strong class="small mb-0">Indicadores</strong>
+                                </div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <label class="small text-muted mb-0">Categoría</label>
+                                    <select class="form-select form-select-sm w-auto" [(ngModel)]="categoriaActiva"
+                                        (change)="setCategoria(categoriaActiva)">
+                                        <option *ngFor="let c of categorias" [ngValue]="c.key">{{ c.label }}</option>
+                                    </select>
+                                    <button class="btn btn-sm btn-outline-success"
+                                        style="border-top-right-radius: 20px;" type="button"
+                                        (click)="exportarIndicadoresExcel()" title="Exportar a Excel">
+                                        <i class="fas fa-file-excel me-1"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div *ngIf="categoriaActiva === 'todos'">
+                                    <div class="d-flex justify-content-center">
+                                        <div class="pie-compact">
+                                            <canvas #indicadoresPieCanvas></canvas>
+                                        </div>
+                                    </div>
+                                    <div class="text-center small text-muted mt-2 " style="font-size:12px">
+                                        Áreas: <b>{{areasTrabajo.length}}</b> •
+                                        Ciclos: <b>{{ciclosVida.length}}</b> •
+                                        Pobl. (cond.): <b>{{poblacionCondicion.length}}</b> •
+                                        Grupos: <b>{{gruposPoblacionales.length}}</b>
+                                    </div>
+                                </div>
+                                <div *ngIf="categoriaActiva !== 'todos'">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <div class="small text-muted">
+                                            Mostrando <b>{{ listaActual.length }}</b> registros
+                                        </div>
+                                    </div>
+
+                                    <div class="table-responsive" style="max-height: 260px; overflow: auto;">
+                                        <table class="table table-sm table-hover align-middle">
+                                            <thead class="table-light" style="font-size: 12px;">
+                                                <tr>
+                                                    <th style="width: 120px; cursor: pointer;" (click)="toggleOrdenId()"
+                                                        title="Ordenar por ID">
+                                                        ID
+                                                        <i class="fas"
+                                                            [ngClass]="ordenIdAsc ? 'fa-sort-amount-up' : 'fa-sort-amount-down'"
+                                                            style="margin-left: 6px; font-size: 12px;"></i>
+                                                    </th>
+                                                    <th>Nombre</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr *ngFor="let item of listaActual">
+                                                    <td>{{ idDe(item) }}</td>
+                                                    <td>{{ nombreDe(item) }}</td>
+                                                </tr>
+                                                <tr *ngIf="!listaActual.length">
+                                                    <td colspan="2" class="text-center text-muted py-4">Sin resultados
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row g-2 mt-3" *ngIf="tieneDatosUsuario">
+                <!-- IZQUIERDA: PROYECTOS -->
+                <div class="col-lg-6 col-md-7">
+                    <div class="card border-0 h-100">
+                        <div class="card-header bg-light d-flex align-items-center justify-content-between py-2">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="fas fa-folder-open"></i>
+                                <strong class="small mb-0">Proyectos</strong>
+                                <span class="badge bg-primary" *ngIf="selectedProjectId !== null">
+                                </span>
+                            </div>
+                            <span class="badge bg-primary">{{ proyectosFiltrados.length }}</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive" style="max-height: 300px; overflow:auto;">
+                                <table class="table table-sm align-middle">
+                                    <thead class="table-light" style="font-size: 12px;">
+                                        <tr>
+                                            <th>Nombre</th>
+                                            <th>Presentación</th>
+                                            <th>Inicio</th>
+                                            <th>Fin</th>
+                                            <th>Seguimiento</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr *ngFor="let p of proyectosFiltrados" (click)="selectProyecto(p)"
+                                            [class.active-row]="selectedProjectId === p.idProyecto"
+                                            style="cursor:pointer; font-size: 12px;">
+
+                                            <td class="fw-semibold">{{ p.nombreProyecto }}</td>
+                                            <td>{{ formatearFecha(p.fechaPresentacion) }}</td>
+                                            <td>{{ formatearFecha(p.fechaInicio) }}</td>
+                                            <td>{{ formatearFecha(p.fechaFin) }}</td>
+                                            <td>
+                                                <ng-container *ngIf="seguimientosDeProyecto(p.idProyecto) as segs">
+                                                    <div class="d-flex flex-column">
+                                                        <span class="badge" [ngClass]="{
+              'bg-success': (p.estado || '').toLowerCase() === 'ejecutado' || (p.estado || '').toLowerCase() === 'finalizado',
+              'bg-warning text-dark': (p.estado || '').toLowerCase().includes('proceso'),
+              'bg-secondary': !(p.estado)}">
+                                                            {{ p.estado || '—' }}
+                                                        </span>
+
+                                                        <small class="text-muted mt-1" *ngIf="segs.length">
+                                                            {{
+                                                            segs[0].estado }} • Últ.: {{ formatearFecha(segs[0].fecha)
+                                                            }}
+                                                        </small>
+                                                        <small class="text-muted mt-1" *ngIf="!segs.length">
+                                                            Sin seguimientos
+                                                        </small>
+                                                    </div>
+                                                </ng-container>
+                                            </td>
+                                        </tr>
+                                        <tr *ngIf="!proyectosFiltrados.length">
+                                            <td colspan="6" class="text-center text-muted">Sin proyectos</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-5 col-md-5">
+                    <div class="card border-0 h-100">
+                        <div class="card-header bg-light d-flex align-items-center justify-content-between py-2">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="fas fa-users"></i>
+                                <strong class="small mb-0">Integrantes</strong>
+                            </div>
+                            <div class="small text-muted">
+                                Internos: <b>{{ internosFiltrados.length }}</b> • Externos: <b>{{
+                                    externosFiltrados.length }}</b>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <div class="table-responsive"
+                                    style="max-height: 230px; font-size: 11px; overflow:auto;">
+                                    <table class="table table-sm align-middle">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>Nombre</th>
+                                                <th>Documento</th>
+                                                <th>Vinculación</th>
+                                                <th>Programa</th>
+                                                <th>Facultad</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr *ngFor="let i of internosFiltrados" (click)="selectIntegrante(i)"
+                                                [class.active-row]="selectedDocumento === (i.documentoIdentidad || '').toString()"
+                                                style="cursor:pointer;">
+
+                                                <td>{{ i.nombreCompleto }}</td>
+                                                <td>{{ i.documentoIdentidad }}</td>
+                                                <td>{{ i.tipoVinculacion }}</td>
+                                                <td>{{ i.programa }}</td>
+                                                <td>{{ i.dependencia }}</td>
+
+                                            </tr>
+                                            <tr *ngIf="!internosFiltrados.length">
+                                                <td colspan="3" class="text-center text-muted">Sin internos</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="small fw-bold mb-1"><i class="fas fa-user-friends me-1"></i>Externos</div>
+                                <div class="table-responsive"
+                                    style="max-height: 230px; font-size: 11px; overflow:auto;">
+                                    <table class="table table-sm align-middle">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>Nombre</th>
+                                                <th>Documento</th>
+                                                <th>Correo</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr *ngFor="let e of externosFiltrados">
+                                                <td>{{ (e.nombres || '') + ' ' + (e.apellidos || '') }}</td>
+                                                <td>{{ e.documentoIdentidad }}</td>
+                                                <td>{{ e.correo }}</td>
+                                            </tr>
+                                            <tr *ngIf="!externosFiltrados.length">
+                                                <td colspan="3" class="text-center text-muted">Sin externos</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
                         </div>
                     </div>
                 </div>
             </div>
 
-            <div class="chart-container" style="width: 100%; max-width: 600px; margin-bottom: 1rem; font-size: 12px;">
-                <canvas id="rolesChart"></canvas>
-            </div>
         </div>
     </div>
 </div>

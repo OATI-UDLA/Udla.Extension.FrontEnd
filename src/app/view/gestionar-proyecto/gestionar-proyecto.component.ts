@@ -27,6 +27,7 @@ import { UnidadMedidaService } from 'src/app/service/UnidadMedida.service';
 import { InformacionUsuario } from 'src/app/model/InformacionUsuario.model';
 import { UsuarioService } from 'src/app/service/Usuario.service';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { ActualizarProyectoCompleto, FuenteFinanciacionUpdate } from 'src/app/model/ActualizarProyecto.model';
 
 type PestanaKey = 'infoGeneral' | 'descripcion' | 'cronograma' | 'presupuesto';
 
@@ -132,6 +133,7 @@ export class GestionarProyectoComponent implements OnInit {
     mensaje: '',
     tipo: 'info'
   };
+
   permisosUsuario: Permisos[] = [];
   primeraPestanaActiva: string = 'content1';;
   permisosCargados = false;
@@ -142,6 +144,8 @@ export class GestionarProyectoComponent implements OnInit {
     cronograma: false,
     presupuesto: false
   };
+  private fuenteIds: number[] = [0];
+
   pestanas: PestanaKey[] = ['infoGeneral', 'descripcion', 'cronograma', 'presupuesto'];
   mostrarPrevisualizacion: boolean = false;
   datosPrevisualizados: any = null;
@@ -149,6 +153,8 @@ export class GestionarProyectoComponent implements OnInit {
     nombreCompleto: string;
     documento: string;
   } | null = null;
+  idPresupuesto: number | null = null;
+
   dependencias: InformacionUsuario[] = [];
   liderCargado = false;
 
@@ -161,6 +167,12 @@ export class GestionarProyectoComponent implements OnInit {
   tabEstablecidoManualmente: boolean = false;
   modoAplazado = false;
   idProyectoEdicion?: number;
+  private _mapObjetivoDesc = new Map<number, string>();
+
+  modoEdicion = false;
+  cargandoProyecto = false;
+  nombreGrupo: string = '';
+
   constructor(private menuService: MenuService,
     private convocatoriaService: ConvocatoriaService,
     private grupoService: InscripcionGrupoService,
@@ -250,7 +262,17 @@ export class GestionarProyectoComponent implements OnInit {
       } else {
         this.establecerPestanaInicial();
       }
+      this.route.queryParams.subscribe(() => {
+        const idQP = Number(this.route.snapshot.queryParamMap.get('idProyecto') || 0);
+        const idParam = Number(this.route.snapshot.paramMap.get('id') || 0);
+        const idDestino = idQP || idParam || 0;
 
+        if (idDestino > 0) {
+          this.modoEdicion = true;
+          this.idProyectoEdicion = idDestino;
+          this.cargarProyectoPorDocumentoYId(idDestino);
+        }
+      });
       if (esAplazado) {
         this.idProyectoEdicion = idProyectoQP || this.idProyectoEdicion;
         this.modoAplazado = true;
@@ -266,6 +288,333 @@ export class GestionarProyectoComponent implements OnInit {
       }
     });
   }
+  private cargarProyectoPorDocumentoYId(idProyecto: number) {
+    const documento = localStorage.getItem('documento');
+    if (!documento) {
+      console.error('Documento no disponible.');
+      return;
+    }
+
+    this.cargandoProyecto = true;
+
+    this.proyectoService.obtenerProyectosUsuario(documento).subscribe({
+      next: (data: any) => {
+        const proyecto = (data?.proyectos || []).find((p: any) => Number(p.idProyecto) === Number(idProyecto));
+        console.log(proyecto.idProyecto)
+
+        if (!proyecto) {
+          this.cargandoProyecto = false;
+          this.mostrarAlerta('❌ Proyecto no encontrado para el usuario.', 'danger');
+          return;
+        }
+        const internos = (data.participantesInternos || []);
+        this.nombreGrupo = internos.find((i: { tituloGrupo: any; }) => !!i.tituloGrupo)?.tituloGrupo || 'Sin título';
+
+        const tituloGrupo = internos.find((i: { tituloGrupo: any; }) => !!i.tituloGrupo)?.tituloGrupo || 'Grupo sin título';
+        this.nombreGrupo = tituloGrupo;
+
+        this.grupoActual = {
+          titulo: tituloGrupo,
+          idGrupo: internos.find((i: any) => !!i.idGrupo)?.idGrupo || 0,
+          objetivos: [],
+          areaTrabajo: '',
+          fechaCreacion: '',
+          internos: [],
+          externos: [],
+          estadoActual: '',
+          observacion: ''
+        };
+
+        this.nombreProyecto = proyecto.nombreProyecto || '';
+        this.fechaInicio = this.toYMD(proyecto.fechaInicio);
+        this.fechaFin = this.toYMD(proyecto.fechaFin);
+
+        this.duracion = Number(proyecto.duracion || 0);
+        this.cronograma.objetivoGeneral = proyecto.objetivoGeneral || '';
+        this.planteamientoProblema = proyecto.planteamientoProblema || '';
+        this.justificacion = proyecto.justificacion || '';
+        this.metodologia = proyecto.metodologia || '';
+        this.componenteInnovador = proyecto.componenteInnovador || '';
+        this.poblacionDirigida = proyecto.poblacionDirigida || '';
+        this.resultadoAcciones = proyecto.resultadoAcciones ?? proyecto.resultadoAcciones3_1 ?? '';
+
+        this.convocatoriaSeleccionada = proyecto.fk_IdConvocatoria ?? proyecto.idConvocatoria ?? null;
+        this.grupoSeleccionado = proyecto.idGrupo ?? null;
+
+        this.proyectoService.obtenerIndicadoresProyecto(idProyecto).subscribe({
+          next: (indicadores: any) => {
+            console.log(indicadores)
+            this.areasSeleccionadas = (indicadores?.areasTrabajo || []).map((a: any) => a.idAreaTrabajo);
+            this.ciclosSeleccionados = (indicadores?.ciclosVida || []).map((c: any) => c.idCicloVital);
+            this.gruposSeleccionados = (indicadores?.gruposProyecto || []).map((g: any) => g.idGrupo);
+            this.condicionesSeleccionadas = (indicadores?.poblacionesCondicion || []).map((p: any) => p.idPoblacion);
+
+            const objs = (indicadores?.objetivosEspecificos || []);
+            this._mapObjetivoDesc = new Map<number, string>(
+              objs.map((o: any) => [Number(o.idObjetivoEspecifico), o.descripcion])
+            );
+
+            this.cronograma.objetivosEspecificos = objs.map((o: any) => ({
+              idObjetivo: Number(o.idObjetivoEspecifico),
+              descripcion: o.descripcion || '',
+              metas: [] as any[]
+            }));
+          },
+          error: (err) => console.error('❌ Error indicadores:', err)
+        });
+
+        this.proyectoService.obtenerCronogramaProyecto(idProyecto).subscribe({
+          next: (dto: any) => {
+            const prods = dto?.presupuestoProductos ?? [];
+
+            const ids: number[] = Array.from(
+              new Set<number>(
+                prods
+                  .map((p: any): number => Number(p.idPresupuesto))
+                  .filter((x: number) => Number.isFinite(x) && x > 0)
+              )
+            );
+
+            this.idPresupuesto = ids.length ? Math.max(...ids) : null;
+            if (ids.length === 0) {
+              this.idPresupuesto = null;
+              console.warn('No llegó idPresupuesto en presupuestoProductos');
+            } else if (ids.length === 1) {
+              this.idPresupuesto = ids[0];
+            } else {
+              console.warn('⚠️ Múltiples idPresupuesto en la respuesta:', ids);
+              this.idPresupuesto = Math.max(...ids);
+            }
+
+            this.fuentes = (dto?.fuentesFinanciacion ?? []).map((f: any) => ({
+              idFuenteFinanciacion: f.idFuenteFinanciacion,
+              entidad: f.entidad,
+              valor: Number(f.valor ?? 0),
+            }));
+            const arr = dto?.fuentesFinanciacion ?? [];
+            this.fuenteIds = arr.map((f: any) => Number(f.idFuenteFinanciacion) || 0);
+            this.fuentes = arr.map((f: any) => ({
+              entidad: f.entidad ?? '',
+              valor: Number(f.valor ?? 0)
+            }));
+
+            if (this.fuentes.length === 0) {
+              this.fuentes = [{ entidad: '', valor: null }];
+              this.fuenteIds = [0];
+            }
+            const cron = dto?.cronograma;
+
+            const objetivosMap = new Map<number, any>();
+            (this.cronograma.objetivosEspecificos || []).forEach((o: any) => {
+              objetivosMap.set(Number(o.idObjetivo), { ...o, metas: [] });
+            });
+
+            if (cron && Array.isArray(cron.objetivosEspecificos)) {
+              cron.objetivosEspecificos.forEach((oc: any) => {
+                const idObj = Number(oc.idObjetivoEspecifico ?? oc.id);
+                if (!objetivosMap.has(idObj)) {
+                  objetivosMap.set(idObj, {
+                    idObjetivo: idObj,
+                    descripcion: this._mapObjetivoDesc.get(idObj) || oc.descripcion || `Objetivo ${idObj}`,
+                    metas: []
+                  });
+                }
+                const objetivo = objetivosMap.get(idObj);
+
+                (oc.metas || []).forEach((m: any) => {
+                  const meta = {
+                    idMeta: Number(m.idMeta ?? 0),
+                    descripcion: m.descripcion || '',
+                    actividades: (m.actividades || []).map((a: any) => ({
+                      descripcion: a.descripcion || '',
+                      semanas: this.periodosAsemanas((a.periodos || []).map((p: any) => p.idPeriodo))
+                    }))
+                  };
+                  objetivo.metas.push(meta);
+                });
+              });
+
+            } else if (Array.isArray(cron)) {
+              const metasIndex = new Map<string, any>();
+              const actsIndex = new Map<string, any>();
+
+              cron.forEach((row: any) => {
+                const idObj = Number(row.fK_IdObjetivo);
+                const idMeta = Number(row.fK_IdMeta);
+                const idAct = row.fK_IdActividad != null
+                  ? Number(row.fK_IdActividad)
+                  : this.hashActividad(row.actividadDescripcion);
+
+                if (!objetivosMap.has(idObj)) {
+                  objetivosMap.set(idObj, {
+                    idObjetivo: idObj,
+                    descripcion: this._mapObjetivoDesc.get(idObj) || `Objetivo ${idObj}`,
+                    metas: []
+                  });
+                }
+                const objetivo = objetivosMap.get(idObj);
+                const metaKey = `${idObj}|${idMeta}`;
+                if (!metasIndex.has(metaKey)) {
+                  const meta = {
+                    idMeta,
+                    descripcion: row.metaDescripcion || `Meta ${idMeta}`,
+                    actividades: [] as any[]
+                  };
+                  metasIndex.set(metaKey, meta);
+                  objetivo.metas.push(meta);
+                }
+                const meta = metasIndex.get(metaKey);
+
+                const actKey = `${idObj}|${idMeta}|${idAct}`;
+                if (!actsIndex.has(actKey)) {
+                  const actividad = {
+                    idActividad: idAct,
+                    descripcion: row.actividadDescripcion || '',
+                    semanas: this.periodosAsemanas([row.idPeriodo])
+                  };
+                  actsIndex.set(actKey, actividad);
+                  meta.actividades.push(actividad);
+                } else {
+                  const actividad = actsIndex.get(actKey);
+                  const idxSemana = Number(row.idPeriodo) - 1;
+                  if (idxSemana >= 0 && idxSemana < 16) {
+                    actividad.semanas[idxSemana] = true;
+                  }
+                }
+              });
+            }
+
+            this.cronograma.objetivosEspecificos = Array.from(objetivosMap.values());
+            this.cronograma.objetivoGeneral = (dto?.cronograma?.objetivoGeneral ?? this.cronograma.objetivoGeneral) || '';
+
+            this.productosSeleccionados = (dto?.presupuestoProductos || []).map((p: any) => ({
+              idProducto: p.idProducto,
+              nombre: p.nombre,
+              idUnidadMedida: p.idUnidadMedida,
+              cantidad: Number(p.cantidad || 0),
+              valorUnitario: Number(p.valorUnitario || 0)
+            }));
+            this.fuentes = dto?.fuentesFinanciacion || [];
+
+            this.recalcularSemanasOcupadas();
+            this.mostrarObjetivosEnLista();
+
+          },
+          error: (err) => console.error('❌ Error cronograma:', err)
+        });
+
+        this.anexoProyectoService.obtenerAnexos(String(idProyecto)).subscribe({
+          next: (anexos: any) => {
+            const refs = anexos?.referencias ?? '';
+            const txt = anexos?.anexosTexto ?? '';
+            const refTA = document.getElementById('bibliografia') as HTMLTextAreaElement | null;
+            const anexTA = document.getElementById('textoanexo') as HTMLTextAreaElement | null;
+            if (refTA) refTA.value = refs;
+            if (anexTA) anexTA.value = txt;
+          },
+          error: (err) => console.warn('⚠️ Sin anexos:', err)
+        });
+
+        const todos = [...(data.participantesInternos || []), ...(data.participantesExternos || [])];
+        const vistos = new Set<string>();
+        this.integrantesGrupo = todos
+          .filter((i: any) => {
+            const doc = String(i.documentoIdentidad);
+            if (vistos.has(doc)) return false;
+            vistos.add(doc);
+            return true;
+          })
+          .map((i: any) => {
+            const nombre = (i.nombreCompleto && i.nombreCompleto.trim().length > 0)
+              ? i.nombreCompleto
+              : `${i.nombres ?? ''} ${i.apellidos ?? ''}`.trim();
+
+            return {
+              documento: String(i.documentoIdentidad),
+              nombreCompleto: nombre,
+              vinculacion: i.tipoVinculacion || (i.esExterno ? 'Externo' : 'Interno')
+            };
+          });
+        this.cargarDependencias();
+        this.cargarSemestres();
+
+        this.modoEdicion = true;
+        this.pestanasHabilitadas = { infoGeneral: true, descripcion: true, cronograma: true, presupuesto: true };
+        this.subPestanaActiva = 'infoGeneral';
+        this.primeraPestanaActiva = 'content1';
+
+        ['planteamientoProblema', 'justificacion', 'metodologia', 'componenteInnovador', 'resultadoAcciones']
+          .forEach(c => this.contarCaracteres(c));
+
+
+        this.cargandoProyecto = false;
+        this.mostrarAlerta('Proyecto cargado para edición.', 'success');
+      },
+      error: (err) => {
+        console.error('❌ Error al obtener proyectos del usuario:', err);
+        this.cargandoProyecto = false;
+        this.mostrarAlerta('No fue posible cargar los proyectos del usuario.', 'danger');
+      }
+    });
+
+  }
+  mostrarObjetivosEnLista(): void {
+    const lista = document.getElementById("listaObjetivos");
+    if (!lista) return;
+
+    lista.innerHTML = '';
+
+    this.cronograma.objetivosEspecificos.forEach((obj, index) => {
+      const li = document.createElement("li");
+      li.className = "list-group-item d-flex align-items-center";
+      li.innerHTML = `
+      <div class="objetivo-item d-flex justify-content-between align-items-start w-100">
+        <div class="flex-grow-1">
+          <div class="fw-bold text-primary">Objetivo específico ${index + 1}</div>
+          <div class="text-secondary small mt-1">${obj.descripcion}</div>
+        </div>
+        <button class="btn btn-link text-danger eliminar-btn p-0 ms-3" title="Eliminar">
+          <i class="fas fa-trash-alt fa-lg"></i>
+        </button>
+      </div>
+    `;
+      const botonEliminar = li.querySelector(".eliminar-btn") as HTMLButtonElement;
+      botonEliminar.addEventListener("click", () => {
+        this.cronograma.objetivosEspecificos.splice(index, 1);
+        lista.removeChild(li);
+        this.reenumerarObjetivos();
+      });
+      lista.appendChild(li);
+    });
+  }
+
+  private toYMD(v: string | null | undefined): string {
+    if (!v) return '';
+    const s = String(v);
+    const t = s.indexOf('T');
+    return t > 0 ? s.slice(0, t) : s;
+  }
+
+  private hashActividad(texto: string = ''): number {
+    let h = 0;
+    for (let i = 0; i < texto.length; i++) {
+      h = ((h << 5) - h) + texto.charCodeAt(i);
+      h |= 0;
+    }
+    return Math.abs(h);
+  }
+
+  private periodosAsemanas(periodos?: number[]): boolean[] {
+    const semanas = new Array(16).fill(false);
+    if (Array.isArray(periodos)) {
+      periodos.forEach(n => {
+        const idx = Number(n) - 1;
+        if (idx >= 0 && idx < 16) semanas[idx] = true;
+      });
+    }
+    return semanas;
+  }
+
   onDecisionEdicion(e: { concepto: string; idProyecto: number }) {
     const concepto = (e.concepto || '').toUpperCase();
     this.idProyectoEdicion = e.idProyecto;
@@ -289,8 +638,9 @@ export class GestionarProyectoComponent implements OnInit {
     }
   }
   get inputsDeshabilitados(): boolean {
-    return !this.modoAplazado;
+    return !(this.modoEdicion || this.modoAplazado);
   }
+
   establecerPestanaInicial() {
     if (this.tabEstablecidoManualmente) {
       return;
@@ -303,6 +653,26 @@ export class GestionarProyectoComponent implements OnInit {
     } else if (this.tienePermiso(29)) {
       this.primeraPestanaActiva = 'content3';
     }
+  }
+  async cargarSemestres() {
+    const internos = this.integrantesGrupo.filter(i => i.vinculacion !== 'Externo');
+    const consultas = internos.map(i =>
+      this.infoCoordinadorService.obtenerSemestre(i.documento).toPromise()
+    );
+
+    const resultados = await Promise.allSettled(consultas);
+
+    internos.forEach((interno, index) => {
+      const documento = interno.documento;
+      const resultado = resultados[index];
+      if (
+        resultado.status === 'fulfilled' &&
+        Array.isArray(resultado.value) &&
+        resultado.value.length > 0
+      ) {
+        this.semestresPorDocumento[documento] = resultado.value[0].estp_semestreactual;
+      }
+    });
   }
 
   tienePermisoSegunTab(tab: string): boolean {
@@ -363,16 +733,16 @@ export class GestionarProyectoComponent implements OnInit {
       const li = document.createElement("li");
       li.className = "list-group-item d-flex align-items-center";
       li.innerHTML = `
-    <div class="objetivo-item d-flex justify-content-between align-items-start w-100">
-      <div class="flex-grow-1">
-        <div class="fw-bold text-primary">Objetivo específico ${this.contadorObjetivos}</div>
-        <div class="text-secondary small mt-1">${textoObjetivo}</div>
+      <div class="objetivo-item d-flex justify-content-between align-items-start w-100">
+        <div class="flex-grow-1">
+          <div class="fw-bold text-primary">Objetivo específico ${this.contadorObjetivos}</div>
+          <div class="text-secondary small mt-1">${textoObjetivo}</div>
+        </div>
+        <button class="btn btn-link text-danger eliminar-btn p-0 ms-3" title="Eliminar">
+          <i class="fas fa-trash-alt fa-lg"></i>
+        </button>
       </div>
-      <button class="btn btn-link text-danger eliminar-btn p-0 ms-3" title="Eliminar">
-        <i class="fas fa-trash-alt fa-lg"></i>
-      </button>
-    </div>
-  `;
+    `;
       const botonEliminar = li.querySelector(".eliminar-btn") as HTMLButtonElement;
       botonEliminar.addEventListener("click", () => {
         this.cronograma.objetivosEspecificos =
@@ -682,6 +1052,11 @@ export class GestionarProyectoComponent implements OnInit {
     console.log(this.cronograma);
   }
   guardarProyecto() {
+    if (this.modoEdicion) {
+      this.actualizarProyecto();
+      return;
+    }
+
     const referencias = (document.getElementById('bibliografia') as HTMLTextAreaElement).value;
     const anexosTexto = (document.getElementById('textoanexo') as HTMLTextAreaElement).value;
     const inputArchivos = document.getElementById('archivoAnexos') as HTMLInputElement;
@@ -775,6 +1150,76 @@ export class GestionarProyectoComponent implements OnInit {
       }
     });
   }
+  actualizarProyecto() {
+    const referencias = (document.getElementById('bibliografia') as HTMLTextAreaElement).value;
+    const anexosTexto = (document.getElementById('textoanexo') as HTMLTextAreaElement).value;
+    const inputArchivos = document.getElementById('archivoAnexos') as HTMLInputElement;
+    const archivos = inputArchivos?.files ? Array.from(inputArchivos.files) : [];
+
+    if (!this.validarCamposObligatorios()) return;
+
+    const proyecto: ActualizarProyectoCompleto = {
+      idProyecto: this.idProyectoEdicion!,
+      nombreProyecto: this.nombreProyecto,
+      fechaInicio: this.fechaInicio,
+      fechaFin: this.fechaFin,
+      duracion: this.duracion,
+      objetivoGeneral: this.cronograma.objetivoGeneral,
+      planteamientoProblema: this.planteamientoProblema,
+      metodologia: this.metodologia,
+      justificacion: this.justificacion,
+      componenteInnovador: this.componenteInnovador,
+      poblacionDirigida: this.poblacionDirigida,
+      resultadoAcciones: this.resultadoAcciones,
+      idConvocatoria: this.convocatoriaSeleccionada,
+      idGrupo: this.grupoSeleccionado,
+      idPresupuesto: this.idPresupuesto!,
+      areasTrabajo: this.areasSeleccionadas,
+      ciclosVida: this.ciclosSeleccionados,
+      condicionesPoblacion: this.condicionesSeleccionadas,
+      gruposPoblacionales: this.gruposSeleccionados,
+      objetivosEspecificos: this.mapearObjetivos(),
+      productos: this.productosSeleccionados,
+      fuentes: this.fuentes.map((f, i) => ({
+        idFuenteFinanciacion: this.fuenteIds[i] ?? 0,
+        entidad: f.entidad?.trim() ?? '',
+        valor: Number(f.valor ?? 0)
+      }))
+    };
+    console.log(proyecto)
+    this.proyectoService.actualizarProyecto(proyecto).subscribe({
+      next: () => {
+        const formData = new FormData();
+        formData.append('IdProyecto', this.idProyectoEdicion!.toString());
+        formData.append('Referencias', referencias);
+        formData.append('AnexosTexto', anexosTexto);
+        archivos.forEach((archivo) => formData.append('Archivos', archivo));
+
+        this.anexoProyectoService.guardarAnexos(formData).subscribe({
+          next: () => {
+            this.mostrarAlerta(`✅ Proyecto actualizado correctamente`, 'success');
+            setTimeout(() => {
+              this.cerrarAlerta();
+            }, 4000);
+            this.resetearFormulario();
+            this.actualizarVista();
+          },
+          error: () => {
+            this.mostrarAlerta('⚠️ Proyecto actualizado, pero error al guardar anexos', 'warning');
+            this.resetearFormulario();
+            this.actualizarVista();
+          }
+        });
+      },
+      error: (err: any) => {
+        console.error("❌ Error al actualizar proyecto:", err);
+        console.log('Detalles de validación:', err?.error?.errors);
+
+        this.mostrarAlerta('❌ No se pudo actualizar el proyecto', 'danger');
+      }
+    });
+  }
+
   actualizarVista() {
 
     this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => {
@@ -830,7 +1275,7 @@ export class GestionarProyectoComponent implements OnInit {
       { nombre: 'metodología', valor: this.metodologia },
       { nombre: 'componente innovador', valor: this.componenteInnovador },
       { nombre: 'resultados esperados', valor: this.resultadoAcciones },
-      { nombre: 'grupo', valor: this.grupoSeleccionado }
+      ...(this.modoEdicion ? [] : [{ nombre: 'grupo', valor: this.grupoSeleccionado }])
     ];
 
     for (const campo of camposObligatorios) {
@@ -916,13 +1361,15 @@ export class GestionarProyectoComponent implements OnInit {
     this.contadorCaracteres[campo] = (this as any)[campo]?.length || 0;
   }
   calcularFechaFin(): void {
+    if (this.cargandoProyecto) return;
     if (this.fechaInicio && this.duracion) {
       const inicio = new Date(this.fechaInicio);
       const fin = new Date(inicio);
       fin.setMonth(fin.getMonth() + this.duracion);
-      this.fechaFin = fin.toISOString().split('T')[0];
+      this.fechaFin = this.toYMD(fin.toISOString());
     }
   }
+
   mostrarAlerta(mensaje: string, tipo: 'success' | 'danger' | 'warning' | 'info' = 'info') {
     this.alerta.mensaje = mensaje;
     this.alerta.tipo = tipo;
@@ -1021,29 +1468,92 @@ export class GestionarProyectoComponent implements OnInit {
     return result;
   }
 
-
   async cargarDependencias() {
     const internos = this.integrantesGrupo.filter(i => i.vinculacion !== 'Externo');
-    const consultas = internos.map(i =>
-      this.usuarioService.InformacionUsuario(i.documento).toPromise()
-    );
 
-    const resultados = await Promise.allSettled(consultas);
+    let respuestasRecibidas = 0;
+    const total = internos.length;
 
-    resultados.forEach(res => {
-      if (res.status === 'fulfilled' && Array.isArray(res.value) && res.value.length > 0) {
-        const info = res.value[0];
-        const yaExiste = this.dependencias.some(d =>
-          d.dependencia === info.dependencia &&
-          d.programa === info.programa
-        );
-        if (!yaExiste) {
-          this.dependencias.push(info);
+    this.dependencias = [];
+    this.combinacionesUnicas = [];
+
+    internos.forEach(i => {
+      this.usuarioService.InformacionUsuario(i.documento).subscribe({
+        next: (info) => {
+          respuestasRecibidas++;
+
+          if (info && info.length > 0) {
+            const yaExiste = this.dependencias.some(d =>
+              d.dependencia === info[0].dependencia &&
+              d.programa === info[0].programa
+            );
+
+            if (!yaExiste) {
+              this.dependencias.push(info[0]);
+            }
+          }
+
+          if (respuestasRecibidas === total) {
+            const unicas: {
+              dependencia: string;
+              facultad: string;
+              programa: string;
+            }[] = [];
+
+            this.dependencias.forEach(dep => {
+              const yaExiste = unicas.some(u =>
+                u.dependencia === dep.dependencia &&
+                u.programa === dep.programa
+              );
+
+              if (!yaExiste) {
+                const tienePrograma = dep.programa && dep.programa.trim().length > 0;
+
+                unicas.push({
+                  dependencia: tienePrograma ? '' : dep.dependencia,
+                  facultad: tienePrograma ? dep.dependencia : '',
+                  programa: tienePrograma ? dep.programa : ''
+                });
+              }
+            });
+
+            this.combinacionesUnicas = unicas;
+          }
+        },
+        error: (err) => {
+          respuestasRecibidas++;
+          console.error('Error consultando información de', i.documento, err);
+
+          if (respuestasRecibidas === total) {
+            const unicas: {
+              dependencia: string;
+              facultad: string;
+              programa: string;
+            }[] = [];
+
+            this.dependencias.forEach(dep => {
+              const yaExiste = unicas.some(u =>
+                u.dependencia === dep.dependencia &&
+                u.programa === dep.programa
+              );
+
+              if (!yaExiste) {
+                const tienePrograma = dep.programa && dep.programa.trim().length > 0;
+
+                unicas.push({
+                  dependencia: tienePrograma ? '' : dep.dependencia,
+                  facultad: tienePrograma ? dep.dependencia : '',
+                  programa: tienePrograma ? dep.programa : ''
+                });
+              }
+            });
+
+            this.combinacionesUnicas = unicas;
+          }
         }
-      }
+      });
     });
   }
-
   async generarPrevisualizacionPDF() {
     const logoAmazonia = await this.convertImageToBase64();
     await this.cargarDependencias();
@@ -1799,13 +2309,13 @@ export class GestionarProyectoComponent implements OnInit {
       }
     };
     const docLimpio = limpiarCeldasVacias(docDefinition);
-    const pdfDoc = pdfMake.createPdf(docLimpio);
 
-    docLimpio.getBlob((blob: Blob) => {
+    (pdfMake as any).createPdf(docLimpio).getBlob((blob: Blob) => {
       const url = URL.createObjectURL(blob);
       this.pdfSrc = this.sanitizer.bypassSecurityTrustResourceUrl(url);
       this.mostrarPrevisualizacion = true;
     });
+
   }
   convertImageToBase64(): Promise<string> {
     return new Promise((resolve, reject) => {

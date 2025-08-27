@@ -27,6 +27,15 @@ import { AsignarEvaluadoresComponent } from './view/asignar-evaluadores/asignar-
 import { DetalleProyectoComponent } from './view/detalle-proyecto/detalle-proyecto.component';
 import { EvaluacionComponent } from './view/evaluacion/evaluacion.component';
 import { CalificacionComponent } from './view/calificacion/calificacion.component';
+import { LOCALE_ID } from '@angular/core';
+import { registerLocaleData } from '@angular/common';
+import localeEs from '@angular/common/locales/es';
+import { FormularioEvaluacionComponent } from './view/formulario-evaluacion/formulario-evaluacion.component';
+import { ResumenEvaluacionComponent } from './view/resumen-evaluacion/resumen-evaluacion.component';
+import { ResultadoCalificacionComponent } from './view/resultado-calificacion/resultado-calificacion.component';
+import { ResultadoProyectoComponent } from './view/resultado-proyecto/resultado-proyecto.component';
+import { ParametrizacionComponent } from './view/parametrizacion/parametrizacion.component';
+registerLocaleData(localeEs); 
 
 @NgModule({
   declarations: [
@@ -50,7 +59,12 @@ import { CalificacionComponent } from './view/calificacion/calificacion.componen
     AsignarEvaluadoresComponent,
     DetalleProyectoComponent,
     EvaluacionComponent,
-    CalificacionComponent
+    CalificacionComponent,
+    FormularioEvaluacionComponent,
+    ResumenEvaluacionComponent,
+    ResultadoCalificacionComponent,
+    ResultadoProyectoComponent,
+    ParametrizacionComponent
   ],
   imports: [
     BrowserModule,
@@ -62,7 +76,7 @@ import { CalificacionComponent } from './view/calificacion/calificacion.componen
     RouterModule,
     ReactiveFormsModule,
   ],
-  providers: [],
+  providers: [ { provide: LOCALE_ID, useValue: 'es' }],
   bootstrap: [AppComponent]
 })
 export class AppModule { }

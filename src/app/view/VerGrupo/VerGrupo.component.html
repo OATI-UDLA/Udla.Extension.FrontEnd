@@ -115,13 +115,12 @@
           <div class="mb-2">
             <h6 class="mb-1">Asignar nuevo líder a: {{ grupoParaAsignarLider.titulo }}</h6>
             <div class="alert alert-info p-1 small mb-0" style="font-size: 12px;">
-              Para lograr el cambio del líder del grupo, debe adjuntar un documento donde se solicite el cambio y esté
-              firmado por ambas partes.
+              El cambio de lider solo es posible si hay mas de un docente en el grupo.
             </div>
           </div>
           <div class="row g-3 align-items-start">
             <div class="col-md-6">
-              <label for="nuevoLider" class="form-label mb-1"><strong>Nuevo líder:</strong></label>
+              <label for="nuevoLider" class="form-label mb-1"><strong>Líder Propuesto:</strong></label>
               <select class="form-select form-select-sm" [(ngModel)]="nuevoLiderDocumento" id="nuevoLider">
                 <option value="" disabled>-- Selecciona un nuevo líder --</option>
                 <option *ngFor="let interno of obtenerOpcionesSinLiderActual()" [ngValue]="interno.documento">
@@ -129,14 +128,14 @@
                 </option>
               </select>
             </div>
-          
+
             <div class="mb-3">
               <label for="observacion" class="form-label">Observación</label>
               <textarea id="observacion" class="form-control" [(ngModel)]="observacionCambioLider" name="observacion"
                 rows="3" placeholder="Escribe una observación ..."></textarea>
             </div>
             <div class="col-md-6 d-flex align-items-end justify-content-end gap-2">
-              <button class="btn btn-success btn-sm" (click)="asignarNuevoLider()">
+              <button class="btn btn-success btn-sm" (click)="abrirModalConfirmacion()">
                 <i class="fas fa-check me-1"></i> Guardar
               </button>
               <button class="btn btn-secondary btn-sm" (click)="grupoParaAsignarLider = null">
@@ -145,6 +144,50 @@
             </div>
           </div>
         </div>
+        <!-- Modal Confirmación -->
+        <div class="modal fade" id="confirmCambioLider" tabindex="-1" aria-labelledby="confirmCambioLiderLabel"
+          aria-hidden="true">
+          <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+
+              <div class="modal-header">
+                <h5 class="modal-title" id="confirmCambioLiderLabel">Confirmar solicitud de cambio de líder</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+              </div>
+
+              <div class="modal-body">
+                <p class="mb-2">
+                  Vas a **enviar una solicitud** al docente seleccionado. Si el docente la aprueba, pasará al
+                  administrador.
+                </p>
+
+                <ul class="list-unstyled small mb-0">
+                  <li><strong>Grupo:</strong> {{ grupoParaAsignarLider?.titulo }}</li>
+                  <li><strong>Líder actual:</strong> {{ grupoParaAsignarLider?.liderNombreCompleto }} ({{
+                    grupoParaAsignarLider?.liderDocumento }})</li>
+                  <li><strong>Nuevo líder:</strong>
+                    <ng-container *ngIf="nuevoLiderDocumento; else noNuevo">
+                      {{ getNombreNuevoLider() }} ({{ nuevoLiderDocumento }})
+                    </ng-container>
+                    <ng-template #noNuevo>—</ng-template>
+                  </li>
+                  <li *ngIf="observacionCambioLider"><strong>Observación:</strong> {{ observacionCambioLider }}</li>
+                </ul>
+                <div class="alert alert-info mt-3 mb-0 p-2">
+                  Recuerda: el cambio solo procede si el docente **aprueba** la solicitud.
+                </div>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-success" (click)="confirmarCambio()">
+                  Enviar solicitud
+                </button>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
         <div class="row flex-grow-1 mt-3 informacionInscripcion" *ngIf="grupoSeleccionado">
           <div class="d-flex flex-row shadow-none">
             <div class="p-3 border-end flex-grow-1 scroll-detalle">
@@ -256,13 +299,13 @@
                   <div class="col-12 col-md-6">
                     <label class="col-form-label me-2">Programas:</label>
                     <div class="visual-field">
-                      {{ getFacultadesUnicas().join(', ') }}
+                      {{ getProgramasUnicos().join(', ') }}
                     </div>
                   </div>
                   <div class="col-12 col-md-6">
                     <label class="col-form-label me-2">Facultad(es):</label>
                     <div class="visual-field">
-                      {{ getProgramasUnicos().join(', ') }}
+                      {{ getFacultadesUnicas().join(', ') }}
                     </div>
                   </div>
                 </div>

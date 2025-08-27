@@ -39,6 +39,56 @@
 .left-card {
   height: fit-content;
 }
+.paginacion {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 15px;
+  font-size: 11px;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.paginacion button {
+  background-color: #f4f4f4;
+  border: 1px solid #ccc;
+  padding: 4px 8px;
+  font-size: 11px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+}
+
+.paginacion button:hover:not(:disabled) {
+  background-color: #e0e0e0;
+  border-color: #999;
+}
+
+.paginacion button:disabled {
+  background-color: #f9f9f9;
+  color: #aaa;
+  cursor: not-allowed;
+}
+
+.paginacion span {
+  margin: 0 8px;
+  font-weight: bold;
+  color: #333;
+}
+
+.paginacion select {
+  padding: 2px 5px;
+  font-size: 11px;
+  border-radius: 4px;
+  border: 1px solid #ccc;
+  background-color: #fff;
+  cursor: pointer;
+  transition: border-color 0.2s ease-in-out;
+}
+
+.paginacion select:hover {
+  border-color: #666;
+}
 
 .left-card h3 {
   background: #005A7E;

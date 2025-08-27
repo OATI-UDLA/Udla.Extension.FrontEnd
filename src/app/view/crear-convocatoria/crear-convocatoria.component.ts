@@ -552,7 +552,10 @@ export class CrearConvocatoriaComponent implements OnInit, AfterViewInit {
         modalItems.addEventListener('hidden.bs.modal', () => {
           if (this.esperarConfirmacionGuardado) {
             this.esperarConfirmacionGuardado = false;
-            this.abrirModalConfirmacionGuardado();
+            setTimeout(() => {
+              instanciaModal.hide();
+              this.abrirModalConfirmacionGuardado();
+            }, 2000);
           }
         }, { once: true });
       }

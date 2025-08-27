@@ -1,60 +1,116 @@
 <div class="seccion">
   <h3 class="titulo-seccion">RESULTADOS OBTENIDOS</h3>
-  <div class="contenido">
+
+  <!-- Avisos -->
+  <div *ngIf="bloquearCampos" class="alert alert-info text-center mt-3">
+    ✅ Este proyecto ya tiene resultados registrados. El proceso continúa vía correo.
+  </div>
+  <div *ngIf="!bloquearCampos" class="alert alert-warning text-center mt-3" style="font-size:11px;">
+    ⚠️ No se ha cargado resultados. Diligencie la información y guarde.
+  </div>
+  <div *ngIf="cargando" class="alert alert-light text-center mt-3" style="font-size:11px;">
+    Cargando resultados…
+  </div>
+  <div *ngIf="error" class="alert alert-danger text-center mt-3" style="font-size:11px;">
+    {{ error }}
+  </div>
+
+  <!-- Formulario -->
+  <div class="contenido" *ngIf="!cargando">
     <div class="subseccion">
       <h4 class="subtitulo">Descripción de las acciones llevadas a cabo y los resultados obtenidos:</h4>
       <textarea class="input-area"
-        placeholder="Escribe aquí la descripción de las acciones y resultados obtenidos..."></textarea>
+                [(ngModel)]="resultado.descripcionAcciones"
+                [disabled]="bloquearCampos"
+                placeholder="Escribe aquí la descripción de las acciones y resultados obtenidos..."></textarea>
     </div>
+
     <div class="subseccion">
       <h4 class="subtitulo">Enumeración y descripción de los resultados obtenidos:</h4>
       <textarea class="input-area"
-        placeholder="Escribe aquí la enumeración y descripción de los resultados obtenidos..."></textarea>
+                [(ngModel)]="resultado.enumeracionResultados"
+                [disabled]="bloquearCampos"
+                placeholder="Escribe aquí la enumeración y descripción de los resultados obtenidos..."></textarea>
     </div>
+
     <div class="subseccion">
       <h4 class="subtitulo">3.3. Grado de impacto del proyecto:</h4>
-      <textarea class="input-area" placeholder="Escribe aquí el grado de impacto del proyecto..."></textarea>
+      <textarea class="input-area"
+                [(ngModel)]="resultado.gradoImpacto"
+                [disabled]="bloquearCampos"
+                placeholder="Escribe aquí el grado de impacto del proyecto..."></textarea>
     </div>
+
     <div class="subseccion">
       <h4 class="subtitulo">Aporte del proyecto (Perspectiva presente y futura):</h4>
-      <p class="descripcion">Aporte del proyecto (Perspectiva presente y futura. El equipo ejecutor del proyecto deberá
-        realizar
-        como cierre, una evaluación global del proyecto y dejar establecidas una serie de recomendaciones
-        para que tanto aquellos decisores como analistas cercanos a la problemática tratada aúnen o
-        reorienten sus esfuerzos para potenciar y maximizar los resultados obtenidos por el mismo):
-      </p>
+      <p class="descripcion">Aporte del proyecto (Perspectiva presente y futura…)</p>
       <textarea class="input-area"
-        placeholder="Escribe aquí el aporte del proyecto y sus perspectivas futuras..."></textarea>
+                [(ngModel)]="resultado.aportePerspectiva"
+                [disabled]="bloquearCampos"
+                placeholder="Escribe aquí el aporte del proyecto y sus perspectivas futuras..."></textarea>
     </div>
+
     <div class="subseccion">
       <h4 class="subtitulo">Actores relevantes que contribuyeron al proyecto:</h4>
-      <p class="descripcion"> Actores relevantes que contribuyeron al proyecto detallando tipo de actor y contribución
-        realizada.
-        Realizar un detalle exhaustivo de aquellos actores hicieron un aporte al proyecto, distinguiéndoles por
-        tipo (individuos, agrupaciones, organizaciones no gubernamentales nacionales o internacionales,
-        instituciones de gobierno nacionales, locales o internacionales, etc.) y contribución efectuada
-        (asistencia financiera, económica o técnica, equipamiento, etc.). En este caso los actores no deben
-        ser los ejecutores o miembros del equipo del proyecto:
-      </p>
+      <p class="descripcion">Actores relevantes…</p>
       <textarea class="input-area"
-        placeholder="Escribe aquí los actores y sus contribuciones al proyecto..."></textarea>
+                [(ngModel)]="resultado.actoresRelevantes"
+                [disabled]="bloquearCampos"
+                placeholder="Escribe aquí los actores y sus contribuciones al proyecto..."></textarea>
     </div>
   </div>
-  <div class="seccion1">
+
+  <div class="seccion1" *ngIf="!cargando">
     <div class="contenido">
       <div class="card-container">
         <div class="card left-card">
           <h4>Conclusiones</h4>
           <p class="descripcion">Conclusiones y principales recomendaciones del proyecto...</p>
           <textarea class="input-area"
-            placeholder="Escribe aquí las conclusiones y recomendaciones principales del proyecto..."></textarea>
+                    [(ngModel)]="resultado.conclusiones"
+                    [disabled]="bloquearCampos"
+                    placeholder="Escribe aquí las conclusiones y recomendaciones principales del proyecto..."></textarea>
         </div>
+
         <div class="card right-card">
-          <h4>Subir Anexos</h4>
-          <p class="descripcion">Adjunta los documentos adicionales del proyecto...</p>
-          <input type="file" class="input-file" multiple />
+          <h4>Archivos del Proyecto</h4>
+          <p class="descripcion">Adjunta o consulta los documentos adicionales del proyecto...</p>
+
+          <div *ngIf="rutasArchivos.length > 0; else sinArchivos">
+            <ul>
+              <li *ngFor="let ruta of rutasArchivos">
+                <a [href]="getUrlDescarga(ruta)" download target="_blank" [ngClass]="getClasePorExtension(ruta)">
+                  <i [class]="obtenerIconoPorExtension(ruta)" style="font-size: 1.8rem; margin-right: 8px;"></i>
+                  {{ ruta }}
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <ng-template #sinArchivos>
+            <input type="file" id="archivos" multiple (change)="onArchivosSeleccionados($event)" [disabled]="bloquearCampos" />
+            <ul *ngIf="archivosSeleccionados.length > 0">
+              <li *ngFor="let archivo of archivosSeleccionados">{{ archivo.name }}</li>
+            </ul>
+          </ng-template>
         </div>
       </div>
     </div>
+  </div>
+
+  <div class="text-center mt-4" *ngIf="!bloquearCampos && !cargando">
+    <button class="btn btn-primary" (click)="guardarResultado()">
+      💾 Guardar Resultado
+    </button>
+  </div>
+</div>
+
+<!-- Modal simple -->
+<div class="modal-envio" *ngIf="mostrarModal">
+  <div class="modal-contenido" [ngClass]="estadoEnvio">
+    <div class="spinner" *ngIf="estadoEnvio === 'cargando'"></div>
+    <div *ngIf="estadoEnvio === 'exito'" class="icono exito">✅</div>
+    <div *ngIf="estadoEnvio === 'error'" class="icono error">❌</div>
+    <p class="mensaje">{{ mensajeModal }}</p>
   </div>
 </div>

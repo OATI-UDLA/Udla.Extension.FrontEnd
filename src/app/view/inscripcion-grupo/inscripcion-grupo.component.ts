@@ -332,7 +332,6 @@ export class InscripcionGrupoComponent implements OnInit {
 
     this.usuariosService.InformacionUsuario(this.usuarioSeleccionado.documentoIdentidad).subscribe({
       next: (data) => {
-        console.log('📦 Resultado de InformacionUsuario:', data);
         if (!Array.isArray(data) || data.length === 0) {
           console.warn('📛 Usuario no encontrado o respuesta no válida:', data);
           this.mostrarAlerta('❌ No se encontró información para el documento.', 'danger');

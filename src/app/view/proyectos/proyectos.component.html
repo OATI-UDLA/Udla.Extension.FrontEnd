@@ -28,39 +28,65 @@
         <span class="badge" [ngClass]="proyecto.estado === 'Inscrito' ? 'estado-inscrito' : 'estado-evaluacion'">
           {{ proyecto.estado }}
         </span>
-        <button class="btn-archivo" (click)="descargarPDF()">📥 Archivo</button>
       </div>
     </div>
     <div class="acciones">
-      <button *ngIf="tienePermiso(39)" class="btn btn-azul" [disabled]="proyecto.evaluadores.length > 0"
-        (click)="abrirModal(proyecto)"
-        [attr.title]="proyecto.evaluadores.length > 0 ? 'Este proyecto ya tiene evaluadores asignados' : null">
-        Asignar Evaluadores
+      <button *ngIf="tienePermiso(39)" class="btn btn-azul"
+        (click)="abrirModal(proyecto, proyecto.evaluadores.length > 0)" [disabled]="estaFueraDeVentana(proyecto)"
+        [attr.title]="estaFueraDeVentana(proyecto) ? 'Fuera del rango de fechas del proyecto' : null">
+        {{ proyecto.evaluadores.length > 0 ? 'Editar Evaluadores' : 'Asignar Evaluadores' }}
       </button>
+
       <button *ngIf="proyecto.estado === 'En Evaluación'" class="btn btn-verde">Ver Evaluación</button>
+
       <button class="btn btn-transparente" [routerLink]="['/detalle-proyecto', proyecto.idProyecto]">
         Ver Detalles
       </button>
-      <button *ngIf="tienePermiso(40)" class="btn btn-amarillo" [disabled]="proyecto.evaluadores.length === 0"
+
+      <button *ngIf="tienePermiso(40)" class="btn btn-amarillo"
+        [disabled]="proyecto.evaluadores.length === 0 || estaFueraDeVentana(proyecto)"
         (click)="abrirSelectorEdicion(proyecto)"
-        [attr.title]="proyecto.evaluadores.length === 0 ? 'No hay evaluadores asignados' : 'Habilitar edición a un jurado'">
+        [attr.title]="proyecto.evaluadores.length === 0
+                  ? 'No hay evaluadores asignados'
+                  : (estaFueraDeVentana(proyecto) ? 'Fuera del rango de fechas del proyecto' : 'Habilitar edición a un jurado')">
         Habilitar edición
       </button>
+
+      <button *ngIf="tienePermiso(41)" class="btn btn-amarillo" (click)="abrirModalJuradoExtra(proyecto)"
+        [disabled]="estaFueraDeVentana(proyecto)"
+        [attr.title]="estaFueraDeVentana(proyecto) ? 'Fuera del rango de fechas del proyecto' : null">
+        Asignar tercer jurado
+      </button>
     </div>
+
   </div>
-  <div class="modal-backdrop" *ngIf="mostrarModal">
-    <div class="modal-contenido">
+  <div class="modal-backdrop" *ngIf="mostrarModalJuradoExtra" (click)="cerrarModalJuradoExtra()">
+    <div class="modal-contenido" (click)="$event.stopPropagation()">
       <div class="modal-header">
-        <h5>Asignar Evaluadores</h5>
-        <button class="cerrar" (click)="cerrarModal()">✖</button>
+        <h5>Asignar jurado extra</h5>
+        <button class="cerrar" (click)="cerrarModalJuradoExtra()">✖</button>
       </div>
       <div class="modal-body">
-        <app-asignar-evaluadores [proyecto]="proyectoSeleccionado"
-          (evaluadoresAsignadosConExito)="refrescarProyectos()">
+        <app-asignar-evaluadores [proyecto]="proyectoSeleccionado" [modoExtra]="true" [modoEdicion]="modoEdicionActual"
+          (juradoExtraAsignado)="onJuradoExtraAsignado()" (evaluadoresAsignadosConExito)="refrescarProyectos()">
         </app-asignar-evaluadores>
       </div>
     </div>
   </div>
+  <div class="modal-backdrop" *ngIf="mostrarModal" (click)="cerrarModal()">
+    <div class="modal-contenido" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h5>{{ modoEdicionActual ? 'Editar evaluadores' : 'Asignar evaluadores' }}</h5>
+        <button class="cerrar" (click)="cerrarModal()">✖</button>
+      </div>
+      <div class="modal-body">
+        <app-asignar-evaluadores [proyecto]="proyectoSeleccionado" [modoEdicion]="modoEdicionActual"
+          (evaluadoresAsignadosConExito)="refrescarProyectos(); cerrarModal()">
+        </app-asignar-evaluadores>
+      </div>
+    </div>
+  </div>
+
 </div>
 <div class="modal-backdrop modal-edicion-backdrop" *ngIf="mostrarSelectorEdicion" (click)="cerrarSelectorEdicion()"
   (keydown.escape)="cerrarSelectorEdicion()" tabindex="0" role="dialog" aria-modal="true"

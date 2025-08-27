@@ -47,6 +47,7 @@ export class VerGrupoComponent implements OnInit, AfterViewInit {
   alertaMensaje = '';
   alertaTipo: 'exito' | 'error' | 'advertencia' = 'exito';
   solicitudesCambioLider: any[] = [];
+  private modalConfirmacion: any | null = null;
 
   constructor(private menuService: MenuService,
     private grupoService: InscripcionGrupoService,
@@ -68,18 +69,15 @@ export class VerGrupoComponent implements OnInit, AfterViewInit {
 
       this.grupoService.obtenerHistorialGrupo(documento).subscribe({
         next: (data) => {
-
           this.todosLosGrupos = data;
-          const gruposUnicos = new Map<number, GrupoInscrito>();
 
           const gruposPorId = new Map<number, GrupoInscrito[]>();
-
           data.forEach(grupo => {
-            if (!gruposPorId.has(grupo.idGrupo)) {
-              gruposPorId.set(grupo.idGrupo, []);
-            }
+            if (!gruposPorId.has(grupo.idGrupo)) gruposPorId.set(grupo.idGrupo, []);
             gruposPorId.get(grupo.idGrupo)!.push(grupo);
           });
+
+          const gruposUnicos = new Map<number, GrupoInscrito>();
 
           gruposPorId.forEach((historialGrupo, idGrupo) => {
             const grupoMasReciente = historialGrupo.reduce((a, b) =>
@@ -87,21 +85,29 @@ export class VerGrupoComponent implements OnInit, AfterViewInit {
             );
 
             const lider = grupoMasReciente.internos.find(i => i.esLider);
-            const esLiderDelGrupo = lider?.documento === documento;
+            const esLiderDelGrupo = (lider?.documento?.toString() ?? '') === documento.toString();
 
             gruposUnicos.set(idGrupo, {
               ...grupoMasReciente,
-
               internos: grupoMasReciente.internos,
               estadoActual: grupoMasReciente.estadoActual,
               liderNombreCompleto: lider ? `${lider.nombres} ${lider.apellidos}` : 'Sin líder',
-              liderDocumento: lider?.documento || '',
-              esLiderDelGrupo: esLiderDelGrupo
+              liderDocumento: lider?.documento?.toString() || '',
+              esLiderDelGrupo
             });
-
           });
+          const participaEn = (g: GrupoInscrito) => {
+            const doc = documento.toString();
+            const soyLider = (g.liderDocumento?.toString() ?? '') === doc || g.esLiderDelGrupo === true;
+            const soyInterno = (g.internos ?? []).some(i => i?.documento?.toString() === doc);
+            const soyExterno = (g.externos ?? []).some(e =>
+              e?.documentoIdentidad?.toString() === doc || e?.documentoIdentidad?.toString() === doc
+            );
+            return soyLider || soyInterno || soyExterno;
+          };
 
-          this.grupos = Array.from(gruposUnicos.values());
+          this.grupos = Array.from(gruposUnicos.values()).filter(participaEn);
+
           this.cargando = false;
         },
         error: (err) => {
@@ -109,11 +115,12 @@ export class VerGrupoComponent implements OnInit, AfterViewInit {
           this.cargando = false;
         }
       });
+
     } else {
       console.error('❌ No se encontró documento en localStorage');
       this.cargando = false;
     }
-    this.solicitudCambioLiderService.obtenerSolicitudes().subscribe(solicitudes => {
+    this.solicitudCambioLiderService.obtenerSolicitudes(this.documentoUsuario).subscribe(solicitudes => {
       this.solicitudesCambioLider = solicitudes;
     });
   }
@@ -396,13 +403,18 @@ export class VerGrupoComponent implements OnInit, AfterViewInit {
       this.router.navigate(['/principal']);
     });
   }
+  tieneVinculacionDocente(interno: any): boolean {
+    const vStr = (interno.vinculacion ?? interno.tipoVinculacion ?? interno.vinculacionLaboral ?? '')
+      .toString()
+      .toLowerCase();
+
+    return interno.esDocente === true
+      || interno.vinculacionDocente === true
+      || /docente|profesor|catedr[aá]tico/.test(vStr);
+  }
   asignarNuevoLider() {
     if (this.nuevoLiderDocumento === null || this.nuevoLiderDocumento === undefined) {
       this.mostrarAlerta('advertencia', 'Debes seleccionar un nuevo líder');
-      return;
-    }
-    if (!this.archivoLiderCambio) {
-      this.mostrarAlerta('advertencia', '⚠️ Debes adjuntar el documento firmado.');
       return;
     }
     const formData = new FormData();
@@ -410,23 +422,61 @@ export class VerGrupoComponent implements OnInit, AfterViewInit {
     formData.append('SolicitanteId', this.grupoParaAsignarLider.liderDocumento);
     formData.append('NuevoLiderId', this.nuevoLiderDocumento);
     formData.append('Observacion', this.observacionCambioLider ?? '');
-    formData.append('ArchivoSoporte', this.archivoLiderCambio);
     this.solicitudCambioLiderService.crearSolicitud(formData).subscribe({
       next: (idSolicitud) => {
         this.mostrarAlerta('exito', 'Solicitud enviada correctamente');
         this.grupoParaAsignarLider = null;
         this.nuevoLiderDocumento = '';
-        this.archivoLiderCambio = null;
         this.observacionCambioLider = '';
       },
       error: () =>
         this.mostrarAlerta('advertencia', 'Debes seleccionar un nuevo líder')
     });
   }
+  abrirModalConfirmacion() {
+    if (!this.nuevoLiderDocumento) {
+      this.mostrarAlerta('advertencia', 'Debes seleccionar un nuevo líder');
+      return;
+    }
 
-  obtenerOpcionesSinLiderActual(): any[] {
+    const opciones = this.obtenerOpcionesSinLiderActual();
+    if (!opciones || opciones.length === 0) {
+      this.mostrarAlerta('advertencia', 'No hay otro docente elegible en el grupo.');
+      return;
+    }
+
+    const el = document.getElementById('confirmCambioLider');
+    if (el) {
+      this.modalConfirmacion = new bootstrap.Modal(el, { backdrop: 'static', keyboard: false });
+      this.modalConfirmacion.show();
+    }
+  }
+  cerrarModalConfirmacion() {
+    if (this.modalConfirmacion) {
+      this.modalConfirmacion.hide();
+      this.modalConfirmacion = null;
+    }
+  }
+
+  confirmarCambio() {
+    this.asignarNuevoLider();
+    this.cerrarModalConfirmacion();
+  }
+  getNombreNuevoLider(): string {
+    if (!this.grupoParaAsignarLider || !this.nuevoLiderDocumento) return '—';
+    const docSel = String(this.nuevoLiderDocumento);
+    const persona = (this.grupoParaAsignarLider.internos || [])
+      .find((i: any) => String(i.documento) === docSel);
+    return persona ? `${persona.nombres} ${persona.apellidos}` : '—';
+  }
+
+  obtenerOpcionesSinLiderActual(): UsuarioInterno[] {
     const liderDoc = this.grupoParaAsignarLider?.liderDocumento;
-    return this.grupoParaAsignarLider?.internos.filter((i: { documento: any; }) => i.documento !== liderDoc) || [];
+    const internos = (this.grupoParaAsignarLider?.internos ?? []) as UsuarioInterno[];
+
+    return internos
+      .filter((i: UsuarioInterno) => i.documento !== liderDoc)
+      .filter((i: UsuarioInterno) => this.tieneVinculacionDocente(i));
   }
   mostrarAlerta(tipo: 'exito' | 'error' | 'advertencia', mensaje: string) {
     this.alertaTipo = tipo;

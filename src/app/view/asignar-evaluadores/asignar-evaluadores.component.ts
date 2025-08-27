@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { AsignarEvaluador } from 'src/app/model/AsignarEvaluador.model';
+import { AsignarEvaluador, EditarJuradosPayload } from 'src/app/model/AsignarEvaluador.model';
 import { ConsultarDocente } from 'src/app/model/ConsultarDocente.model';
 import { EvaluadoresService } from 'src/app/service/Evaluador.service';
 import { UsuarioService } from 'src/app/service/Usuario.service';
@@ -11,9 +11,13 @@ import { UsuarioService } from 'src/app/service/Usuario.service';
 })
 export class AsignarEvaluadoresComponent implements OnInit {
   @Input() proyecto: any;
+  @Input() modoExtra = false;
+  @Input() modoEdicion = false;
+  @Output() juradoExtraAsignado = new EventEmitter<void>();
   termino: string = '';
   docentes: ConsultarDocente[] = [];
   evaluadoresAsignados: ConsultarDocente[] = [];
+  evaluadoresAsignadosOriginal: ConsultarDocente[] = [];
   toast = {
     mensaje: '',
     tipo: '',
@@ -48,13 +52,16 @@ export class AsignarEvaluadoresComponent implements OnInit {
     });
   }
 
-  asignar(docente: any) {
-    const yaAsignado = this.evaluadoresAsignados.some(e => e.pege_id === docente.pege_id);
-    if (!yaAsignado) {
-      this.evaluadoresAsignados.push({ ...docente });
-    } else {
+  asignar(docente: ConsultarDocente) {
+    if (this.yaEstaAsignado(docente.pege_id)) {
       this.mostrarToast(`El evaluador ${docente.nombreCompleto} ya fue asignado.`, 'error');
+      return;
     }
+    if (this.modoExtra) {
+      this.evaluadoresAsignados = [{ ...docente }];
+      return;
+    }
+    this.evaluadoresAsignados = [...this.evaluadoresAsignados, { ...docente }];
   }
 
   yaEstaAsignado(pege_id: number): boolean {
@@ -67,26 +74,91 @@ export class AsignarEvaluadoresComponent implements OnInit {
       return;
     }
 
-    console.log('Evaluadores a asignar:', this.evaluadoresAsignados);
+    // 1) Jurado extra
+    if (this.modoExtra) {
+      const d = this.evaluadoresAsignados[0];
+      const dto = {
+        idProyecto: this.proyecto.idProyecto,
+        pegeId: d.pege_id,
+        documento: d.documento,
+        nombreCompleto: d.nombreCompleto,
+        idTipoJurado: 1,
+        motivo: 'Discrepancia'
+      };
 
-    const payload: AsignarEvaluador[] = this.evaluadoresAsignados.map(docente => ({
+      this.evaluadoresService.asignarJuradoExtraManual(dto).subscribe({
+        next: () => {
+          this.mostrarToast('Jurado extra asignado correctamente ✅', 'exito');
+          this.juradoExtraAsignado.emit();
+          this.resetSeleccion();
+        },
+        error: (err) => {
+          console.error('Error al asignar jurado extra:', err);
+          this.mostrarToast('Error al asignar jurado extra ❌', 'error');
+        }
+      });
+      return;
+    }
+    if (this.modoEdicion) {
+      const juradosConId = this.evaluadoresAsignados.map(d => {
+        const pegeId =
+          d.pege_id
+          ?? this.evaluadoresAsignadosOriginal.find(o => o.documento === d.documento)?.pege_id
+          ?? 0; // último recurso, cero
+
+        return {
+          pegeId,                                // ← ya nunca es undefined
+          documento: d.documento,
+          nombreCompleto: d.nombreCompleto,
+          idTipoJurado: 1
+        };
+      });
+
+      const sinId = juradosConId.filter(j => !j.pegeId);
+      if (sinId.length) {
+        console.warn('Jurados sin pegeId:', sinId);
+        this.mostrarToast('Hay jurados sin PEGE_ID (no fueron cargados correctamente).', 'error');
+        return;
+      }
+
+      const payload: EditarJuradosPayload = {
+        idProyecto: this.proyecto.idProyecto,
+        jurados: juradosConId
+      };
+
+      this.evaluadoresService.editarJurados(payload).subscribe({
+        next: (res) => {
+          this.mostrarToast(res?.message || 'Jurados actualizados ✅', 'exito');
+          setTimeout(() => {
+            this.evaluadoresAsignadosConExito.emit();
+            this.resetSeleccion();
+          }, 1200);
+        },
+        error: (err) => {
+          console.error('Error al editar jurados:', err);
+          const msg = err?.status === 409
+            ? (err?.error?.message || 'Alguno de los jurados ya tiene calificación y no puede ser modificado.')
+            : (err?.error?.message || 'No fue posible actualizar los jurados ❌');
+          this.mostrarToast(msg, 'error');
+        }
+      });
+
+      return;
+    }
+    const payload: AsignarEvaluador[] = this.evaluadoresAsignados.map(d => ({
       IdProyecto: this.proyecto.idProyecto,
-      pege_id: docente.pege_id,
-      Documento: docente.documento,
-      NombreCompleto: docente.nombreCompleto,
+      pege_id: d.pege_id,
+      Documento: d.documento,
+      NombreCompleto: d.nombreCompleto,
       IdTipoJurado: 1
     }));
-
-    console.log('Payload enviado:', payload); 
 
     this.evaluadoresService.asignarEvaluadores(payload).subscribe({
       next: () => {
         this.evaluacionExitosa = true;
         this.mostrarToast('Evaluadores asignados correctamente ✅', 'exito');
-        this.evaluadoresAsignados = [];
-        this.docentes = [];
-        this.termino = '';
         this.evaluadoresAsignadosConExito.emit();
+        this.resetSeleccion();
       },
       error: (err) => {
         console.error('Error al asignar evaluadores:', err);
@@ -95,6 +167,11 @@ export class AsignarEvaluadoresComponent implements OnInit {
     });
   }
 
+  private resetSeleccion() {
+    this.evaluadoresAsignados = [];
+    this.docentes = [];
+    this.termino = '';
+  }
 
   eliminarEvaluador(pege_id: number): void {
     if (this.proyecto?.tieneLideres) {
@@ -123,14 +200,24 @@ export class AsignarEvaluadoresComponent implements OnInit {
   cargarEvaluadoresAsignados(idProyecto: number): void {
     this.evaluadoresService.obtenerEvaluadoresPorProyecto(idProyecto).subscribe({
       next: (evaluadores) => {
-        console.log('Evaluadores ya asignados desde BD:', evaluadores); 
-        this.evaluadoresAsignados = Array.isArray(evaluadores) ? evaluadores : [];
+        const norm: ConsultarDocente[] = (evaluadores ?? []).map((e: any) => ({
+          idJurado: Number(e.idJurado ?? e.IdJurado ?? 0),
+          pege_id: Number(e.pege_id ?? e.pegeId ?? e.PEGE_ID ?? 0),
+          documento: String(e.documento ?? e.Documento ?? e.documentoIdentidad ?? ''),
+          nombreCompleto: String(e.nombreCompleto ?? e.NombreCompleto ?? ''),
+          programa: String(e.programa ?? e.Programa ?? ''),
+          dependencia: String(e.dependencia ?? e.Dependencia ?? '')
+        }));
+
+        this.evaluadoresAsignados = [...norm];
+        this.evaluadoresAsignadosOriginal = [...norm];
       },
-      error: (err) => {
-        console.error('Error al cargar evaluadores asignados:', err);
+      error: () => {
         this.evaluadoresAsignados = [];
+        this.evaluadoresAsignadosOriginal = [];
       }
     });
   }
+
 
 }

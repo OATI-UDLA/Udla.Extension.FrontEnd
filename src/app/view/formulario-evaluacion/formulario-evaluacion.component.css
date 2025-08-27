@@ -229,7 +229,9 @@ textarea {
 .encabezado-formulario h2 {
   margin: 0 0 10px;
 }
-
+strong{
+  color: rgb(1, 1, 215);
+}
 @media (max-width: 576px) {
   .pregunta-row {
     flex-direction: column;

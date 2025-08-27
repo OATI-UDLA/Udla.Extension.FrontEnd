@@ -1,0 +1,285 @@
+.container {
+  max-width: 900px;
+  margin: 8px auto;
+  font-family: var(--fuente-general);
+}
+
+.container h2 {
+  margin-bottom: 5px;
+  font-size: 14px;
+}
+
+.container p {
+  color: #555;
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+
+.cards-wrapper {
+  display: flex;
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.left-cards {
+  flex: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.card {
+  border: 1px solid #ddd;
+  border-left: 6px solid;
+  border-radius: 8px;
+  padding: 12px;
+  background: #fff;
+}
+
+.card h3 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.card.aprobado {
+  border-left-color: #28a745;
+  color: #28a745;
+}
+
+.card.aplazado {
+  border-left-color: #ffc107;
+  color: #e0a800;
+}
+
+.card.rechazado {
+  border-left-color: #dc3545;
+  color: #dc3545;
+}
+
+.card.resumen {
+  flex: 1;
+  border-left-color: #007bff;
+  color: #007bff;
+}
+
+.inputs {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+}
+
+.input-group {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.input-group label {
+  font-size: 11px;
+  font-weight: bold;
+  margin-bottom: 5px;
+  color: #333;
+}
+
+.input-group input {
+  padding: 6px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 11px;
+  width: 100%;
+}
+
+.contenedor-cards {
+  display: flex;
+  gap: 20px;
+  width: 100%;
+}
+
+.card-config,
+.card-resumen {
+  flex: 1;
+  background: #fff;
+  border-radius: 8px;
+  padding: 20px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.contenedor-cards {
+  display: flex;
+  gap: 20px;
+  width: 100%;
+}
+
+.card-config,
+.card-resumen {
+  flex: 1;
+  background: #fff;
+  border-radius: 8px;
+  padding: 20px;
+}
+
+.resumen-card {
+  border-radius: 8px;
+  padding: 12px 16px;
+  background: #fff;
+}
+
+.resumen-card h4 {
+  margin: 0 0 8px;
+  color: #0d6efd;
+  font-weight: 600;
+}
+
+.resumen-list {
+  margin: 0;
+  padding-left: 18px;
+  list-style: disc;
+  color: #111827;
+  font-size: 14px;
+}
+
+.resumen-list li {
+  margin: 6px 0;
+  line-height: 1.35;
+}
+
+.resumen-list strong {
+  font-weight: 700;
+}
+
+.estado {
+  font-weight: 700;
+  letter-spacing: .2px;
+}
+
+.estado.aprobado {
+  color: #2e7d32;
+}
+
+.estado.aplazado {
+  color: #e0a800;
+}
+
+.estado.rechazado {
+  color: #c62828;
+}
+
+.btno-guardar {
+  background-color: #087efb;
+  color: white;
+  border: none;
+  font-size: var(--tamano-texto-base);
+  font-family: var(--fuente-general);
+  padding: 8px;
+  margin: 8px 0;
+  border-radius: 5px;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.btno-guardar:hover {
+  background-color: #aad3ff;
+  transform: scale(1.05);
+  color: rgb(255, 255, 255);
+  border: 1px solid #087efb;
+}
+
+.btno-editar,
+.btno-guardar-mod {
+  background-color: #fbbe08 !important;
+  color: white !important;
+  border: none;
+  font-size: var(--tamano-texto-base);
+  font-family: var(--fuente-general);
+  padding: 8px;
+  margin: 8px 0;
+  border-radius: 5px;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.btno-guardar-mod:hover {
+  background-color: #ffe7aa !important;
+  transform: scale(1.05);
+  color: rgb(255, 255, 255);
+  border: 1px solid #087efb !important;
+}
+
+.btno-cancelar {
+  background-color: #ff3737 !important;
+  color: white !important;
+  border: none;
+  font-size: var(--tamano-texto-base);
+  font-family: var(--fuente-general);
+  padding: 8px;
+  margin: 8px 5px;
+  border-radius: 5px;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.btno-cancelar:hover {
+  background-color: #ffb8b8 !important;
+  transform: scale(1.05);
+  color: rgb(255, 255, 255);
+  border: 1px solid #087efb !important;
+}
+
+.alerta {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  padding: 15px;
+  border-radius: 5px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 1000;
+  width: 300px;
+  font-size: 16px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  transition: all 0.5s ease-in-out;
+}
+
+.alerta.success {
+  background-color: #28a745;
+  color: white;
+}
+
+.alerta.error {
+  background-color: #dc3545;
+  color: white;
+}
+
+.alert-icon {
+  margin-right: 10px;
+  font-size: 20px;
+}
+
+.close-btn {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 18px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.alerta {
+  animation: slideIn 0.5s forwards;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}

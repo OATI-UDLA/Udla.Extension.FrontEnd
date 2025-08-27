@@ -74,13 +74,13 @@
                             </h5>
                             <div style="display: flex; justify-content: space-between; font-size: 14px; color: #333;">
                                 <span>Ítems evaluados:</span>
-                                <span>{{ estado.completados }}/{{ estado.totalItems }}</span>
+                                <span>{{ estado.completados || 0 }}/{{ estado.totalItems || 0 }}</span>
                             </div>
                             <div class="progress" style="height: 8px; margin-top: 5px;">
-                                <div class="progress-bar bg-success" role="progressbar"
-                                    [style.width.%]="(estado.completados || 0) / (estado.totalItems || 1) * 100"
-                                    [attr.aria-valuenow]="estado.completados" [attr.aria-valuemin]="0"
-                                    [attr.aria-valuemax]="estado.totalItems">
+                                <div class="progress-bar bg-success"
+                                    [style.width.%]="((estado.completados || 0) / Math.max(estado.totalItems || 1, 1)) * 100"
+                                    [attr.aria-valuenow]="estado.completados || 0"
+                                    [attr.aria-valuemax]="estado.totalItems || 0">
                                 </div>
                             </div>
                         </div>
@@ -89,7 +89,37 @@
                                 (click)="seleccionarTab('formulario')">
                                 <i class="fas fa-play"></i> Comenzar evaluación
                             </button>
+                            <button class="btn btn-outline-primary" style="font-size: 9px;" [disabled]="generandoPdf"
+                                (click)="abrirModalDescarga()">
+                                <i class="fas fa-file-pdf"></i>
+                                {{ generandoPdf ? 'Generando...' : 'Descargar PDF del proyecto' }}
+                            </button>
                         </div>
+                        <div class="dlp-backdrop" *ngIf="mostrarModalDescarga" (click)="cerrarModal()"></div>
+
+                        <div class="dlp-modal" *ngIf="mostrarModalDescarga" role="dialog" aria-modal="true"
+                            aria-labelledby="dlpTitle">
+                            <div class="dlp-modal__content">
+                                <div class="dlp-modal__header">
+                                    <h3 id="dlpTitle">📄 Descargar PDF del proyecto</h3>
+                                    <button class="dlp-close" (click)="cerrarModal()" aria-label="Cerrar">×</button>
+                                </div>
+
+                                <div class="dlp-modal__body">
+                                    <p>Selecciona una opción para generar el PDF:</p>
+                                </div>
+
+                                <div class="dlp-modal__footer">
+                                    <button class="btn-modal btn-primary" (click)="elegirModoDescarga(true)">
+                                        ✅ Con resultados
+                                    </button>
+                                    <button class="btn-modal btn-secondary" (click)="elegirModoDescarga(false)">
+                                        📑 Sin resultados
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
                     </div>
                 </div>
                 <div class="contenedor-bajo">
@@ -112,8 +142,9 @@
                                 <td>{{ participante.nombres }} {{ participante.apellidos }}</td>
                                 <td>
                                     <span class="badge" [ngClass]="{
-          'azul': participante.esLider,
+          'azul': participante.tipoVinculacion === 'Docente',
           'verde': participante.tipoVinculacion === 'Estudiante',
+           'Amarillo': participante.tipoVinculacion === 'Egresado',
           'naranja': participante.tipoVinculacion === 'Externo'
         }">
                                         {{ participante.esLider ? 'LIDER' : participante.tipoVinculacion }}
@@ -151,7 +182,7 @@
                         <i class="fas fa-book-open" style="color: green;  margin-right: 8px;"></i>
                         Objetivo General
                     </h3>
-                    <p style="margin-top: 10px; color: #333; font-size: 14px;">
+                    <p style="margin-top: 10px; color: #333; font-size: 12px;">
                         {{proyecto.proyecto.objetivoGeneral}}
                     </p>
                     <section class="card" *ngIf="proyectoIndicadores?.objetivosEspecificos?.length">
@@ -272,29 +303,32 @@
                         <form>
                             <div class="mb-3" *ngIf="proyecto">
                                 <label for="objetivoGeneral" class="form-label objetivos">ObjetivoGeneral</label>
-                                <textarea class="form-control" [(ngModel)]="cronograma.objetivoGeneral"
-                                    name="objetivoGeneral" rows="2"
+                                <textarea class="form-control" style="font-size: 11px;"
+                                    [(ngModel)]="cronograma.objetivoGeneral" name="objetivoGeneral" rows="2"
                                     placeholder="Defina el propósito principal del proyecto" readonly></textarea>
                             </div>
                             <div *ngFor="let objetivo of cronograma.objetivosEspecificos; let i = index"
                                 class="mb-4 border p-3 rounded">
                                 <div class="mb-3">
                                     <label class="form-label objetivos">Objetivo Específico {{ i + 1 }}</label>
-                                    <textarea class="form-control" [(ngModel)]="objetivo.descripcion"
-                                        name="objetivo{{ i }}" rows="2" readonly></textarea>
+                                    <textarea class="form-control" style="font-size: 11px;"
+                                        [(ngModel)]="objetivo.descripcion" name="objetivo{{ i }}" rows="2"
+                                        readonly></textarea>
                                 </div>
                                 <div *ngFor="let meta of objetivo.metas; let j = index"
                                     class="meta-container mb-3 border-start border-4 ps-3">
                                     <label class="form-label">Meta {{ j + 1 }}</label>
-                                    <textarea class="form-control" [(ngModel)]="meta.descripcion"
-                                        name="meta{{ i }}_{{ j }}" rows="2" readonly></textarea>
+                                    <textarea class="form-control" style="font-size: 11px;"
+                                        [(ngModel)]="meta.descripcion" name="meta{{ i }}_{{ j }}" rows="2"
+                                        readonly></textarea>
 
                                     <div *ngFor="let actividad of meta.actividades; let k = index"
                                         class="actividad-container mb-3">
                                         <div class="row">
                                             <div class="col-md-4">
                                                 <label class="form-label">Actividad {{ k + 1 }}</label>
-                                                <textarea class="form-control" [(ngModel)]="actividad.descripcion"
+                                                <textarea class="form-control" style="font-size: 11px;"
+                                                    [(ngModel)]="actividad.descripcion"
                                                     name="actividad{{ i }}_{{ j }}_{{ k }}" rows="2"
                                                     readonly></textarea>
                                             </div>
@@ -390,14 +424,83 @@
                         </div>
                     </div>
                 </section>
+                <section class="card mt-2">
+                    <h4><i class="fas fa-chart-line"></i> Resultados del Proyecto</h4>
+                    <div *ngIf="cargandoResultado" style="font-size:11px;">Cargando resultados…</div>
+                    <div *ngIf="!cargandoResultado && errorResultado" class="text-danger" style="font-size:11px;">
+                        {{ errorResultado }}
+                    </div>
+                    <ng-container *ngIf="!cargandoResultado && !errorResultado">
+                        <ng-container *ngIf="hayResultado; else sinResultado">
+                            <div class="seccion" style="font-size:11px; line-height:1.5;">
+                                <div class="subseccion" *ngIf="resultadoProyecto?.descripcionAcciones">
+                                    <h5 class="subtitulo">Descripción de acciones y resultados</h5>
+                                    <p class="texto-pre">{{ resultadoProyecto?.descripcionAcciones }}</p>
+                                </div>
+
+                                <div class="subseccion" *ngIf="resultadoProyecto?.enumeracionResultados">
+                                    <h5 class="subtitulo">Enumeración de resultados</h5>
+                                    <p class="texto-pre">{{ resultadoProyecto?.enumeracionResultados }}</p>
+                                </div>
+
+                                <div class="subseccion" *ngIf="resultadoProyecto?.gradoImpacto">
+                                    <h5 class="subtitulo">Grado de impacto</h5>
+                                    <p class="texto-pre">{{ resultadoProyecto?.gradoImpacto }}</p>
+                                </div>
+
+                                <div class="subseccion" *ngIf="resultadoProyecto?.aportePerspectiva">
+                                    <h5 class="subtitulo">Aporte (presente y futuro)</h5>
+                                    <p class="texto-pre">{{ resultadoProyecto?.aportePerspectiva }}</p>
+                                </div>
+
+                                <div class="subseccion" *ngIf="resultadoProyecto?.actoresRelevantes">
+                                    <h5 class="subtitulo">Actores relevantes</h5>
+                                    <p class="texto-pre">{{ resultadoProyecto?.actoresRelevantes }}</p>
+                                </div>
+
+                                <div class="subseccion" *ngIf="resultadoProyecto?.conclusiones">
+                                    <h5 class="subtitulo">Conclusiones</h5>
+                                    <p class="texto-pre">{{ resultadoProyecto?.conclusiones }}</p>
+                                </div>
+                                <div class="subseccion" *ngIf="(rutasResultado?.length || 0) > 0"
+                                    style="margin-top:8px;">
+                                    <h5 class="subtitulo"><i class="fas fa-paperclip"></i> Evidencias</h5>
+                                    <ul style="margin:6px 0 0 16px;">
+                                        <li *ngFor="let ruta of rutasResultado">
+                                            <a [href]="getUrlDescarga(ruta)" target="_blank" rel="noopener">{{ ruta
+                                                }}</a>
+                                        </li>
+                                    </ul>
+                                </div>
+
+                                <div class="meta" *ngIf="resultadoProyecto?.fechaRegistro"
+                                    style="margin-top:8px; color:#666;">
+                                    Registrado: {{ resultadoProyecto?.fechaRegistro | date:'dd/MM/yyyy HH:mm' }}
+                                </div>
+                            </div>
+                        </ng-container>
+
+                        <ng-template #sinResultado>
+                            <div class="alert alert-light" style="font-size:11px;">
+                                No se ha cargado resultados.
+                            </div>
+                        </ng-template>
+                    </ng-container>
+                </section>
             </div>
-            <div *ngIf="tabSeleccionado === 'formulario'">
-                <app-formulario-evaluacion (continuar)="seleccionarTab('resumen')"></app-formulario-evaluacion>
-            </div>
-            <div *ngIf="tabSeleccionado === 'resumen' && proyecto?.proyecto?.idProyecto as pid">
-                <app-resumen-evaluacion  [idProyecto]="pid">
-                </app-resumen-evaluacion>
-            </div>
+            <app-formulario-evaluacion *ngIf="idJurado != null && tabSeleccionado === 'formulario'"
+                [puedeEditar]="sesionEval.snapshot.puedeEditar" [primeraVez]="sesionEval.snapshot.primeraVez"
+                [idProyecto]="proyecto.proyecto.idProyecto" [idJurado]="idJurado"
+                [fechaFin]="proyecto.proyecto.fechaFin" [sesionTemporal]="sesionEvaluacionTemporal"
+                (sesionTemporalChange)="guardarSesionTemporal($event)"
+                (progresoActualizado)="actualizarProgreso($event)" (continuar)="seleccionarTab('resumen')">
+            </app-formulario-evaluacion>
+
+            <app-resumen-evaluacion *ngIf="tabSeleccionado === 'resumen' && proyecto.proyecto.idProyecto"
+                [idProyecto]="proyecto.proyecto.idProyecto" [puedeEditar]="puedeEditar" [idJurado]="idJurado"
+                [primeraVez]="sesionEval.snapshot.primeraVez" [sesionTemporal]="sesionEvaluacionTemporal"
+                [formBloqueado]="formBloqueado">
+            </app-resumen-evaluacion>
 
         </div>
     </div>
