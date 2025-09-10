@@ -300,7 +300,6 @@ export class GestionarProyectoComponent implements OnInit {
     this.proyectoService.obtenerProyectosUsuario(documento).subscribe({
       next: (data: any) => {
         const proyecto = (data?.proyectos || []).find((p: any) => Number(p.idProyecto) === Number(idProyecto));
-        console.log(proyecto.idProyecto)
 
         if (!proyecto) {
           this.cargandoProyecto = false;
@@ -343,7 +342,6 @@ export class GestionarProyectoComponent implements OnInit {
 
         this.proyectoService.obtenerIndicadoresProyecto(idProyecto).subscribe({
           next: (indicadores: any) => {
-            console.log(indicadores)
             this.areasSeleccionadas = (indicadores?.areasTrabajo || []).map((a: any) => a.idAreaTrabajo);
             this.ciclosSeleccionados = (indicadores?.ciclosVida || []).map((c: any) => c.idCicloVital);
             this.gruposSeleccionados = (indicadores?.gruposProyecto || []).map((g: any) => g.idGrupo);
@@ -1049,7 +1047,6 @@ export class GestionarProyectoComponent implements OnInit {
     this.semanasOcupadas = nuevasOcupadas;
   }
   guardarCronograma() {
-    console.log(this.cronograma);
   }
   guardarProyecto() {
     if (this.modoEdicion) {
@@ -1186,7 +1183,6 @@ export class GestionarProyectoComponent implements OnInit {
         valor: Number(f.valor ?? 0)
       }))
     };
-    console.log(proyecto)
     this.proyectoService.actualizarProyecto(proyecto).subscribe({
       next: () => {
         const formData = new FormData();
@@ -1213,8 +1209,6 @@ export class GestionarProyectoComponent implements OnInit {
       },
       error: (err: any) => {
         console.error("❌ Error al actualizar proyecto:", err);
-        console.log('Detalles de validación:', err?.error?.errors);
-
         this.mostrarAlerta('❌ No se pudo actualizar el proyecto', 'danger');
       }
     });

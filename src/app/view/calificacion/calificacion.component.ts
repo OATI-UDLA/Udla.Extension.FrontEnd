@@ -393,7 +393,6 @@ export class CalificacionComponent implements OnInit, OnDestroy {
 
     this.resultadoSrv.obtenerResultado(idProyecto).subscribe({
       next: (res) => {
-        console.log(res)
         this.resultadoProyecto = this.tieneContenidoResultado(res) ? res : null;
         this.cargandoResultado = false;
 

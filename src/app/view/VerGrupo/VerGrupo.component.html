@@ -108,6 +108,7 @@
           </tfoot>
         </table>
         <div *ngIf="grupoParaAsignarLider" class="card p-2 mt-2 border border-primary">
+          <button type="button" class="btn-cerrar-modal" (click)="grupoParaAsignarLider = null">×</button>
           <div *ngIf="alertaVisible" [ngClass]="['alerta', alertaTipo]">
             <span class="mensaje">{{ alertaMensaje }}</span>
             <button class="cerrar" (click)="cerrarAlerta()">×</button>
@@ -144,7 +145,6 @@
             </div>
           </div>
         </div>
-        <!-- Modal Confirmación -->
         <div class="modal fade" id="confirmCambioLider" tabindex="-1" aria-labelledby="confirmCambioLiderLabel"
           aria-hidden="true">
           <div class="modal-dialog modal-dialog-centered">

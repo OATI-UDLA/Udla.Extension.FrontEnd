@@ -42,7 +42,6 @@ export class ResultadoProyectoComponent {
         }
       },
       error: (err) => {
-        console.log('ℹ️ Proyecto sin resultado registrado aún.');
       }
     });
   }

@@ -2,9 +2,9 @@
   display: flex;
   position: relative;
   flex-direction: column;
-  margin-top: 55px; 
+  margin-top: 10px;
   width: calc(100% - 16.2%);
-  min-height: calc(100vh - 60px);
+  min-height: 100vh;
   transition: margin-left 0.3s ease;
   max-width: 100%;
   overflow: hidden;

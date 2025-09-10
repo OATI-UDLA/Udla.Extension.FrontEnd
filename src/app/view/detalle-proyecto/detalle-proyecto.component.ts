@@ -62,6 +62,7 @@ export class DetalleProyectoComponent implements OnInit {
   archivos: AnexoArchivo[] = [];
   tieneEvaluadores: boolean = false;
   @Output() conceptoFinalChange = new EventEmitter<string>();
+  private vinculacionPorDoc = new Map<string, string>();
 
   anexosTexto: string = '';
   constructor(
@@ -78,7 +79,6 @@ export class DetalleProyectoComponent implements OnInit {
     private poblacionCondicionService: PoblacionCondicionService,
     private poblacionGrupoService: PoblacionGrupoService,
     private productoService: ProductoService,
-    private UnidadMedidaService: UnidadMedidaService,
     private Evaluadores: EvaluadoresService,
     private cdr: ChangeDetectorRef
 
@@ -186,9 +186,20 @@ export class DetalleProyectoComponent implements OnInit {
 
         const internos = data.participantesInternos;
         internos.forEach((i) => {
+          const doc = i.documentoIdentidad;
           this.usuarioService.InformacionUsuario(i.documentoIdentidad).subscribe({
             next: (info) => {
               if (info && info.length > 0) {
+                const u = info[0];
+                if (!u) return;
+                if (u.tipoVinculacion) {
+                  this.vinculacionPorDoc.set(doc, u.tipoVinculacion);
+                  this.cdr.detectChanges();
+                } else if (u.estatus) {
+                  this.vinculacionPorDoc.set(doc, u.estatus);
+                  this.cdr.detectChanges();
+                }
+
                 const yaExiste = this.dependencias.some(d =>
                   d.dependencia === info[0].dependencia &&
                   d.programa === info[0].programa
@@ -203,15 +214,17 @@ export class DetalleProyectoComponent implements OnInit {
             }
           });
           this.infoService.obtenerSemestre(i.documentoIdentidad).subscribe({
-            next: (semestres) => {
-              if (semestres.length > 0) {
+            next: (semestres: any[]) => {
+              if (semestres && semestres.length > 0) {
                 this.semestres[i.documentoIdentidad] = semestres[0].estp_semestreactual;
               }
             },
             error: (err) => {
-              console.error(`Error obteniendo semestre para ${i.documentoIdentidad}`, err);
+              if (err.status !== 404) {
+              }
             }
           });
+
         });
         this.areaTrabajoService.obtenerAreasTrabajo().subscribe(data => this.areasTrabajo = data);
         this.cicloVidaService.obtenerCicloVida().subscribe(data => this.ciclosVida = data);
@@ -247,10 +260,13 @@ export class DetalleProyectoComponent implements OnInit {
     }
     return `${i.nombres} ${i.apellidos}`;
   }
-
   obtenerVinculacion(i: ParticipanteInterno | ParticipanteExterno): string {
-    return 'tipoVinculacion' in i ? i.tipoVinculacion : 'Externo';
+    const doc = i.documentoIdentidad;
+    return this.vinculacionPorDoc.get(doc)
+      || (('tipoVinculacion' in i && (i as any).tipoVinculacion) ? (i as any).tipoVinculacion : '')
+      || 'Externo';
   }
+
   transformarCronograma(cronogramaPlano: CronogramaDTo[]) {
     const estructura: any = {
       objetivoGeneral: '',

@@ -303,14 +303,14 @@ table td:nth-child(2):has-text-matching("[89]|[9][0-9]|100")::after {
   font-weight: 600;
 }
 
-.aprobado {
+.Aprobado {
   background-color: green;
   color: white;
   padding: 5px;
   border-radius: 5px;
 }
 
-.rechazado {
+.Rechazado {
   background-color: red;
   color: white;
   padding: 5px;
@@ -385,35 +385,17 @@ table td:nth-child(2):has-text-matching("[89]|[9][0-9]|100")::after {
   text-align: center;
 }
 
-.aprobado {
-  background-color: rgba(135, 238, 135, 0.733);
-  padding: 7px;
-  font-size: var(--tamano-texto-peque);
-  font-family: var(--fuente-general);
-  border: 1px solid rgb(17, 218, 17);
-  border-radius: 5px;
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-weight: 600;
 }
 
-.aplaazado {
-  background-color: rgba(234, 181, 83, 0.866);
-  color: white !important;
-  font-size: var(--tamano-texto-peque);
-  font-family: var(--fuente-general);
-  border: 1px solid rgba(222, 147, 8, 0.866);
-  padding: 5px 10px;
-  border-radius: 5px;
-  font-weight: bold;
-}
+.badge.aprobado  { background-color: #d4edda; color: #155724; }
+.badge.aplazado  { background-color: #fff3cd; color: #856404; }
+.badge.rechazado { background-color: #f8d7da; color: #721c24; }
 
-.rechazado {
-  background-color: rgba(243, 80, 80, 0.859);
-  color: white !important;
-  font-size: var(--tamano-texto-peque);
-  font-family: var(--fuente-general);
-  border: 1px solid rgba(230, 8, 19, 0.866);
-  padding: 7px;
-  border-radius: 5px;
-}
 .editar-btn {
   background-color: #f1c379db;
   color: white;
@@ -573,24 +555,6 @@ table tbody tr:hover {
   background: #a8a8a8;
 }
 
-.aprobado {
-  background-color: rgba(195, 255, 195, 0.833);
-  border: 1px solid rgb(58, 147, 58);
-  color: white;
-  font-weight: bold;
-  width: 25px;
-  padding: 5px;
-  border-radius: 5px;
-}
-
-.rechazado {
-  background-color: rgba(244, 137, 137, 0.819);
-  border: 1px solid rgb(91, 32, 32);
-  color: white;
-  width: 25px;
-  padding: 5px;
-  border-radius: 5px;
-}
 .card p:last-child {
   word-wrap: break-word;        
   white-space: normal;          

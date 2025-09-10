@@ -60,6 +60,12 @@ export class PdfExtensionService {
         const logoAmazonia = await this.convertImageToBase64();
 
         const docDefinition: any = {
+
+            pageMargins: [40, 110, 40, 60],
+            header: (currentPage: number, pageCount: number, pageSize: any) => {
+                return buildHeaderTable(opciones, logoAmazonia, { currentPage, pageCount });
+            },
+
             content: [],
             styles: {
                 header: { fontSize: 11, bold: true, margin: [0, 7, 0, 7] },
@@ -136,8 +142,8 @@ export class PdfExtensionService {
                     widths: [40, '*'],
                     body: [
                         [
-                            { text: `${numero}.`, bold: true, alignment: 'center',  fontSize: 9 },
-                            { text: titulo.toUpperCase(), bold: true, alignment: 'center' ,  fontSize: 9 }
+                            { text: `${numero}.`, bold: true, alignment: 'center', fontSize: 9 },
+                            { text: titulo.toUpperCase(), bold: true, alignment: 'center', fontSize: 9 }
                         ],
                         [
                             {
@@ -180,77 +186,24 @@ export class PdfExtensionService {
             if (dias === 0) return `${meses} meses`;
             return `${meses} meses y ${dias} días`;
         };
-        function buildHeaderTable(opciones: { incluirResultados?: boolean } | undefined, logoAmazonia: string) {
+        function buildHeaderTable(
+            opciones: { incluirResultados?: boolean } | undefined,
+            logoAmazonia: string,
+            page: { currentPage: number; pageCount: number }
+        ) {
             const conResultados = !!opciones?.incluirResultados;
 
-            if (conResultados) {
-                return {
-                    table: {
-                        widths: ['auto', '*', 'auto', 'auto'],
-                        body: [
-                            [
-                                {
-                                    image: logoAmazonia,
-                                    width: 60,
-                                    rowSpan: 2,
-                                    alignment: 'center',
-                                    border: [true, true, true, true],
-                                    margin: [5, 5, 5, 5]
-                                },
-                                {
-                                    text: 'FORMATO PRESENTACIÓN INFORMES PROYECTOS DE EXTENSIÓN',
-                                    colSpan: 3,
-                                    alignment: 'center',
-                                    bold: true,
-                                    fontSize: 10,
-                                    border: [true, true, true, true]
-                                }, {}, {}
-                            ],
-                            [
-                                {
-                                    text: 'CÓDIGO:\nFO-M-EP-01-05',
-                                    alignment: 'center',
-                                    fontSize: 9,
-                                    border: [true, true, true, true]
-                                },
-                                {
-                                    text: 'VERSIÓN:\n1',
-                                    alignment: 'center',
-                                    fontSize: 9,
-                                    border: [true, true, true, true]
-                                },
-                                {
-                                    text: 'FECHA:\n2016-09-13',
-                                    alignment: 'center',
-                                    fontSize: 9,
-                                    border: [true, true, true, true]
-                                },
-                                {
-                                    text: 'PÁGINA:\n1',
-                                    alignment: 'center',
-                                    fontSize: 9,
-                                    border: [true, true, true, true]
-                                }
-                            ]
-                        ]
-                    },
-                    layout: {
-                        hLineWidth: () => 1,
-                        vLineWidth: () => 1,
-                        hLineColor: () => 'black',
-                        vLineColor: () => 'black',
-                        paddingTop: () => 4,
-                        paddingBottom: () => 4,
-                        paddingLeft: () => 4,
-                        paddingRight: () => 4
-                    },
-                    margin: [0, 0, 0, 10]
-                };
-            }
+            const titulo = conResultados
+                ? 'FORMATO PRESENTACIÓN INFORMES PROYECTOS DE EXTENSIÓN'
+                : 'FORMATO PRESENTACIÓN DE PROYECTOS DE EXTENSIÓN Y/O PROYECCIÓN SOCIAL';
+
+            const codigo = conResultados ? 'FO-M-EP-01-05' : 'FO-M-EP-01-01';
+            const version = conResultados ? '1' : '2';
+            const fecha = conResultados ? '2016-09-13' : '2016-02-02';
 
             return {
                 table: {
-                    widths: ['auto', '*', 'auto', 'auto'],
+                    widths: ['auto', '*', 'auto', 'auto', 'auto'],
                     body: [
                         [
                             {
@@ -262,39 +215,20 @@ export class PdfExtensionService {
                                 margin: [5, 5, 5, 5]
                             },
                             {
-                                text: 'FORMATO PRESENTACIÓN DE PROYECTOS DE EXTENSIÓN Y/O PROYECCIÓN SOCIAL',
-                                colSpan: 3,
+                                text: titulo,
+                                colSpan: 4,
                                 alignment: 'center',
                                 bold: true,
                                 fontSize: 10,
                                 border: [true, true, true, true]
-                            }, {}, {}
+                            }, {}, {}, {}
                         ],
                         [
-                            {
-                                text: 'CÓDIGO:\nFO-M-EP-01-01',
-                                alignment: 'center',
-                                fontSize: 9,
-                                border: [true, true, true, true]
-                            },
-                            {
-                                text: 'VERSIÓN:\n2',
-                                alignment: 'center',
-                                fontSize: 9,
-                                border: [true, true, true, true]
-                            },
-                            {
-                                text: 'FECHA:\n2016-02-02',
-                                alignment: 'center',
-                                fontSize: 9,
-                                border: [true, true, true, true]
-                            },
-                            {
-                                text: 'PÁGINA:\n1',
-                                alignment: 'center',
-                                fontSize: 9,
-                                border: [true, true, true, true]
-                            }
+                            {},
+                            { text: `CÓDIGO:\n${codigo}`, alignment: 'center', fontSize: 9, border: [true, true, true, true] },
+                            { text: `VERSIÓN:\n${version}`, alignment: 'center', fontSize: 9, border: [true, true, true, true] },
+                            { text: `FECHA:\n${fecha}`, alignment: 'center', fontSize: 9, border: [true, true, true, true] },
+                            { text: `PÁGINA:\n${page.currentPage} de ${page.pageCount}`, alignment: 'center', fontSize: 9, border: [true, true, true, true] }
                         ]
                     ]
                 },
@@ -308,10 +242,11 @@ export class PdfExtensionService {
                     paddingLeft: () => 4,
                     paddingRight: () => 4
                 },
-                margin: [0, 0, 0, 10]
+                width: 350,
+                alignment: 'center',
+                margin: [20, 20, 20, 10]
             };
         }
-
         const buildCronogramaTable = () => {
             const header1 = [
                 { text: 'CONCEPTO', colSpan: 3, alignment: 'center', fontSize: 10, bold: false, fillColor: '#f2f2f2', border: [true, true, true, true] }, {}, {},
@@ -320,12 +255,6 @@ export class PdfExtensionService {
                 { text: 'PERIODO 3', colSpan: 4, alignment: 'center', fontSize: 10, bold: false, fillColor: '#d9d9d9', border: [true, true, true, true] }, {}, {}, {},
                 { text: 'PERIODO 4', colSpan: 4, alignment: 'center', fontSize: 10, bold: false, fillColor: '#d9d9d9', border: [true, true, true, true] }, {}, {}, {}
             ];
-
-            const header2 = [
-                {}, {}, {},
-                ...Array(16).fill({ text: '', border: [true, true, true, true] })
-            ];
-
             const body: any[] = [
                 [
                     {
@@ -376,32 +305,7 @@ export class PdfExtensionService {
             });
             return body;
         };
-        function seccionTitulo(numero: number | string, titulo: string) {
-            return {
-                table: {
-                    widths: [40, '*'],
-                    body: [[
-                        { text: `${numero}.`, bold: true, alignment: 'center' },
-                        { text: titulo.toUpperCase(), bold: true, alignment: 'center', fontSize: 10, }
-                    ]]
-                },
-                layout: {
-                    hLineWidth: () => 1,
-                    vLineWidth: () => 1,
-                    hLineColor: () => 'black',
-                    vLineColor: () => 'black',
-                    paddingTop: () => 4,
-                    paddingBottom: () => 4,
-                    paddingLeft: () => 0,
-                    paddingRight: () => 0
-                },
-                margin: [0, 10, 0, 6]
-            };
-        }
-
         const { proyecto, integrantes, semestres, dependencias, proyectoIndicadores, cronograma, cronogramaDto, referencias, anexosTexto, archivos } = datos;
-        const header = buildHeaderTable(opciones, logoAmazonia);
-        docDefinition.content.push(header);
 
         docDefinition.content.push(
 
@@ -584,29 +488,30 @@ export class PdfExtensionService {
                         {
                             text: '1.7 Duración:',
                             bold: true,
-                            colSpan: 2,
-                            fontSize: 11,
+                            fontSize: 9,
                             border: [true, true, true, true],
                             margin: [2, 2, 0, 2]
                         },
                         {
-                            text: datos.proyecto?.fechaInicio && datos.proyecto?.fechaFin
-                                ? calcularDuracion(datos.proyecto.fechaInicio, datos.proyecto.fechaFin)
-                                : 'N/D',
+                            text:
+                                datos.proyecto?.fechaInicio && datos.proyecto?.fechaFin
+                                    ? calcularDuracion(datos.proyecto.fechaInicio, datos.proyecto.fechaFin)
+                                    : 'N/D',
                             fontSize: 9,
                             border: [true, true, true, true],
                             alignment: 'left'
                         }
-
                     ],
                     [
                         {
                             text: '1.7.1 Fecha de inicio:',
-                            bold: true, fontSize: 11,
+                            bold: true, fontSize: 9,
                             border: [true, true, true, true]
                         },
                         {
-                            text: datos.proyecto?.fechaInicio ? (new Date(datos.proyecto.fechaInicio)).toLocaleDateString() : 'N/D',
+                            text: datos.proyecto?.fechaInicio
+                                ? new Date(datos.proyecto.fechaInicio).toLocaleDateString()
+                                : 'N/D',
                             border: [true, true, true, true],
                             fontSize: 9
                         }
@@ -614,12 +519,15 @@ export class PdfExtensionService {
                     [
                         {
                             text: '1.7.2 Fecha de culminación:',
-                            bold: true, fontSize: 11,
+                            bold: true, fontSize: 9,
                             border: [true, true, true, true]
                         },
                         {
-                            text: datos.proyecto?.fechaFin ? (new Date(datos.proyecto.fechaFin)).toLocaleDateString() : 'N/D',
-                            border: [true, true, true, true], fontSize: 9
+                            text: datos.proyecto?.fechaFin
+                                ? new Date(datos.proyecto.fechaFin).toLocaleDateString()
+                                : 'N/D',
+                            border: [true, true, true, true],
+                            fontSize: 9
                         }
                     ]
                 ]
@@ -1120,17 +1028,17 @@ export class PdfExtensionService {
         if (!opciones?.incluirResultados) {
             const contenidoBiblio =
                 (referencias && referencias.length > 0)
-                    ? { ul: referencias, fontSize: 9  }
-                    : { text: 'No se han cargado referencias.', italics: true, fontSize: 9  };
+                    ? { ul: referencias, fontSize: 9 }
+                    : { text: 'No se han cargado referencias.', italics: true, fontSize: 9 };
 
             const contenidoAnexos = {
                 stack: [
                     (anexosTexto
-                        ? { text: anexosTexto, fontSize: 9  }
-                        : { text: 'No se han escrito anexos.', italics: true, fontSize: 9  }),
+                        ? { text: anexosTexto, fontSize: 9 }
+                        : { text: 'No se han escrito anexos.', italics: true, fontSize: 9 }),
                     (archivos && archivos.length > 0
-                        ? { ul: archivos.map((a: any) => a.nombre), margin: [0, 6, 0, 0], fontSize: 9  }
-                        : { text: 'No se han cargado archivos.', italics: true, margin: [0, 6, 0, 0], fontSize: 9  })
+                        ? { ul: archivos.map((a: any) => a.nombre), margin: [0, 6, 0, 0], fontSize: 9 }
+                        : { text: 'No se han cargado archivos.', italics: true, margin: [0, 6, 0, 0], fontSize: 9 })
                 ]
             };
 

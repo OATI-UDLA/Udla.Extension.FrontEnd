@@ -109,7 +109,6 @@ export class ProyectosComponent implements OnInit {
       next: (respuesta: DetalleProyectosUsuario) => {
         this.participantesInternos = respuesta.participantesInternos;
         this.proyectos = respuesta.proyectos.map((p: ProyectoUsuario) => {
-          console.log(this.proyecto)
           const grupo = this.participantesInternos.find(i => i.idProyecto === p.idProyecto)?.tituloGrupo ?? '';
           const lider = this.participantesInternos.find(i => i.idProyecto === p.idProyecto && i.esLider);
           const nombreLider = lider?.nombreCompleto ?? 'Sin líder asignado';

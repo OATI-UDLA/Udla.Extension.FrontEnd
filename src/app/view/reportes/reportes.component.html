@@ -299,8 +299,11 @@
                                                 <td>{{ i.nombreCompleto }}</td>
                                                 <td>{{ i.documentoIdentidad }}</td>
                                                 <td>{{ i.tipoVinculacion }}</td>
-                                                <td>{{ i.programa }}</td>
-                                                <td>{{ i.dependencia }}</td>
+                                                <td>{{ $any(i).programa ?? $any(i).programaAcademico ?? $any(i).carrera
+                                                    ?? '—' }}</td>
+                                                <td>{{ $any(i).dependencia ?? $any(i).facultad ??
+                                                    $any(i).dependenciaAcademica ?? '—' }}</td>
+
 
                                             </tr>
                                             <tr *ngIf="!internosFiltrados.length">

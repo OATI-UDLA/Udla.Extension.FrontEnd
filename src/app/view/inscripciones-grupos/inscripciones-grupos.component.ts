@@ -276,51 +276,52 @@ export class InscripcionesGruposComponent implements OnInit {
     });
   }
 
-  generarPDF() {
-    const elemento = document.getElementById('contenido-pdf');
-    if (!elemento) return;
+  async generarPDF() {
+    const original = document.getElementById('contenido-pdf');
+    if (!original) return;
+    const clone = original.cloneNode(true) as HTMLElement;
+    clone.id = 'contenido-pdf-clone';
+    clone.classList.add('pdf-rendering');
+    document.body.appendChild(clone);
 
-    elemento.style.display = 'block';
-    window.scrollTo(0, 0);
+    try {
+      if ((document as any).fonts?.ready) {
+        await (document as any).fonts.ready;
+      }
+      await new Promise(r => setTimeout(r, 50));
 
-    setTimeout(() => {
-      html2canvas(elemento, {
+      const canvas = await html2canvas(clone, {
         useCORS: true,
         scale: 3,
         scrollY: 0
-      }).then(canvas => {
-        const imgData = canvas.toDataURL('image/png');
-        const pdf = new jsPDF('p', 'mm', 'A4');
-        const imgWidth = 180;
-        const pageHeight = 290;
-        const imgHeight = (canvas.height * imgWidth) / canvas.width;
+      });
 
-        let heightLeft = imgHeight;
-        let position = 0;
+      const imgData = canvas.toDataURL('image/png');
+      const pdf = new jsPDF('p', 'mm', 'A4');
+      const imgWidth = 180;     
+      const pageHeight = 290;   
+      const imgHeight = (canvas.height * imgWidth) / canvas.width;
 
+      let heightLeft = imgHeight;
+      let position = 0;
+
+      pdf.addImage(imgData, 'PNG', 15, position, imgWidth, imgHeight);
+      heightLeft -= pageHeight;
+
+      while (heightLeft > 0) {
+        position -= pageHeight;
+        pdf.addPage();
         pdf.addImage(imgData, 'PNG', 15, position, imgWidth, imgHeight);
         heightLeft -= pageHeight;
+      }
 
-        while (heightLeft > 0) {
-          position -= pageHeight;
-          pdf.addPage();
-          pdf.addImage(imgData, 'PNG', 15, position, imgWidth, imgHeight);
-          heightLeft -= pageHeight;
-        }
-        pdf.save(`Inscripcion_Grupo_${this.grupoSeleccionado?.titulo || 'Grupo'}.pdf`);
-        elemento.style.display = 'none';
-
-        setTimeout(() => {
-          const clone = elemento.cloneNode(true) as HTMLElement;
-          elemento.replaceWith(clone);
-        }, 100);
-      }).catch(err => {
-        console.error("❌ Error al generar PDF:", err);
-        elemento.style.display = 'none';
-      });
-    }, 200);
+      pdf.save(`Inscripcion_Grupo_${this.grupoSeleccionado?.titulo || 'Grupo'}.pdf`);
+    } catch (err) {
+      console.error('❌ Error al generar PDF:', err);
+    } finally {
+      clone.remove();
+    }
   }
-
   cambiarPagina(pagina: number) {
     if (pagina >= 1 && pagina <= this.totalPages) {
       this.currentPage = pagina;

@@ -5,7 +5,7 @@ import { cargarRango } from 'src/app/model/RangoCalificacion.model';
 import { EvaluadoresService } from 'src/app/service/Evaluador.service';
 import { PermisosService } from 'src/app/service/Permisos.service';
 import { RangoService } from 'src/app/service/RangoCalificacion.service';
-import { ProyectoService } from 'src/app/service/Proyecto.service'; // <-- NUEVO
+import { ProyectoService } from 'src/app/service/Proyecto.service'; 
 
 @Component({
   selector: 'app-resultado-calificacion',
@@ -78,7 +78,7 @@ export class ResultadoCalificacionComponent implements OnInit, OnChanges {
     }
   }
 
-  private verificarSiEsLider(documento: string, idProyecto: number) { 
+  private verificarSiEsLider(documento: string, idProyecto: number) {
     this.proyectoService.obtenerProyectosUsuario(documento).subscribe({
       next: (detalle: any) => {
         const internos = detalle?.participantesInternos || [];
@@ -175,18 +175,18 @@ export class ResultadoCalificacionComponent implements OnInit, OnChanges {
     const r = this.rangos.find(x => ponderado >= x.puntajeMinimo && ponderado <= x.puntajeMaximo);
     return r ? (r.estado || '—') : `Fuera de rango (${ponderado})`;
   }
-
   get conceptoFinal(): string {
     return this.conceptoPorPuntaje(this.selectedJurado?.ponderado);
   }
-
   get conceptoFinalClass(): string {
-    const c = this.conceptoFinal.toLowerCase();
-    if (c.includes('aprob')) return 'aprobado';
-    if (c.includes('rechaz')) return 'rechazado';
-    if (c.includes('excelente')) return 'excelente';
-    if (c.includes('bueno')) return 'bueno';
-    return '';
+    const c = this.conceptoFinal
+      .normalize('NFD').replace(/\p{Diacritic}/gu, '')
+      .toUpperCase();
+
+    if (c.includes('APROB')) return 'badge aprobado';
+    if (c.includes('APLAZ')) return 'badge aplazado';
+    if (c.includes('RECHAZ')) return 'badge rechazado';
+    return 'badge';
   }
 
   editarProyecto() {

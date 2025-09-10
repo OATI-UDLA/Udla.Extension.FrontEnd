@@ -17,7 +17,8 @@ export class RolesPermisosComponent implements OnInit {
   mostrarModalEditar = false;
   nuevoRol = { nombre: '', color: '', todosLosPermisos: false };
   colores = ['#f44336', '#2196f3', '#4caf50', '#ffeb3b', '#9c27b0', '#e91e63'];
-
+  private requestId = 0;
+  mostrarResultados = false;
   rolesConUsuarios: RolConConteoUsuarios[] = [];
   mostrarModalUsuariosRol = false;
   usuariosDelRol: any[] = [];
@@ -186,31 +187,42 @@ export class RolesPermisosComponent implements OnInit {
     this.permisos.forEach(p => p.seleccionado = false);
   }
   buscarUsuario() {
-    if (this.busquedaUsuario.trim() === '') {
+    const q = this.busquedaUsuario.trim();
+    if (!q) {
       this.usuariosEncontrados = [];
-      this.usuarioSeleccionado = null;
-    } else {
-      this.usuariosService.buscarUsuariosPorPrefijo(this.busquedaUsuario).subscribe(
-        (usuarios) => {
-          this.usuariosEncontrados = usuarios;
-        },
-        (error) => {
-          console.error('Error al buscar usuarios:', error);
-          this.usuariosEncontrados = [];
-        }
-      );
+      this.mostrarResultados = false;
+      return;
     }
+
+    const myId = ++this.requestId;
+    this.mostrarResultados = true;
+
+    this.usuariosService.buscarUsuariosPorPrefijo(q).subscribe({
+      next: (usuarios) => {
+        if (myId !== this.requestId) return;
+        this.usuariosEncontrados = usuarios || [];
+        this.mostrarResultados = this.usuariosEncontrados.length > 0;
+      },
+      error: () => {
+        if (myId !== this.requestId) return;
+        this.usuariosEncontrados = [];
+        this.mostrarResultados = false;
+      }
+    });
+  }
+
+  seleccionarUsuario(usuario: any) {
+    this.usuarioSeleccionado = usuario;
+    this.busquedaUsuario = usuario.nombreCompleto || usuario.nommbreCompleto;
+    this.usuariosEncontrados = [];
+    this.mostrarResultados = false;
+    this.requestId++;
   }
 
   tienePermisosSeleccionados(): boolean {
     return this.permisos.some(p => p.seleccionado);
   }
-  seleccionarUsuario(usuario: any) {
-    this.usuarioSeleccionado = usuario;
-    this.busquedaUsuario = usuario.nommbreCompleto;
-    this.usuariosEncontrados = [];
-    this.busquedaUsuario = usuario.nommbreCompleto;
-  }
+
 
   mostrarAlerta(mensaje: string, tipo: 'success' | 'danger' | 'warning') {
     this.alertaMensaje = mensaje;
@@ -416,7 +428,7 @@ export class RolesPermisosComponent implements OnInit {
       documentoIdentidad: usuario.documentoIdentidad
     };
     this.nuevoRolSeleccionadoId = null;
-    
+
     this.mostrarModalCambioRol = true;
     this.cargarRolesYConteo();
   }

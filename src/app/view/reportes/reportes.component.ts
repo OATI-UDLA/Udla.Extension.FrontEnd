@@ -81,8 +81,8 @@ export class ReportesComponent implements OnInit, AfterViewInit, OnDestroy {
   selectedDocumento: string | null = null;
 
   private get proyectosAll() { return this.proyectosUsuario?.proyectos ?? []; }
-  private get internosAll() { return this.internosUnicos ?? []; }
-  private get externosAll() { return this.externosUnicos ?? []; }
+  private get internosAll() { return this.proyectosUsuario?.participantesInternos ?? []; }
+  private get externosAll() { return this.proyectosUsuario?.participantesExternos ?? []; }
   private get seguimientosAll() { return this.seguimientosLista ?? []; }
   selectedConvocatoriaId: number | null = null;
   ordenIdAsc: boolean = false;
@@ -137,8 +137,6 @@ export class ReportesComponent implements OnInit, AfterViewInit, OnDestroy {
     this.obtenerConvocatorias();
     this.cargarIndicadoresBase();
     this.cargarReportesDesdeServicios();
-    console.log(this.cargarReportesDesdeServicios())
-
     this.cargarProyectosUsuario();
   }
 
@@ -146,8 +144,27 @@ export class ReportesComponent implements OnInit, AfterViewInit, OnDestroy {
     this.initEstudiantesChart();
     this.initAreasStackedChart();
     setTimeout(() => this.ensurePieChart(), 0);
-
   }
+  private uniqueBy<T>(arr: T[], getKey: (x: T) => string | number | null | undefined): T[] {
+    const m = new Map<string, T>();
+    for (const x of arr) {
+      const k = getKey(x);
+      if (k === null || k === undefined) continue;
+      const key = String(k).trim();
+      if (!key) continue;
+      if (!m.has(key)) m.set(key, x);
+    }
+    return Array.from(m.values());
+  }
+
+  private uniqueInternos(arr: any[]) {
+    return this.uniqueBy(arr, i => i?.documentoIdentidad ?? i?.pegeId);
+  }
+
+  private uniqueExternos(arr: any[]) {
+    return this.uniqueBy(arr, e => e?.documentoIdentidad ?? e?.idUsuarioExterno);
+  }
+
   cargarProyectosUsuario(): void {
     const documento = localStorage.getItem('documento');
     if (!documento) {
@@ -158,7 +175,6 @@ export class ReportesComponent implements OnInit, AfterViewInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (res) => {
-          console.log(res)
           this.proyectosUsuario = res;
           const internos = res?.participantesInternos ?? [];
           const docsUnicos = Array.from(
@@ -175,7 +191,6 @@ export class ReportesComponent implements OnInit, AfterViewInit, OnDestroy {
               map(lista => ({ doc, info: (lista ?? [])[0] }))
             )
           );
-
           forkJoin(peticiones)
             .pipe(takeUntil(this.destroy$))
             .subscribe({
@@ -189,16 +204,13 @@ export class ReportesComponent implements OnInit, AfterViewInit, OnDestroy {
                   const doc = (i?.documentoIdentidad || '').toString().trim();
                   const info = mapa.get(doc);
 
-                  return info
-                    ? {
-                      ...i,
-                      ...info,
-                      tipoVinculacion: info?.vinculacion ?? info?.tipoVinculacion
-                    }
-                    : i;
-                });
+                  if (!info) return i;
 
-                console.log('[ParticipantesInternos enriquecidos]', this.proyectosUsuario!.participantesInternos);
+                  const mezclado = { ...info, ...i };
+                  mezclado.tipoVinculacion = info?.vinculacion ?? info?.tipoVinculacion ?? i?.tipoVinculacion;
+
+                  return mezclado;
+                });
               },
               error: (e) => console.error('[InformacionUsuario] Error enriqueciendo internos:', e)
             });
@@ -209,6 +221,20 @@ export class ReportesComponent implements OnInit, AfterViewInit, OnDestroy {
   get tieneDatosUsuario(): boolean {
     return !!this.proyectosUsuario;
   }
+  private getProyectoId(obj: any): number | null {
+    if (!obj) return null;
+    const candidates = [
+      obj.fK_IdProyecto, obj.fk_IdProyecto,
+      obj.idProyecto, obj.proyectoId,
+      obj.fkProyecto, obj.fKProyecto
+    ];
+    for (const c of candidates) {
+      const n = this.toNum(c);
+      if (n !== null) return n;
+    }
+    return null;
+  }
+
   seguimientosDeProyecto(idProyecto: number) {
     const lista = (this.seguimientosLista || this.seguimientosAll || [])
       .filter((s: any) => s.fK_IdProyecto === idProyecto);
@@ -321,12 +347,28 @@ export class ReportesComponent implements OnInit, AfterViewInit, OnDestroy {
     const c = this.convocatorias.find(x => x.idConvocatoria === this.selectedConvocatoriaId);
     return c?.titulo ?? null;
   }
-  private getGrupoId(g: any): number | null {
-    return this.toNumOrNull(g?.idGrupo ?? g?.id ?? g?.grupoId ?? g?.grupo?.id);
-  }
   public toNumOrNull(x: any): number | null {
     const n = Number(x);
     return Number.isFinite(n) && n > 0 ? n : null;
+  }
+  private toNum(value: any): number | null {
+    if (value === null || value === undefined) return null;
+    const n = Number(String(value).trim());
+    return Number.isFinite(n) ? n : null;
+  }
+  private getIdGrupo(obj: any): number | null {
+    if (!obj) return null;
+    const candidatos = [
+      obj.idGrupo,
+      obj.grupoId,
+      obj.grupo?.id,
+      obj.detalle?.idGrupo,
+    ];
+    for (const c of candidatos) {
+      const n = this.toNum(c);
+      if (n !== null) return n;
+    }
+    return null;
   }
   private getConvocatoriaIdDeProyecto(p: any): number | null {
     return this.toNumOrNull(p?.fK_IdConvocatoria ?? p?.fk_IdConvocatoria ?? p?.idConvocatoria);
@@ -359,7 +401,6 @@ export class ReportesComponent implements OnInit, AfterViewInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (resp) => {
-          console.log(resp)
           const norm = this.normalizarIndicadores(resp);
           this.indicadoresCache.set(idProyecto, norm);
           this.selectedProjectIndicators = norm;
@@ -369,12 +410,6 @@ export class ReportesComponent implements OnInit, AfterViewInit, OnDestroy {
           this.selectedProjectIndicators = null;
         }
       });
-  }
-  private programaGrupoDe(g: any): string {
-    return (g?.programa ?? g?.carrera ?? '').toString();
-  }
-  private facultadGrupoDe(g: any): string {
-    return (g?.facultad ?? g?.dependencia ?? '').toString();
   }
   private normalizarIndicadores(raw: any) {
     const toSet = (arr: any, keys: string[]) => {
@@ -397,43 +432,82 @@ export class ReportesComponent implements OnInit, AfterViewInit, OnDestroy {
 
   get internosFiltrados() {
     if (this.selectedDocumento) {
-      return this.internosAll.filter((i: any) => (i.documentoIdentidad || '').toString() === this.selectedDocumento);
+      const base = this.internosAll.filter((i: any) =>
+        (i.documentoIdentidad || '').toString() === this.selectedDocumento
+      );
+      return this.uniqueInternos(base);
     }
     if (this.selectedProjectId != null) {
-      const proj: any = this.proyectosAll.find((p: any) => p.idProyecto === this.selectedProjectId);
-      if (proj?.idGrupo != null) {
-        return this.internosAll.filter((i: any) => i.idGrupo === proj.idGrupo);
+      let base = this.internosAll.filter((i: any) => this.getProyectoId(i) === this.selectedProjectId);
+
+      if (!base.length) {
+        const proj = this.proyectosAll.find((p: any) => p?.idProyecto === this.selectedProjectId);
+        const gid = this.getIdGrupo(proj);
+        if (gid !== null) base = this.internosAll.filter((i: any) => this.getIdGrupo(i) === gid);
       }
+      return this.uniqueInternos(base);
     }
     if (this.selectedConvocatoriaId != null) {
-      const proys = this.proyectosAll.filter((p: any) => this.getConvocatoriaIdDeProyecto(p) === this.selectedConvocatoriaId);
-      const grupos = new Set(proys.map((p: any) => p.idGrupo).filter((g: any) => g != null));
-      if (grupos.size) return this.internosAll.filter((i: any) => grupos.has(i.idGrupo));
+      const proys = this.proyectosAll.filter((p: any) =>
+        this.getConvocatoriaIdDeProyecto(p) === this.selectedConvocatoriaId
+      );
+      const grupos = new Set(
+        proys.map((p: any) => this.getIdGrupo(p)).filter((g: number | null) => g !== null) as number[]
+      );
+      if (grupos.size) {
+        const base = this.internosAll.filter((i: any) => grupos.has(this.getIdGrupo(i) as number));
+        return this.uniqueInternos(base);
+      }
     }
+    return this.uniqueInternos(this.internosAll);
+  }
+  private getGroupIdByProject(idProyecto: number): number | null {
+    if (!idProyecto) return null;
 
-    return this.internosAll;
+    const p = this.proyectosAll.find(x => Number(x?.idProyecto) === Number(idProyecto));
+    const gid1 = this.getIdGrupo(p);
+    if (gid1 !== null) return gid1;
+
+    const match = this.todosProyectos.find(x => Number(x?.idProyecto) === Number(idProyecto));
+    const gid2 = this.getIdGrupo(match);
+    return gid2;
   }
   get externosFiltrados() {
     if (this.selectedDocumento) {
-      const integ = this.internosAll.find((i: any) => (i.documentoIdentidad || '').toString() === this.selectedDocumento);
-      if (integ?.idGrupo != null) {
-        return this.externosAll.filter((e: any) => e.idGrupo === integ.idGrupo);
+      const integ = this.internosAll.find((i: any) =>
+        (i.documentoIdentidad || '').toString() === this.selectedDocumento
+      );
+      const gid = this.getIdGrupo(integ);
+      if (gid !== null) {
+        return this.uniqueExternos(this.externosAll.filter((e: any) => this.getIdGrupo(e) === gid));
       }
     }
-    if (this.selectedProjectId != null) {
-      const proj: any = this.proyectosAll.find((p: any) => p.idProyecto === this.selectedProjectId);
-      if (proj?.idGrupo != null) {
-        return this.externosAll.filter((e: any) => e.idGrupo === proj.idGrupo);
-      }
-    }
-    if (this.selectedConvocatoriaId != null) {
-      const proys = this.proyectosAll.filter((p: any) => this.getConvocatoriaIdDeProyecto(p) === this.selectedConvocatoriaId);
-      const grupos = new Set(proys.map((p: any) => p.idGrupo).filter((g: any) => g != null));
-      if (grupos.size) return this.externosAll.filter((e: any) => grupos.has(e.idGrupo));
-    }
-    return this.externosAll;
-  }
 
+    if (this.selectedProjectId != null) {
+      let base = this.externosAll.filter((e: any) => this.getProyectoId(e) === this.selectedProjectId);
+
+      if (!base.length) {
+        const proj = this.proyectosAll.find((p: any) => p?.idProyecto === this.selectedProjectId);
+        const gid = this.getIdGrupo(proj);
+        if (gid !== null) base = this.externosAll.filter((e: any) => this.getIdGrupo(e) === gid);
+      }
+      return this.uniqueExternos(base);
+    }
+
+    if (this.selectedConvocatoriaId != null) {
+      const proys = this.proyectosAll.filter((p: any) =>
+        this.getConvocatoriaIdDeProyecto(p) === this.selectedConvocatoriaId
+      );
+      const grupos = new Set(
+        proys.map((p: any) => this.getIdGrupo(p)).filter((g: number | null) => g !== null) as number[]
+      );
+      if (grupos.size) {
+        return this.uniqueExternos(this.externosAll.filter((e: any) => grupos.has(this.getIdGrupo(e) as number)));
+      }
+    }
+
+    return this.uniqueExternos(this.externosAll);
+  }
   get seguimientosFiltrados() {
     if (this.selectedProjectId != null) {
       return this.seguimientosAll.filter((s: any) => s.fK_IdProyecto === this.selectedProjectId);
@@ -461,13 +535,15 @@ export class ReportesComponent implements OnInit, AfterViewInit, OnDestroy {
     this.selectedProjectId = (this.selectedProjectId === id) ? null : id;
 
     if (this.selectedProjectId) {
+        this.internosAll.filter((i: any) => this.getProyectoId(i) === this.selectedProjectId).length
+        this.externosAll.filter((e: any) => this.getProyectoId(e) === this.selectedProjectId).length;
+
       this.selectedDocumento = null;
       this.cargarIndicadoresDeProyecto(this.selectedProjectId);
     } else {
       this.selectedProjectIndicators = null;
     }
   }
-
 
   selectIntegrante(i: any) {
     const doc = (i?.documentoIdentidad || '').toString() || null;
@@ -636,56 +712,28 @@ export class ReportesComponent implements OnInit, AfterViewInit, OnDestroy {
     this.indicadoresPieChart.data.datasets[0].data = data;
     this.indicadoresPieChart.update();
   }
-private cargarReportesDesdeServicios() {
-  this.inscripcionGrupoService.obtenerGruposInscritos()
-    .pipe(
-      tap((grupos) => {
-        console.log('[SERVICIO] obtenerGruposInscritos → RAW:', grupos);
-        console.log('[SERVICIO] total grupos:', Array.isArray(grupos) ? grupos.length : 'no-array');
-      }),
-      takeUntil(this.destroy$)
-    )
-    .subscribe({
-      next: (grupos) => {
-        this.grupoMap.clear();
-        (grupos || []).forEach(g => {
-          const id = Number(g?.idGrupo);
-          if (Number.isFinite(id)) this.grupoMap.set(id, g);
-        });
-        console.log('[MAP] grupoMap.size:', this.grupoMap.size);
-      },
-      error: (e) => console.error('[SERVICIO] Error obtenerGruposInscritos:', e)
-    });
-}
-
-
-  private calcularDocentes(grupos: any[]) {
-    const set = new Set<string>();
-    grupos?.forEach(g => g?.integrantes?.forEach((i: any) => {
-      const rol = (i?.rol || '').toLowerCase();
-      if (rol === 'docente' && i?.documento) set.add(i.documento);
-    }));
+  private cargarReportesDesdeServicios() {
+    this.inscripcionGrupoService.obtenerGruposInscritos()
+      .pipe(
+        tap((grupos) => {
+        }),
+        takeUntil(this.destroy$)
+      )
+      .subscribe({
+        next: (grupos) => {
+          this.grupoMap.clear();
+          (grupos || []).forEach(g => {
+            const id = Number(g?.idGrupo);
+            if (Number.isFinite(id)) this.grupoMap.set(id, g);
+          });
+        },
+        error: (e) => console.error('[SERVICIO] Error obtenerGruposInscritos:', e)
+      });
   }
   private grupoDe(idGrupo?: number | null) {
     const id = Number(idGrupo);
     return Number.isFinite(id) ? (this.grupoMap.get(id) ?? null) : null;
   }
-
-  private calcularEstudiantesPorPrograma(grupos: any[]) {
-    const map = new Map<string, number>();
-    grupos?.forEach(g => g?.integrantes?.forEach((i: any) => {
-      const rol = (i?.rol || '').toLowerCase();
-      if (rol === 'estudiante') {
-        const programa = (i?.programa || 'Sin programa').trim();
-        map.set(programa, (map.get(programa) || 0) + 1);
-      }
-    }));
-    this.estudiantesPorPrograma = Array.from(map.entries())
-      .map(([programa, cantidad]) => ({ programa, cantidad }))
-      .sort((a, b) => b.cantidad - a.cantidad);
-    this.updateEstudiantesChart();
-  }
-
   private extraerProyectosDesdeGrupos(grupos: any[]): Array<{ idProyecto?: number; estado?: string; idAreaTrabajo?: number; idGrupo?: number }> {
     const lista: Array<{ idProyecto?: number; estado?: string; idAreaTrabajo?: number; idGrupo?: number }> = [];
     grupos?.forEach(g => g?.proyectos?.forEach((p: any) => {
@@ -698,34 +746,6 @@ private cargarReportesDesdeServicios() {
     }));
     return lista;
   }
-
-  private calcularProyectosPorArea() {
-    const byArea = new Map<number, { ejecutados: number; enProceso: number; total: number; grupos: Set<number> }>();
-
-    this.todosProyectos.forEach(p => {
-      const idArea = p?.idAreaTrabajo ?? -1;
-      const reg = byArea.get(idArea) || { ejecutados: 0, enProceso: 0, total: 0, grupos: new Set<number>() };
-      reg.total += 1;
-
-      const estado = (p?.estado || '').toLowerCase();
-      if (estado === 'ejecutado' || estado === 'finalizado') reg.ejecutados += 1;
-      if (estado === 'en proceso' || estado === 'en_proceso' || estado === 'proceso') reg.enProceso += 1;
-
-      if (p?.idGrupo != null) reg.grupos.add(p.idGrupo);
-      byArea.set(idArea, reg);
-    });
-
-    this.proyectosPorArea = Array.from(byArea.entries()).map(([idArea, v]) => ({
-      area: this.areasMap.get(idArea) || 'Sin área',
-      ejecutados: v.ejecutados,
-      enProceso: v.enProceso,
-      totalProyectos: v.total,
-      grupos: v.grupos.size
-    })).sort((a, b) => b.totalProyectos - a.totalProyectos);
-
-    this.updateAreasStackedChart();
-  }
-
   private initEstudiantesChart() {
     const ctx = (document.getElementById('estudiantesChart') as HTMLCanvasElement)?.getContext('2d');
     if (!ctx) return;
@@ -738,13 +758,6 @@ private cargarReportesDesdeServicios() {
         scales: { x: { beginAtZero: true } }
       }
     });
-  }
-
-  private updateEstudiantesChart() {
-    if (!this.estudiantesChart) return;
-    this.estudiantesChart.data.labels = this.estudiantesPorPrograma.map(x => x.programa);
-    this.estudiantesChart.data.datasets[0].data = this.estudiantesPorPrograma.map(x => x.cantidad);
-    this.estudiantesChart.update();
   }
 
   private initAreasStackedChart() {

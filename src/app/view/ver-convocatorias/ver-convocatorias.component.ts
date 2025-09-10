@@ -94,7 +94,6 @@ export class VerConvocatoriasComponent implements OnInit {
   actualizarEstadoConvocatoria(id: number, nuevoEstado: number): void {
     this.convocatoriaService.actualizarEstado(id, nuevoEstado).subscribe(
       () => {
-        console.log(`Estado de la convocatoria ${id} actualizado a ${nuevoEstado}`);
       },
       (error) => {
         console.error(`Error al actualizar el estado de la convocatoria ${id}:`, error);

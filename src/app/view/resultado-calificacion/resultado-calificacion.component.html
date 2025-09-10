@@ -50,11 +50,13 @@
     </p>
     <p><strong>Concepto Final:</strong>
       <span [ngClass]="{
-      'aprobado': selectedJurado?.conceptoFinal === 'APROBADO',
-      'aplaazado': selectedJurado?.conceptoFinal === 'APLAZADO',
-      'rechazado': selectedJurado?.conceptoFinal === 'NO APROBADO'
-    }"> {{ selectedJurado?.conceptoFinal || 'Falta concepto' }}
+  'aprobado':   (conceptoFinal || '').toUpperCase().includes('APROB'),
+  'aplazado':   (conceptoFinal || '').toUpperCase().includes('APLAZ'),
+  'rechazado':  (conceptoFinal || '').toUpperCase().includes('RECHAZ')
+}" class="badge">
+        {{ conceptoFinal || 'Falta concepto' }}
       </span>
+
     </p>
     <p><strong>Fecha Concepto:</strong>
       <span>
